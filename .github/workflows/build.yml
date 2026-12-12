@@ -1,0 +1,134 @@
+# OpenUTAU++ release build: Windows x64 only (the VOCALOID host is Windows-only).
+# Run it from the Actions tab: "Run workflow", pick a channel, give a version for stable/beta.
+# It publishes a GitHub release containing the zip and appcast.win-x64.xml, which the in-app updater reads.
+name: Release OpenUTAU++
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Release channel"
+        type: choice
+        default: stable
+        options:
+          - stable
+          - beta
+          - alpha
+      version:
+        description: "Version X.Y.Z (required for stable/beta, ignored for alpha)"
+        default: ""
+        required: false
+        type: string
+      draft:
+        description: "Create as draft (the updater ignores drafts)"
+        type: boolean
+        default: false
+
+jobs:
+  next-version:
+    runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.nv.outputs.channel }}
+      version: ${{ steps.nv.outputs.version }}
+      tag: ${{ steps.nv.outputs.tag }}
+      name: ${{ steps.nv.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - id: nv
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -u
+          if [ "$CHANNEL" = alpha ]; then
+            git ls-remote --tags origin > tags.txt
+            version=$(python3 .github/scripts/next-version.py < tags.txt)
+            tag="$version-alpha"
+            name="$version Alpha"
+          else
+            if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+[.][0-9]+[.][0-9]+$'; then
+              echo "::error::version must be X.Y.Z for the $CHANNEL channel (got '$VERSION')"
+              exit 1
+            fi
+            version="$VERSION"
+            if [ "$CHANNEL" = beta ]; then
+              tag="$version-beta"
+              name="$version Beta"
+            else
+              tag="$version"
+              name="$version"
+            fi
+          fi
+          {
+            echo "channel=$CHANNEL"
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "name=$name"
+          } | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
+
+  build-and-release:
+    needs: next-version
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - uses: justalemon/VersionPatcher@v0.7.1
+        with:
+          version: ${{ needs.next-version.outputs.version }}
+          csproj-files: "OpenUtau/*.csproj"
+
+      - name: Restore
+        run: dotnet restore OpenUtau -r win-x64 -p:OnnxRuntimeProvider=DirectML
+
+      - name: Publish OpenUTAU++
+        run: dotnet publish OpenUtau -c Release -r win-x64 --self-contained true -p:OnnxRuntimeProvider=DirectML -o bin/win-x64/
+
+      - name: Publish VOCALOID host
+        run: dotnet publish OpenUtau.Vocaloid.Host -c Release -r win-x64 --self-contained false -o bin/win-x64/Vocaloid
+
+      - name: Write release channel info
+        shell: pwsh
+        run: "@{Channel='${{ needs.next-version.outputs.channel }}'} | ConvertTo-Json > bin/win-x64/prefs-default.json"
+
+      - name: DirectML
+        shell: cmd
+        run: |
+          curl -L https://www.nuget.org/api/v2/package/Microsoft.AI.DirectML/1.15.4 -o Microsoft.AI.DirectML.nupkg
+          mkdir Microsoft.AI.DirectML
+          tar -xf Microsoft.AI.DirectML.nupkg -C Microsoft.AI.DirectML
+          copy /y Microsoft.AI.DirectML\bin\x64-win\DirectML.dll bin\win-x64\
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          cd bin/win-x64
+          7z a ../../OpenUTAU-PlusPlus-win-x64.zip *
+
+      - name: Appcast
+        shell: bash
+        run: |
+          python appcast.py -v=${{ needs.next-version.outputs.version }} --tag=${{ needs.next-version.outputs.tag }} -o=windows -r=win-x64 -f=OpenUTAU-PlusPlus-win-x64.zip
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.next-version.outputs.tag }}
+          name: ${{ needs.next-version.outputs.name }}
+          prerelease: ${{ needs.next-version.outputs.channel != 'stable' }}
+          draft: ${{ inputs.draft }}
+          files: |
+            appcast.win-x64.xml
+            OpenUTAU-PlusPlus-win-x64.zip
+          body: |
+            OpenUTAU++ for Windows x64. Unzip anywhere and run OpenUtau.exe.
+
+            The VOCALOID backend needs VOCALOID6 installed on your PC. Nothing from Yamaha is included in this download.
