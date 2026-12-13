@@ -149,4 +149,12 @@
     <PropertyGroup>
         <DefineConstants Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(DefineConstants);MACOS</DefineConstants>
     </PropertyGroup>
+    <!-- OpenUTAU++: build the VOCALOID host alongside OpenUtau itself, so a normal
+         build (dotnet build/publish, or F5 in Visual Studio) is enough on its own -
+         nobody has to separately run build-vocaloid-host.ps1 or build that project
+         by hand. Runs after Build and Publish, Windows only (the host is WPF/net8.0-windows). -->
+    <Target Name="BuildVocaloidHost" AfterTargets="Build;Publish" Condition="'$(OS)' == 'Windows_NT'">
+        <Message Importance="high" Text="OpenUTAU++: building VOCALOID host into $(OutDir)Vocaloid ..." />
+        <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\OpenUtau.Vocaloid.Host\OpenUtau.Vocaloid.Host.csproj&quot; -c $(Configuration) -r win-x64 --self-contained false -o &quot;$(OutDir)Vocaloid&quot;" />
+    </Target>
 </Project>

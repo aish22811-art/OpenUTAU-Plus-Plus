@@ -194,6 +194,8 @@ namespace OpenUtau.Core.Util {
             public string VocaloidExplibDir = string.Empty;
             /// <summary>Path to OpenUtau.Vocaloid.Host.exe. Empty = &lt;app&gt;\Vocaloid\OpenUtau.Vocaloid.Host.exe.</summary>
             public string VocaloidHostPath = string.Empty;
+            // OpenUTAU++: set once AutoDetectLegacySingers() has run, so it only scans once.
+            public bool LegacySingersScanDone = false;
             public int OnnxGpu = 0;
             public float MergePhrasesSec = 0;
             /// <summary>

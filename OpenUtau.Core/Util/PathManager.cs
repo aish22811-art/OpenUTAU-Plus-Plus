@@ -51,12 +51,11 @@ namespace OpenUtau.Core {
                 // during tests.
                 string appDir = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
                 IsInstalled = File.Exists(Path.Combine(appDir, "installed.txt"));
-                if (!IsInstalled) {
-                    DataPath = appDir;
-                } else {
-                    string dataHome = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
-                    DataPath = Path.Combine(dataHome, "OpenUtau");
-                }
+                // OpenUTAU++: always keep user data under Documents\OpenUTAU++, portable or
+                // installed alike, so the app's folders are easy to find and survive the
+                // app itself being deleted and re-extracted (as during an update).
+                string dataHome = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
+                DataPath = Path.Combine(dataHome, "OpenUTAU++");
                 CachePath = Path.Combine(DataPath, "Cache");
                 HomePathIsAscii = true;
                 var etor = StringInfo.GetTextElementEnumerator(DataPath);
@@ -155,6 +154,81 @@ namespace OpenUtau.Core {
             // Drop the slot registry's cache and session: everything below is re-rendered.
             OpenUtau.Core.PlaybackManager.Inst.MixPlanner.Clear();
             OpenUtau.Core.DocManager.Inst.ExecuteCmd(new OpenUtau.Core.WaveformReadyNotification());
+        }
+
+        // OpenUTAU++: on first run, if this install has no singers of its own yet,
+        // look for an existing OpenUtau (or OpenUTAU++) singers folder elsewhere on
+        // this PC and, if one with actual voicebanks in it is found, point the
+        // "additional singers" path at it. This makes singers already installed for
+        // another OpenUtau build show up here too, with nothing copied or moved and
+        // nothing for the user to set up by hand. Runs once; the result (found or
+        // not) is remembered in prefs.json so it never has to scan again.
+        public void AutoDetectLegacySingers() {
+            if (Preferences.Default.LegacySingersScanDone) {
+                return;
+            }
+            Preferences.Default.LegacySingersScanDone = true;
+            try {
+                bool hasOwnSingers = Directory.Exists(SingersPath) && HasAnySubdirectory(SingersPath);
+                bool hasAdditional = !string.IsNullOrEmpty(Preferences.Default.AdditionalSingerPath)
+                    && Directory.Exists(Preferences.Default.AdditionalSingerPath);
+                if (hasOwnSingers || hasAdditional) {
+                    return;
+                }
+                foreach (var candidate in LegacySingersCandidates()) {
+                    if (Directory.Exists(candidate) && HasAnySubdirectory(candidate)) {
+                        Log.Information($"Found existing singers at {candidate}; using it as the additional singers path.");
+                        Preferences.Default.AdditionalSingerPath = candidate;
+                        break;
+                    }
+                }
+            } finally {
+                Preferences.Save();
+            }
+        }
+
+        IEnumerable<string> LegacySingersCandidates() {
+            var candidates = new List<string>();
+            try {
+                string documents = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
+                // The upstream (or a previous) OpenUtau installed data folder.
+                candidates.Add(Path.Combine(documents, "OpenUtau", "Singers"));
+                // A portable copy of OpenUtau/OpenUTAU++ sitting next to this one, e.g.
+                // "...\OpenUtau\Singers" beside "...\OpenUTAU++\Singers".
+                string parent = !string.IsNullOrEmpty(RootPath) ? Directory.GetParent(RootPath)?.FullName : null;
+                if (!string.IsNullOrEmpty(parent)) {
+                    foreach (var dir in SafeEnumerateDirectories(parent)) {
+                        candidates.Add(Path.Combine(dir, "Singers"));
+                    }
+                }
+                if (OS.IsWindows()) {
+                    foreach (var special in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }) {
+                        string pf = Environment.GetFolderPath(special);
+                        if (!string.IsNullOrEmpty(pf)) {
+                            candidates.Add(Path.Combine(pf, "OpenUtau", "Singers"));
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                Log.Error(e, "Failed to build legacy singers candidate list.");
+            }
+            return candidates.Distinct();
+        }
+
+        static IEnumerable<string> SafeEnumerateDirectories(string path) {
+            try {
+                return Directory.EnumerateDirectories(path);
+            } catch {
+                return Enumerable.Empty<string>();
+            }
+        }
+
+        static bool HasAnySubdirectory(string path) {
+            try {
+                return Directory.EnumerateDirectories(path).Any();
+            } catch {
+                return false;
+            }
         }
 
         readonly static string[] sizes = { "B", "KB", "MB", "GB", "TB", "PB", "EB" };
