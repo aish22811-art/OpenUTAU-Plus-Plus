@@ -1,12 +1,7 @@
 
 # OpenUtau
 
-OpenUtau is a free, open-source editor made for the UTAU community.
-
-[![Build](https://img.shields.io/github/actions/workflow/status/stakira/OpenUtau/build.yml?style=for-the-badge)](https://github.com/stakira/OpenUtau/actions/workflows/build.yml)
-[![Discord](https://img.shields.io/discord/551606189386104834?style=for-the-badge&label=discord&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/UfpMnqMmEM)
-[![QQ Qroup](https://img.shields.io/badge/QQ-485658015-blue?style=for-the-badge)](https://qm.qq.com/cgi-bin/qm/qr?k=8EtEpehB1a-nfTNAnngTVqX3o9xoIxmT&jump_from=webapi)
-[![Trello](https://img.shields.io/badge/trello-go-blue?style=for-the-badge&logo=trello)](https://trello.com/b/93ANoCIV/openutau)
+OpenUTAU++ is a free, open-source editor made for the UTAU community based on the fork "OpenUtau"
 
 ## Getting started
 
@@ -24,7 +19,7 @@ It is **strongly recommended** that you read these Github wiki pages before usin
 ## How to contribute
 
 Tried OpenUtau and not satisfied? Don't just walk away! You can help:
-- Report issues on our [Discord server](https://discord.gg/UfpMnqMmEM) or Github.
+- Report issues on Github.
 - Suggest features on Discord or Github.
 - Add or update translations for your language by editing the matching file in [OpenUtau/Strings](OpenUtau/Strings).
 
@@ -78,7 +73,7 @@ See the [Getting-Started Wiki page](https://github.com/stakira/OpenUtau/wiki/Get
 - Versatile resampling engine interface.
   - Compatible with most UTAU resamplers.
 - Runs on Windows (32/64 bit), macOS, and Linux.
+- Compatibility with VOCALOID3/4/5 voicebanks, requires VOCALOID6 to be installed and authorized.
 
 ### What it doesn't do
 - While OpenUtau can do very minimal mixing, it will not replace your digital audio workstation of choice.
-- OpenUtau does not aim for Vocaloid compatibility, except for some limited features.
