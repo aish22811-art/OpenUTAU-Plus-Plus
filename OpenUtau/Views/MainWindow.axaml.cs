@@ -44,6 +44,7 @@ namespace OpenUtau.App.Views {
         private readonly ValueGlide trackHeight;
 
         private PianoRollDetachedWindow? pianoRollWindow;
+        private MixerWindow? mixerWindow;
         private PianoRoll? pianoRoll;
         private WindowNotificationManager notificationManager;
 
@@ -853,6 +854,12 @@ namespace OpenUtau.App.Views {
                 window = new DeveloperWindow();
             }
             ShowToolWindow(window);
+        }
+
+        void OnOpenMixer(object? sender, RoutedEventArgs args) {
+            // The mixer is a window of its own (like the detached piano roll): created once, then hidden and shown again.
+            mixerWindow ??= new MixerWindow(() => trackHeaderCanvas.GetHeaderViewModels());
+            ShowToolWindow(mixerWindow);
         }
 
         void OnMenuPhoneticAssistant(object sender, RoutedEventArgs args) {
@@ -2186,6 +2193,7 @@ namespace OpenUtau.App.Views {
                     Log.Information("Cache cleared.");
                 }
                 PlaybackManager.Inst.StopPlayback();
+                mixerWindow?.ForceClose();
                 Preferences.Default.MainWindowSize.Set(Width, Height, Position.X, Position.Y, (int)WindowState);
                 Preferences.Default.RecoveryPath = string.Empty;
                 Preferences.Save();

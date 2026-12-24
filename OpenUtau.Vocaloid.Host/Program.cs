@@ -32,7 +32,7 @@ if (args.Length >= 2 && args[0] == "--selftest") {
         // and a relative "test.wav" would otherwise land in C:\Program Files (not writable -> FailedToOpenRenderedFile).
         string wav = Path.GetFullPath(args.Length >= 4 ? args[3] : "selftest.wav");
         engine.Initialize(args[1], "OpenUtauBridge", null);
-        Say($"engine: {engine.EngineVersion}\nexplib: {engine.ExplibDir}");
+        Say($"engine: {engine.EngineVersion}\nexplib: {engine.ExplibDir}\nlyric converters: {engine.G2paStatus}");
         var banks = engine.ListBanks(false);
         foreach (var b in banks) Say($"  {b!["compId"]}  {b["name"]}  V{b["majorVersion"]}  langs={b["langIds"]!.ToJsonString()}  license={b["license"]}");
         string compId = args.Length >= 3 ? args[2] : banks[0]!["compId"]!.GetValue<string>();
@@ -83,7 +83,7 @@ VocaloidEngine RequireReady() => engine.Ready ? engine : throw new Exception("en
 
 JsonObject Init(JsonObject req) {
     engine.Initialize(req["installDir"]!.GetValue<string>(), req["appId"]?.GetValue<string>() ?? "OpenUtauBridge", req["explibDir"]?.GetValue<string>());
-    return new JsonObject { ["ok"] = true, ["engine"] = engine.EngineVersion, ["explib"] = engine.ExplibDir };
+    return new JsonObject { ["ok"] = true, ["engine"] = engine.EngineVersion, ["explib"] = engine.ExplibDir, ["g2pa"] = engine.G2paStatus };
 }
 
 static JsonObject Merge(JsonObject a, JsonObject b) {

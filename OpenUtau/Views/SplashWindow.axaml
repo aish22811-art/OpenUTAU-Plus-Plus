@@ -15,12 +15,13 @@
         <Image Margin="20" Width="96" Height="96"
                VerticalAlignment="Top" HorizontalAlignment="Center"
                Source="/Assets/open-utau.ico"/>
-        <Image x:Name="LogoTypeDark" Height="16" Margin="0,136,0,10"
-               VerticalAlignment="Top" HorizontalAlignment="Center"
-               Source="/Assets/logotype-w.png"/>
-        <Image x:Name="LogoTypeLight" Height="16" Margin="0,136,0,10"
-               VerticalAlignment="Top" HorizontalAlignment="Center"
-               Source="/Assets/logotype.png"/>
+        <!-- OpenUTAU++ wordmark (replaces the OpenUtau logotype images). Names kept: SplashWindow.axaml.cs toggles them by theme. -->
+        <TextBlock x:Name="LogoTypeDark" Text="OpenUTAU++" Foreground="White"
+                   FontSize="22" FontWeight="SemiBold" LetterSpacing="1"
+                   Margin="0,126,0,10" VerticalAlignment="Top" HorizontalAlignment="Center"/>
+        <TextBlock x:Name="LogoTypeLight" Text="OpenUTAU++" Foreground="Black"
+                   FontSize="22" FontWeight="SemiBold" LetterSpacing="1"
+                   Margin="0,126,0,10" VerticalAlignment="Top" HorizontalAlignment="Center"/>
         <ProgressBar VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
                      IsIndeterminate="True"/>
     </Grid>

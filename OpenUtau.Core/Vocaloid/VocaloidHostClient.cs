@@ -25,6 +25,7 @@ namespace OpenUtau.Core.Vocaloid {
 
         public static string[] CandidateInstallDirs => new[] {
             @"C:\Program Files\VOCALOID6\Editor",
+            @"C:\Program Files\VOCALOID7\Editor",
         };
 
         public string? InstallDir {
@@ -58,7 +59,7 @@ namespace OpenUtau.Core.Vocaloid {
         public string UnavailableReason {
             get {
                 if (!OperatingSystem.IsWindows()) return "VOCALOID support needs Windows.";
-                if (InstallDir == null) return "VOCALOID install folder not found. Set it in preferences (the folder that contains VOCALOID6Plugin.dll).";
+                if (InstallDir == null) return "VOCALOID install folder not found. Set it in preferences (the folder that contains VOCALOID6Plugin.dll or VOCALOID7Plugin.dll).";
                 if (!File.Exists(HostPath)) return $"VOCALOID host not found: {HostPath}";
                 return string.Empty;
             }

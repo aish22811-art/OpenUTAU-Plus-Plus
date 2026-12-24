@@ -73,10 +73,13 @@ sealed class VocaloidEngine {
 
     // ---------- start-up ----------
     public void Initialize(string installDir, string app, string? explibOverride) {
-        // V6 only: if the folder we were given has no V6 plugin, use the V6 install instead.
-        if (!File.Exists(Path.Combine(installDir, "VOCALOID6Plugin.dll"))) {
-            const string v6 = @"C:\Program Files\VOCALOID6\Editor";
-            if (File.Exists(Path.Combine(v6, "VOCALOID6Plugin.dll"))) installDir = v6;
+        // If the folder we were given has neither plugin, fall back to a standard V6 or V7 install.
+        static bool HasPlugin(string d) =>
+            File.Exists(Path.Combine(d, "VOCALOID6Plugin.dll")) || File.Exists(Path.Combine(d, "VOCALOID7Plugin.dll"));
+        if (!HasPlugin(installDir)) {
+            foreach (var candidate in new[] { @"C:\Program Files\VOCALOID6\Editor", @"C:\Program Files\VOCALOID7\Editor" }) {
+                if (HasPlugin(candidate)) { installDir = candidate; break; }
+            }
         }
         dir = Path.GetFullPath(installDir);
         appId = app;
@@ -108,7 +111,65 @@ sealed class VocaloidEngine {
         foreach (var o in new[] { dbMgr, dseMgr, seqMgr }) GC.SuppressFinalize(o);
         Call(seqMgr, seqMgrType, "SetDatabaseManager", dbMgr);
         Call(seqMgr, seqMgrType, "SetDSEManager", dseMgr);
+        try { InitG2pa(); } catch (Exception e) { G2paStatus = "unavailable: " + e.Message; Console.Error.WriteLine($"[diag] G2PA init failed: {e}"); }
         Ready = true;
+    }
+
+    // ---------- engine lyric conversion (G2PA): Japanese, English, Korean, Spanish, Chinese ----------
+    readonly Dictionary<int, object> g2pa = new Dictionary<int, object>();
+    object? g2paFactory;
+    public string G2paStatus { get; private set; } = "not started";
+
+    void InitG2pa() {
+        // The converters load their language modules (G2PAManager_JPN.dll, _ENG, _KOR, _ESP, _CHS) from the editor folder.
+        var ifType = T("Yamaha.VOCALOID.G2PA.G2PAManagerIF");
+        var langType = T("Yamaha.VOCALOID.G2PA.G2PAManagerLangID");
+        bool needsInstance = ifType.GetConstructors(All).Any(c => !c.IsStatic && c.GetParameters().Length == 0);
+        g2paFactory = needsInstance ? Activator.CreateInstance(ifType) : null;
+        if (g2paFactory != null) GC.SuppressFinalize(g2paFactory);
+        var names = new[] { "JPN", "ENG", "KOR", "ESP", "CHS" }; // same order as the engine's language IDs 0..4
+        var ok = new List<string>(); var failed = new List<string>();
+        for (int id = 0; id < names.Length; id++) {
+            try {
+                var mgr = Call(g2paFactory, ifType, "CreateManager", Enum.Parse(langType, names[id]), dir);
+                if (mgr != null) { GC.SuppressFinalize(mgr); g2pa[id] = mgr; ok.Add(names[id]); }
+                else failed.Add(names[id]);
+            } catch (Exception e) {
+                failed.Add($"{names[id]} ({e.Message})");
+            }
+        }
+        G2paStatus = $"ready: {(ok.Count > 0 ? string.Join(",", ok) : "none")}" + (failed.Count > 0 ? $"; failed: {string.Join(" | ", failed)}" : "");
+        Console.Error.WriteLine($"[diag] G2PA {G2paStatus}");
+    }
+
+    /// <summary>Lets the engine convert the lyric on an already inserted note. V6 takes the native note pointer, V7 a G2PANote.</summary>
+    bool SetLyricsViaG2pa(object manager, object note, string lyric) {
+        var mt = manager.GetType();
+        // Several overloads exist; pick the one whose first parameter is the note handle and whose second is the text.
+        foreach (var (name, handleType, handle) in new (string, string, object?)[] {
+            ("SetLyrics", "IntPtr", Prop(note, "CppObjPtr")),                 // VOCALOID6: native note pointer
+            ("SetLyricsAndPhonemes", "G2PANote", Prop(note, "G2PANote")),     // VOCALOID7: wrapper object
+        }) {
+            var method = mt.GetMethods(All).FirstOrDefault(m => {
+                var prm = m.GetParameters();
+                return m.Name == name && prm.Length >= 3 && prm[0].ParameterType.Name == handleType && prm[1].ParameterType == typeof(string);
+            });
+            if (method == null || handle == null) continue;
+            var ps = method.GetParameters();
+            var args = new object?[ps.Length];
+            args[0] = handle;
+            args[1] = lyric;
+            for (int i = 2; i < ps.Length; i++) {
+                var pt = ps[i].ParameterType.IsByRef ? ps[i].ParameterType.GetElementType()! : ps[i].ParameterType;
+                args[i] = pt.IsValueType ? Activator.CreateInstance(pt) : null; // false / 0: no extension dictionary, STN
+            }
+            try {
+                return method.Invoke(method.IsStatic ? null : manager, args) is true;
+            } catch (TargetInvocationException e) when (e.InnerException != null) {
+                throw new Exception($"{mt.Name}.{name}: {e.InnerException.GetType().Name}: {e.InnerException.Message}", e.InnerException);
+            }
+        }
+        return false;
     }
 
     string? FindExplib() {
@@ -162,6 +223,21 @@ sealed class VocaloidEngine {
                 var langs = new JsonArray();
                 if (Prop(bank, "LangIDs") is IEnumerable<int> li) foreach (var x in li) langs.Add(x);
                 licenses.TryGetValue(compId, out var lic);
+                // Banks the engine can cross-synthesize (XSY) this bank with.
+                var partners = new JsonArray();
+                if (kind == "Dse") {
+                    try {
+                        if (Call(dbMgr, dbMgr.GetType(), "GetXSynthesizableVoiceBanks", bank) is System.Collections.IEnumerable xs) {
+                            foreach (var x in xs) {
+                                string pid = (Prop(x, "CompID") as string) ?? "";
+                                if (pid.Length > 0 && pid != compId)
+                                    partners.Add(new JsonObject { ["compId"] = pid, ["name"] = Prop(x, "Name") as string ?? pid });
+                            }
+                        }
+                    } catch (Exception e) {
+                        Console.Error.WriteLine($"[diag] XSY partners unavailable for {compId}: {e.Message}");
+                    }
+                }
                 int? major = Prop(bank, "MajorVersion") as int?;
                 int nativeLang = Prop(bank, "NativeLangID") as int? ?? 0;
                 result.Add(new JsonObject {
@@ -177,6 +253,7 @@ sealed class VocaloidEngine {
                     ["synthesizable"] = Prop(bank, "IsSynthesizableVersion") is true,
                     ["license"] = lic.result,
                     ["trialDays"] = lic.trial,
+                    ["xsyPartners"] = partners,
                 });
             }
         }
@@ -184,7 +261,7 @@ sealed class VocaloidEngine {
     }
 
     // ---------- sequence / part building ----------
-    sealed class Built { public object Seq = null!; public object Part = null!; public Type PartType = null!; public long PartTicks; }
+    sealed class Built { public object Seq = null!; public object Track = null!; public object Part = null!; public Type PartType = null!; public long PartTicks; }
 
     object MakeTrack(object seq, Type seqType, string name) {
         object TrackType(string n) => Enum_("Yamaha.VOCALOID.VSM.VSMTrackType", n);
@@ -219,27 +296,65 @@ sealed class VocaloidEngine {
             Activator.CreateInstance(T("Yamaha.VOCALOID.VSM.VSMAbsTick"), PartStartTick), Tick(partTicks), "part")
             ?? throw new Exception("Could not create a part.");
         var partType = part.GetType();
-        bool ok = (bool)(Call(part, partType, "SetVoiceBankID", compId) ?? false);
+        var built = new Built { Seq = seq, Track = track, Part = part, PartType = partType, PartTicks = partTicks };
+        bool ok = SetOnPartOrTrack(built, "SetVoiceBankID", compId);
         if (!ok) throw new Exception($"The engine refused voicebank '{compId}' (not installed, not licensed, or not available in sequence).");
-        return new Built { Seq = seq, Part = part, PartType = partType, PartTicks = partTicks };
+        return built;
     }
 
-    object? InsertNote(Built b, long tick, long durTicks, int tone, int velocity, string lyric, string? phonemes, int langId, bool flat) {
+    /// <summary>VOCALOID6 keeps voice settings on the part, VOCALOID7 on the track. Calls whichever has the method.</summary>
+    bool SetOnPartOrTrack(Built b, string method, params object?[] args) {
+        if (Has(b.PartType, method, args.Length)) return Call(b.Part, b.PartType, method, args) is true;
+        var tt = b.Track.GetType();
+        if (Has(tt, method, args.Length)) return Call(b.Track, tt, method, args) is true;
+        throw new Exception($"neither the part nor the track has {method}/{args.Length} in this VOCALOID version");
+    }
+
+    /// <summary>Automatic breath (engine feature): mode off / rarely / sometimes / often, type female / male.</summary>
+    void ApplyBreath(Built b, string? mode, string? type, JsonArray diag) {
+        try {
+            const string EffectType = "Yamaha.VOCALOID.VSM.VSMMidiEffectType";
+            var breathEffect = Enum_(EffectType, "Breath");
+            bool off = string.IsNullOrEmpty(mode) || mode.Equals("off", StringComparison.OrdinalIgnoreCase);
+            SetOnPartOrTrack(b, "SetBypass", breathEffect, off);
+            if (off) { diag.Add("auto breath: off"); return; }
+            string Cap(string s) => char.ToUpperInvariant(s[0]) + s.Substring(1).ToLowerInvariant();
+            bool m = SetOnPartOrTrack(b, "SetBreathMode", Enum_("Yamaha.VOCALOID.VSM.VSMBreathMode", Cap(mode!)));
+            bool t = !string.IsNullOrEmpty(type) && SetOnPartOrTrack(b, "SetBreathType", Enum_("Yamaha.VOCALOID.VSM.VSMBreathType", Cap(type!)));
+            diag.Add($"auto breath: {mode} ({(m ? "set" : "REFUSED")}), type {type} ({(t ? "set" : "not set")})");
+        } catch (Exception e) {
+            diag.Add($"auto breath unavailable: {e.Message}");
+        }
+    }
+
+    object? InsertNote(Built b, long tick, long durTicks, int tone, int velocity, string lyric, string? phonemes, int langId, bool flat, int? opening = null) {
         var defExp = Call(b.Part, b.PartType, "GetDefaultNoteExpression")!;
         var defAi = Call(b.Part, b.PartType, "GetDefaultAiNoteExpression");
         object exp = defExp;
-        if (flat) {
+        if (flat || opening != null) {
             // OpenUtau++ owns the pitch curve: switch off the engine's own bend/portamento so edits are WYSIWYG.
+            // The per-note Opening (OPE) is also set here.
             try {
                 var t = defExp.GetType();
                 int G(string p) => Prop(defExp, p) is int v ? v : 0;
-                exp = Activator.CreateInstance(t, G("Accent"), G("Decay"), 0, 0, G("Opening"), false, false)!;
+                bool B(string p) => Prop(defExp, p) is bool v && v;
+                exp = Activator.CreateInstance(t, G("Accent"), G("Decay"),
+                    flat ? 0 : G("BendDepth"), flat ? 0 : G("BendLength"),
+                    Math.Clamp(opening ?? G("Opening"), 0, 127),
+                    !flat && B("RisePort"), !flat && B("FallPort"))!;
             } catch (Exception e) {
                 Console.Error.WriteLine($"[diag] flat expression unavailable, using default: {e.Message}");
                 exp = defExp;
             }
         }
-        // The engine does NOT convert lyrics itself: empty phonemes => lastErr=InvalidPhoneme.
+        // Anything the built-in kana table cannot read (English, Korean, Spanish, Chinese, kanji ...) goes through the
+        // engine's own lyric converter. Japanese kana keeps the built-in table first, which is proven to work.
+        if (string.IsNullOrWhiteSpace(phonemes) && g2pa.TryGetValue(langId, out var g2paManager)
+            && !(langId == 0 && KanaG2p.Convert(lyric, langId) != null)) {
+            var viaEngine = InsertViaG2pa(b, tick, durTicks, tone, velocity, lyric, langId, exp, defAi, g2paManager);
+            if (viaEngine != null) return viaEngine;
+        }
+        // The note insertion itself does NOT convert lyrics: empty phonemes => lastErr=InvalidPhoneme.
         // So we supply phonemes: the caller's explicit ones, else our built-in kana/romaji G2P, then a vowel-only fallback.
         var cands = new List<string>();
         if (!string.IsNullOrWhiteSpace(phonemes)) cands.Add(phonemes!.Trim());
@@ -261,6 +376,34 @@ sealed class VocaloidEngine {
             } catch (Exception e) {
                 Console.Error.WriteLine($"[diag] InsertNote threw lyric='{lyric}' ph='{ph}': {e.Message}");
             }
+        }
+        return null;
+    }
+
+    /// <summary>Inserts the note with a placeholder phoneme the bank accepts, then has the engine convert the lyric on it.</summary>
+    object? InsertViaG2pa(Built b, long tick, long durTicks, int tone, int velocity, string lyric, int langId, object exp, object? defAi, object manager) {
+        foreach (var placeholder in new[] { "a", "@", "e", "i", "o", "M" }) {
+            object? note = null;
+            try {
+                note = Call(b.Part, b.PartType, "InsertNote",
+                    Tick(tick),
+                    Activator.CreateInstance(T("Yamaha.VOCALOID.VSM.VSMNoteEvent"), (int)durTicks, tone, velocity)!,
+                    exp, defAi, lyric, placeholder, true, langId);
+            } catch (Exception e) {
+                Console.Error.WriteLine($"[diag] placeholder '{placeholder}' rejected: {e.Message}");
+            }
+            if (note == null) continue;
+            try {
+                bool converted = SetLyricsViaG2pa(manager, note, lyric);
+                string? ph = Prop(note, "Phonemes") as string;
+                if (converted && !string.IsNullOrWhiteSpace(ph) && Prop(note, "IsValidPhonemes") is not false) return note;
+                Console.Error.WriteLine($"[diag] G2PA could not convert '{lyric}' (lang {langId}): converted={converted} phonemes='{ph}'");
+            } catch (Exception e) {
+                Console.Error.WriteLine($"[diag] G2PA failed on '{lyric}' (lang {langId}): {e.Message}");
+            }
+            // Remove the placeholder so the fallback path can insert the note cleanly.
+            try { Call(b.Part, b.PartType, "RemoveNote", note); } catch { }
+            return null;
         }
         return null;
     }
@@ -302,6 +445,19 @@ sealed class VocaloidEngine {
         var diag = new JsonArray();
         long MsToTick(double ms) => (long)Math.Round(ms / 1000.0 * TicksPerSecond);
 
+        // Cross-synthesis (XSY): the second voicebank of the part. The XSynth controller below blends toward it.
+        string? secondary = req["secondaryCompId"]?.GetValue<string>();
+        if (!string.IsNullOrEmpty(secondary)) {
+            bool secOk = false;
+            try { secOk = SetOnPartOrTrack(b, "SetSecondaryVoiceBankID", secondary); } catch (Exception e) { diag.Add($"cross-synthesis unavailable: {e.Message}"); }
+            diag.Add($"cross-synthesis partner {secondary}: {(secOk ? "set" : "REFUSED by the engine")}");
+        }
+
+        // Automatic breath: always applied so "off" really bypasses the engine's default.
+        if (req["breath"] is JsonObject breathReq) {
+            ApplyBreath(b, breathReq["mode"]?.GetValue<string>(), breathReq["type"]?.GetValue<string>(), diag);
+        }
+
         // Controllers first (pitch-bend sensitivity must exist before pitch-bend values).
         if (req["controllers"] is JsonObject ctrls) {
             foreach (var name in ctrls.Select(kv => kv.Key).OrderBy(k => k == "PitchBendSens" ? 0 : 1)) {
@@ -326,7 +482,8 @@ sealed class VocaloidEngine {
             long t = MsToTick(o["posMs"]!.GetValue<double>());
             long d = Math.Max(1, MsToTick(o["durMs"]!.GetValue<double>()));
             var note = InsertNote(b, t, d, o["tone"]!.GetValue<int>(), o["velocity"]?.GetValue<int>() ?? 64,
-                o["lyric"]!.GetValue<string>(), o["phonemes"]?.GetValue<string>(), langId, flat);
+                o["lyric"]!.GetValue<string>(), o["phonemes"]?.GetValue<string>(), o["langId"]?.GetValue<int>() ?? langId, flat,
+                o["opening"]?.GetValue<int>());
             if (note == null) diag.Add($"note {idx}: insert FAILED ('{o["lyric"]}' @ tick {t})");
             else diag.Add($"note {idx}: '{o["lyric"]}' -> phonemes '{Prop(note, "Phonemes")}'");
             idx++;

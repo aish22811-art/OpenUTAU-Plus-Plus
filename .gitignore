@@ -336,6 +336,8 @@ OpenUtau.Test/Usts/*
 .DS_Store
 *.dmg
 *.exe
+# OpenUTAU++: resx-embedded updater fallback (placeholder is fine on Windows 10 1803+)
+!OpenUtau/Resources/Unzipper.exe
 appcast.*.xml
 *.tar.gz
 .vscode/

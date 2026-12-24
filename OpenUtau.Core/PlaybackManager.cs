@@ -292,6 +292,39 @@ namespace OpenUtau.Core {
         public bool OutputActive => AudioOutput.PlaybackState == PlaybackState.Playing;
         public bool StartingToPlay { get; private set; }
         public bool PlayingMaster { get; private set; }
+
+        private double masterVolumeDb;
+        /// <summary>Master output volume in dB (0 = unity). Kept for the session; applies to current and later playback.</summary>
+        public double MasterVolumeDb {
+            get => masterVolumeDb;
+            set {
+                masterVolumeDb = value;
+                var mix = masterMix;
+                if (mix != null) {
+                    mix.VolumeScale = DecibelToVolume(value);
+                }
+            }
+        }
+
+        /// <summary>Recent master output peaks for level meters; zero while nothing is playing.</summary>
+        public (float Left, float Right) MasterPeak {
+            get {
+                var mix = masterMix;
+                return OutputActive && PlayingMaster && mix != null ? (mix.PeakLeft, mix.PeakRight) : (0f, 0f);
+            }
+        }
+
+        /// <summary>Recent output peaks of a track (0-based index) for level meters; zero while nothing is playing.</summary>
+        public bool TryGetTrackPeak(int trackIndex, out float left, out float right) {
+            var list = faders;
+            if (OutputActive && PlayingMaster && list != null && trackIndex >= 0 && trackIndex < list.Count) {
+                left = list[trackIndex].PeakLeft;
+                right = list[trackIndex].PeakRight;
+                return true;
+            }
+            left = right = 0;
+            return false;
+        }
         public bool LoopPlayback { get; set; }
         public bool Metronome {
             get => metronomeEngine.Enabled;
@@ -456,6 +489,7 @@ namespace OpenUtau.Core {
             metronomeEngine.StartPlayback(DocManager.Inst.Project.timeAxis, StartTick);
             var start = TimeSpan.FromMilliseconds(startMs);
             Log.Information($"StartPlayback at {start}");
+            masterAdapter.VolumeScale = DecibelToVolume(masterVolumeDb);
             masterMix = masterAdapter;
             AudioOutput.Stop();
             AudioOutput.Init(masterMix);

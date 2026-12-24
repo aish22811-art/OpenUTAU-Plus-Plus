@@ -509,6 +509,9 @@ Do you want to continue by splitting at the nearest position after current playh
   <system:String x:Key="menu.tools">Tools</system:String>
   <system:String x:Key="menu.tools.clearcache">Clear Cache</system:String>
   <system:String x:Key="menu.tools.dawintegration">DAW Integration...</system:String>
+  <system:String x:Key="menu.tools.mixer">Mixer</system:String>
+  <system:String x:Key="mixer.empty">No tracks yet. Add a track to see its channel strip here.</system:String>
+  <system:String x:Key="mixer.hint">Double-click a fader or knob to reset it. Drag the knob up or down to pan.</system:String>
   <system:String x:Key="menu.tools.debugwindow">Developer Window</system:String>
   <system:String x:Key="menu.tools.dependency.install">Install Dependency (.oudep)...</system:String>
   <system:String x:Key="menu.tools.fullscreen">Full Screen</system:String>

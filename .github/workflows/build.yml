@@ -95,6 +95,9 @@ jobs:
       - name: Publish VOCALOID host
         run: dotnet publish OpenUtau.Vocaloid.Host -c Release -r win-x64 --self-contained false -o bin/win-x64/Vocaloid
 
+      - name: Publish CeVIO host
+        run: dotnet publish OpenUtau.CeVIO.Host -c Release -o bin/win-x64/CeVIO
+
       - name: Write release channel info
         shell: pwsh
         run: "@{Channel='${{ needs.next-version.outputs.channel }}'} | ConvertTo-Json > bin/win-x64/prefs-default.json"
@@ -132,3 +135,4 @@ jobs:
             OpenUTAU++ for Windows x64. Unzip anywhere and run OpenUtau.exe.
 
             The VOCALOID backend needs VOCALOID6 installed on your PC. Nothing from Yamaha is included in this download.
+            The CeVIO backend needs CeVIO AI installed on your PC. Nothing from CeVIO is included in this download.

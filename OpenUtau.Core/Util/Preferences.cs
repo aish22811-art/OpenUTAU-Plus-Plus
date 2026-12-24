@@ -169,6 +169,7 @@ namespace OpenUtau.Core.Util {
         public class SerializablePreferences {
             public WindowSize MainWindowSize = new WindowSize();
             public WindowSize PianorollWindowSize = new WindowSize();
+            public WindowSize MixerWindowSize = new WindowSize();
             public int UndoLimit = 100;
             public List<string> SingerSearchPaths = new List<string>();
             public string PlaybackDevice = string.Empty;
@@ -194,6 +195,14 @@ namespace OpenUtau.Core.Util {
             public string VocaloidExplibDir = string.Empty;
             /// <summary>Path to OpenUtau.Vocaloid.Host.exe. Empty = &lt;app&gt;\Vocaloid\OpenUtau.Vocaloid.Host.exe.</summary>
             public string VocaloidHostPath = string.Empty;
+            /// <summary>CeVIO AI install folder (contains CeVIO.Song.dll). Empty = auto-detect.</summary>
+            public string CevioInstallDir = string.Empty;
+            /// <summary>Path to OpenUtau.CeVIO.Host.exe. Empty = &lt;app&gt;\CeVIO\OpenUtau.CeVIO.Host.exe.</summary>
+            public string CevioHostPath = string.Empty;
+            /// <summary>Extra folder holding VoiceBank\ and Model\ for VOCALOID7. &lt;Singers&gt;\VOCALOID7 is always searched.</summary>
+            public string Vocaloid7Dir = string.Empty;
+            /// <summary>Folder holding G2PAManager_ENG.dll, for English lyrics. Empty = the VOCALOID7 folder above the bank.</summary>
+            public string Vocaloid7NativeDir = string.Empty;
             // OpenUTAU++: set once AutoDetectLegacySingers() has run, so it only scans once.
             public bool LegacySingersScanDone = false;
             public int OnnxGpu = 0;

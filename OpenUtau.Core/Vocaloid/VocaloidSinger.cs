@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
+using OpenUtau.Classic;
 using OpenUtau.Core.Ustx;
 
 namespace OpenUtau.Core.Vocaloid {
@@ -18,6 +19,8 @@ namespace OpenUtau.Core.Vocaloid {
         public bool Synthesizable;
         public string? License;
         public int TrialDays;
+        /// <summary>Banks the engine can cross-synthesize (XSY) this bank with.</summary>
+        public List<(string CompId, string Name)> XsyPartners = new List<(string CompId, string Name)>();
 
         public static VocaloidBankInfo FromJson(JsonObject o) {
             return new VocaloidBankInfo {
@@ -33,6 +36,10 @@ namespace OpenUtau.Core.Vocaloid {
                 Synthesizable = o["synthesizable"]?.GetValue<bool>() ?? false,
                 License = o["license"]?.ToString(),
                 TrialDays = o["trialDays"]?.GetValue<int>() ?? 0,
+                XsyPartners = o["xsyPartners"]?.AsArray()
+                    .Select(x => (CompId: x!["compId"]?.ToString() ?? string.Empty, Name: x!["name"]?.ToString() ?? string.Empty))
+                    .Where(x => x.CompId.Length > 0)
+                    .ToList() ?? new List<(string CompId, string Name)>(),
             };
         }
     }
@@ -68,6 +75,25 @@ namespace OpenUtau.Core.Vocaloid {
             this.info = info;
             found = true;
             loaded = true;
+            // Cross-synthesis (XSY) partners are exposed as "voice colors". The blank color is the bank itself;
+            // every other color is a bank the engine can blend it with, and its suffix carries that bank's CompID.
+            // The renderer reads the secondary color of the "voice color y" expression to pick the XSY partner.
+            subbanks.Add(new USubbank(new Subbank {
+                Prefix = string.Empty,
+                Suffix = string.Empty,
+                ToneRanges = new[] { "C1-B7" },
+            }));
+            var usedColors = new HashSet<string> { string.Empty };
+            foreach (var partner in info.XsyPartners) {
+                string color = usedColors.Contains(partner.Name) ? $"{partner.Name} ({partner.CompId})" : partner.Name;
+                usedColors.Add(color);
+                subbanks.Add(new USubbank(new Subbank {
+                    Color = color,
+                    Prefix = string.Empty,
+                    Suffix = partner.CompId,
+                    ToneRanges = new[] { "C1-B7" },
+                }));
+            }
         }
 
         public override bool TryGetOto(string phoneme, out UOto oto) {

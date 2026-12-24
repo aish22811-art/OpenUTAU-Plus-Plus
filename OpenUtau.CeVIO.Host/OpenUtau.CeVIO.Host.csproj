@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Out-of-process CeVIO AI song-engine host for OpenUTAU++.
+       Must be .NET Framework x64: CeVIO.Song.dll is a C++/CLI (mixed-mode) assembly built for netfx.
+       Nothing from CeVIO is referenced at build time; the installed engine is driven by reflection. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>OpenUtau.CeVIO.Host</AssemblyName>
+    <RootNamespace>OpenUtau.CeVIO.Host</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+</Project>

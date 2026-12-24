@@ -157,4 +157,13 @@
         <Message Importance="high" Text="OpenUTAU++: building VOCALOID host into $(OutDir)Vocaloid ..." />
         <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\OpenUtau.Vocaloid.Host\OpenUtau.Vocaloid.Host.csproj&quot; -c $(Configuration) -r win-x64 --self-contained false -o &quot;$(OutDir)Vocaloid&quot;" />
     </Target>
+    <!-- OpenUTAU++: OpenV7 library, also copied when building without a RuntimeIdentifier. -->
+    <ItemGroup Condition="'$(OS)' == 'Windows_NT' And '$(RuntimeIdentifier)' == ''">
+        <None Include="..\runtimes\win-x64\native\openv7_native.dll" CopyToOutputDirectory="PreserveNewest" Link="openv7_native.dll" />
+    </ItemGroup>
+    <!-- OpenUTAU++: same for the CeVIO host. It is .NET Framework 4.8 x64 (CeVIO.Song.dll is a C++/CLI assembly). -->
+    <Target Name="BuildCevioHost" AfterTargets="Build;Publish" Condition="'$(OS)' == 'Windows_NT'">
+        <Message Importance="high" Text="OpenUTAU++: building CeVIO host into $(OutDir)CeVIO ..." />
+        <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\OpenUtau.CeVIO.Host\OpenUtau.CeVIO.Host.csproj&quot; -c $(Configuration) -o &quot;$(OutDir)CeVIO&quot;" />
+    </Target>
 </Project>

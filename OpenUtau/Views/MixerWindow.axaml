@@ -1,0 +1,128 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:OpenUtau.App.ViewModels"
+        xmlns:c="clr-namespace:OpenUtau.App.Controls"
+        x:DataType="vm:MixerViewModel"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+        x:Class="OpenUtau.App.Views.MixerWindow"
+        Icon="/Assets/open-utau.ico"
+        Title="{DynamicResource menu.tools.mixer}"
+        Width="900" Height="640" MinWidth="240" MinHeight="420"
+        Background="#202225"
+        Closing="WindowClosing">
+  <Window.Styles>
+    <Style Selector="Ellipse.led">
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="Height" Value="10"/>
+      <Setter Property="Fill" Value="#2a3b35"/>
+      <Setter Property="Stroke" Value="#0b0d10"/>
+      <Setter Property="StrokeThickness" Value="1"/>
+    </Style>
+    <Style Selector="Ellipse.led.on">
+      <Setter Property="Fill" Value="#27d89a"/>
+    </Style>
+    <Style Selector="Button.chip">
+      <Setter Property="Width" Value="26"/>
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Background" Value="#2a323a"/>
+      <Setter Property="Foreground" Value="#9fb3bf"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.chip.mute">
+      <Setter Property="Background" Value="#c9921a"/>
+      <Setter Property="Foreground" Value="#101214"/>
+    </Style>
+    <Style Selector="Button.chip.solo">
+      <Setter Property="Background" Value="#27d89a"/>
+      <Setter Property="Foreground" Value="#101214"/>
+    </Style>
+    <Style Selector="Button.chip.fx">
+      <Setter Property="Background" Value="#3a6ea5"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Button.ledbtn">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="3"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+  </Window.Styles>
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:MixerStripViewModel" x:DataType="vm:MixerStripViewModel">
+      <Border Width="68" Margin="0,0,2,0" Background="#2e3544">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+          <Border Grid.Row="0" Height="46" Padding="6,3" Background="{Binding Header.TrackAccentColor}">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding Header.TrackNo}" FontSize="12" Foreground="White"/>
+              <TextBlock Text="{Binding Header.TrackName}" FontSize="12" FontWeight="SemiBold" Foreground="White"
+                         TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </Border>
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="2,6,2,4">
+            <Button Grid.Column="0" Classes="ledbtn" Command="{Binding ToggleMute}" ToolTip.Tip="{DynamicResource tracks.mute}">
+              <Ellipse Classes="led" Classes.on="{Binding !Header.Mute}"/>
+            </Button>
+            <c:MixerKnob Grid.Column="1" Width="38" Height="38" HorizontalAlignment="Center" Value="{Binding Header.Pan}"/>
+          </Grid>
+          <c:MixerFader Grid.Row="2" Margin="2,0" Value="{Binding Header.Volume}"
+                        PeakLeft="{Binding MeterLeft}" PeakRight="{Binding MeterRight}"
+                        IsDimmed="{Binding Header.Muted}"/>
+          <TextBlock Grid.Row="3" HorizontalAlignment="Center" Margin="0,4,0,2" FontSize="10" Foreground="#9fb3bf"
+                     FontFamily="monospace" Text="{Binding Header.Volume, StringFormat={}{0:0.0} dB}"/>
+          <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2" Margin="0,2,0,8">
+            <Button Classes="chip" Content="M" Command="{Binding ToggleMute}" Classes.mute="{Binding Header.Mute}"
+                    ToolTip.Tip="{DynamicResource tracks.mute}"/>
+            <Button Classes="chip" Content="S" Command="{Binding ToggleSolo}" Classes.solo="{Binding Header.Solo}"
+                    ToolTip.Tip="{DynamicResource tracks.solo}"/>
+            <Button Classes="chip" Content="FX" Command="{Binding OpenFx}" Classes.fx="{Binding Header.MixFxEnabled}"
+                    ToolTip.Tip="{DynamicResource tracks.mixfx}"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:MasterStripViewModel" x:DataType="vm:MasterStripViewModel">
+      <Border Width="68" Background="#2c3a44">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+          <Border Grid.Row="0" Height="46" Padding="6,3" Background="#b9c3cc">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Master" FontSize="12" FontWeight="SemiBold" Foreground="#1a1f24"/>
+              <TextBlock Text="Out" FontSize="12" Foreground="#4b5762"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Row="1" Height="48"/>
+          <c:MixerFader Grid.Row="2" Margin="2,0" Value="{Binding Volume}" Accent="#8a949c"
+                        PeakLeft="{Binding MeterLeft}" PeakRight="{Binding MeterRight}"/>
+          <TextBlock Grid.Row="3" HorizontalAlignment="Center" Margin="0,4,0,2" FontSize="10" Foreground="#9fb3bf"
+                     FontFamily="monospace" Text="{Binding Volume, StringFormat={}{0:0.0} dB}"/>
+          <Border Grid.Row="4" Height="32"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid Margin="{Binding $parent[Window].WindowDecorationMargin}" ColumnDefinitions="Auto,2,*" RowDefinitions="*,Auto">
+    <ContentControl Grid.Column="0" Content="{Binding Master}"/>
+    <Border Grid.Column="1" Background="#0f1114"/>
+    <TextBlock Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#9fb3bf"
+               IsVisible="{Binding !HasStrips}" Text="{DynamicResource mixer.empty}"/>
+    <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                  IsVisible="{Binding HasStrips}">
+      <ItemsControl ItemsSource="{Binding Strips}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+    </ScrollViewer>
+    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Margin="10,4,10,6" FontSize="11" Foreground="#7d8c97"
+               Text="{DynamicResource mixer.hint}"/>
+  </Grid>
+</Window>

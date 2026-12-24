@@ -19,6 +19,14 @@ namespace OpenUtau.Core.SignalChain {
         public int Waited { get; private set; }
         public bool IsWaiting { get; private set; }
 
+        /// <summary>Linear master gain applied to the final mix (1 = unity).</summary>
+        public float VolumeScale { get; set; } = 1f;
+        private float peakLeft;
+        private float peakRight;
+        /// <summary>Recent master output peaks (0..1+), for level meters.</summary>
+        public float PeakLeft => peakLeft;
+        public float PeakRight => peakRight;
+
         /// <summary>
         /// Hold mode (default): while the source is not ready the
         /// adapter returns silence and accumulates <see cref="Waited"/> so the playhead
@@ -79,6 +87,22 @@ namespace OpenUtau.Core.SignalChain {
                         buffer[offset + i] *= gain;
                     }
                 }
+                float volume = VolumeScale;
+                float blockLeft = 0;
+                float blockRight = 0;
+                for (int i = 0; i < n; ++i) {
+                    float sample = buffer[offset + i] * volume;
+                    buffer[offset + i] = sample;
+                    float magnitude = Math.Abs(sample);
+                    if (i % 2 == 0) {
+                        if (magnitude > blockLeft) blockLeft = magnitude;
+                    } else if (magnitude > blockRight) {
+                        blockRight = magnitude;
+                    }
+                }
+                float release = MathF.Exp(-(n / 2f) / (0.3f * SampleRate));
+                peakLeft = Math.Max(blockLeft, peakLeft * release);
+                peakRight = Math.Max(blockRight, peakRight * release);
                 IsWaiting = false;
                 return n;
             }

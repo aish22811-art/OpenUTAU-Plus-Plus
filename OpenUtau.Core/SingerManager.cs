@@ -33,6 +33,8 @@ namespace OpenUtau.Core {
             var found = ClassicSingerLoader.FindAllSingers()
                 .Concat(Vogen.VogenSingerLoader.FindAllSingers())
                 .Concat(Vocaloid.VocaloidSingerLoader.FindAllSingers())
+                .Concat(CeVIO.CevioSingerLoader.FindAllSingers())
+                .Concat(Vocaloid7.Vocaloid7SingerLoader.FindAllSingers())
                 .ToList();
             // Singers with the same id are equal (see USinger.Equals), so this keeps the first.
             var singers = found.Distinct();

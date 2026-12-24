@@ -45,6 +45,15 @@ namespace OpenUtau.App.Controls {
 
         public Line? TrackMover { get; private set; }
 
+        /// <summary>The view models behind the track headers, in track order. The mixer shares them so both stay in sync.</summary>
+        public IReadOnlyList<TrackHeaderViewModel> GetHeaderViewModels() {
+            return trackHeaders
+                .OrderBy(kv => kv.Key.TrackNo)
+                .Select(kv => kv.Value.ViewModel)
+                .OfType<TrackHeaderViewModel>()
+                .ToList();
+        }
+
         private double trackHeight;
         private double trackOffset;
         private ObservableCollection<UTrack> _items = new ObservableCollection<UTrack>();

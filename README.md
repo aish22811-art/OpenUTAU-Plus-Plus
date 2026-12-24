@@ -23,6 +23,7 @@ Everything else is standard OpenUtau: UTAU/CVVC/VCV voicebank support, DiffSinge
 
 - Windows 10/11, 64-bit.
 - To use VOCALOID singers: **VOCALOID6** installed, with your VOCALOID3/4/5 voicebanks already added to it.
+- To use CeVIO singers: **CeVIO AI** installed (see [CEVIO_BACKEND.md](CEVIO_BACKEND.md)); its voices appear in the singer picker under type "cevio".
 - UTAU and other non-VOCALOID singers need no extra software.
 
 ## Installation (using a release)
