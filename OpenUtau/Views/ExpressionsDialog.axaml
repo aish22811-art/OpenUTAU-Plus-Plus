@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         x:Class="OpenUtau.App.Views.ExpressionsDialog"
         x:DataType="vm:ExpressionsViewModel"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{Binding WindowTitle}"
         WindowStartupLocation="CenterScreen"
         MinWidth="640" MinHeight="440" Width="1000" Height="640">
@@ -20,7 +20,7 @@
   </Window.Styles>
 
   <!-- One tab row: the project's and the track's expressions share the editor below, the graphs have their own. -->
-  <DockPanel Margin="{Binding $parent[Window].WindowDecorationMargin}">
+  <DockPanel>
     <TabStrip Name="Tabs" DockPanel.Dock="Top" SelectedIndex="{Binding Page}">
       <TabStripItem Content="{DynamicResource exps.project}"/>
       <TabStripItem Content="{DynamicResource exps.track}" IsVisible="{Binding IsSwitchVisible}"/>

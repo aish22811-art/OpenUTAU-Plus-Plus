@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         x:Class="OpenUtau.App.Views.MixFxDialog"
         x:DataType="vm:MixFxViewModel"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource mixfx.caption}"
         Width="840" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
@@ -255,7 +255,7 @@
     </Style>
   </Window.Styles>
 
-  <Border Margin="{Binding $parent[Window].WindowDecorationMargin}">
+  <Border>
     <DockPanel Margin="10">
 
       <!-- TOP: track + default settings + master power -->

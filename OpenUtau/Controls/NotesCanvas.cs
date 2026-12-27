@@ -608,15 +608,16 @@ namespace OpenUtau.App.Controls {
                 }
             }
             // apply the transparent/greyed-out brush if an error was found
+            var trackBrushes = TrackBrushes.For(part.trackNo);
             var brush = selectedNotes.Contains(note)
-                ? (hasError ? ThemeManager.AccentBrush3Semi : ThemeManager.AccentBrush2)
-                : (hasError ? ThemeManager.NeutralAccentBrushSemi : ThemeManager.AccentBrush1);
+                ? (hasError ? ThemeManager.AccentBrush3Semi : trackBrushes.NoteSelected)
+                : (hasError ? ThemeManager.NeutralAccentBrushSemi : trackBrushes.Note);
             if (!selectedNotes.Contains(note)) {
                 float highlight = ShowPlaybackNoteHighlight
                     ? (note == activePlaybackNote ? activeHighlight : note == fadingPlaybackNote ? fadingHighlight : 0)
                     : 0;
                 if (highlight > 0.001f) {
-                    brush = BlendBrush(brush, hasError ? ThemeManager.AccentBrush3Semi : ThemeManager.AccentBrush2, highlight);
+                    brush = BlendBrush(brush, hasError ? ThemeManager.AccentBrush3Semi : trackBrushes.NoteSelected, highlight);
                 }
             }
             context.DrawRectangle(brush, null, new Rect(leftTop, rightBottom), 2, 2);
@@ -643,8 +644,8 @@ namespace OpenUtau.App.Controls {
                 if (isTransition) {
                     // Badge Background utilizes the same hasError flag
                     var badgeBrush = selectedNotes.Contains(note)
-                        ? (hasError ? ThemeManager.AccentBrush3Semi : ThemeManager.AccentBrush2)
-                        : (hasError ? ThemeManager.NeutralAccentBrushSemi : ThemeManager.AccentBrush1);
+                        ? (hasError ? ThemeManager.AccentBrush3Semi : trackBrushes.NoteSelected)
+                        : (hasError ? ThemeManager.NeutralAccentBrushSemi : trackBrushes.Note);
 
                     if (isCurrentDefault) {
                         double boxWidth = 16; 

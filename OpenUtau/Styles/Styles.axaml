@@ -1,7 +1,8 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:OpenUtau.App.ViewModels"
-        xmlns:notif="using:Avalonia.Controls.Notifications">
+        xmlns:notif="using:Avalonia.Controls.Notifications"
+        xmlns:appc="using:OpenUtau.App.Controls">
     <Style>
     <Style.Resources>
       <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
@@ -17,7 +18,7 @@
   </Style>
   <Style Selector="Window">
     <Setter Property="FontFamily" Value="{DynamicResource ui.fontfamily}"/>
-    <Setter Property="Icon" Value="/Assets/open-utau.ico"/>
+    <Setter Property="Icon" Value="/Assets/openutau-plus.ico"/>
     <Setter Property="TransparencyLevelHint" Value="{DynamicResource ThemeTransparencyLevelHint}"/>
   </Style>
   <Style Selector="Menu">
@@ -546,17 +547,20 @@
           <Border Name="PART_TransparencyFallback" IsHitTestVisible="False" />
           <Border Background="{TemplateBinding Background}" IsHitTestVisible="False" />
           <Panel Background="Transparent" Margin="{TemplateBinding WindowDecorationMargin}" />
-          <VisualLayerManager Name="PART_VisualLayerManager">
+          <VisualLayerManager Margin="{TemplateBinding OffScreenMargin}" Name="PART_VisualLayerManager">
             <LayoutTransformControl>
               <LayoutTransformControl.LayoutTransform>
                 <ScaleTransform ScaleX="{DynamicResource UiScale}" ScaleY="{DynamicResource UiScale}" />
               </LayoutTransformControl.LayoutTransform>
-              <ContentPresenter Name="PART_ContentPresenter"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                Content="{TemplateBinding Content}"
-                                Margin="{TemplateBinding Padding}"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <DockPanel>
+                <appc:WindowTitleBar DockPanel.Dock="Top" />
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Content="{TemplateBinding Content}"
+                                  Margin="{TemplateBinding Padding}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              </DockPanel>
             </LayoutTransformControl>
           </VisualLayerManager>
         </Panel>

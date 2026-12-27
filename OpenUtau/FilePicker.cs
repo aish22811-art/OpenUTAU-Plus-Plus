@@ -19,7 +19,10 @@ namespace OpenUtau.App {
         private static int NSAppInitState;
         #endif
         public static FilePickerFileType ProjectFiles { get; } = new("Project Files") {
-            Patterns = new[] { "*.ustx", "*.vsqx", "*.ust", "*.mid", "*.midi", "*.ufdata", "*.musicxml", "*.svp" },
+            Patterns = new[] { "*.oup", "*.ustx", "*.vsqx", "*.ust", "*.mid", "*.midi", "*.ufdata", "*.musicxml", "*.svp", "*.vpr", "*.vprx", "*.vsq", "*.ccs", "*.tssln" },
+        };
+        public static FilePickerFileType OUP { get; } = new("OUP") {
+            Patterns = new[] { "*.oup" },
         };
         public static FilePickerFileType USTX { get; } = new("USTX") {
             Patterns = new[] { "*.ustx" },

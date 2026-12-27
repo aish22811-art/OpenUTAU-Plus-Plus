@@ -6,10 +6,10 @@
         x:DataType="vm:TrackSettingsViewModel"
         mc:Ignorable="d"
         x:Class="OpenUtau.App.Views.TrackSettingsDialog"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource dialogs.tracksettings.caption}"
         SizeToContent="Height" Width="320" WindowStartupLocation="CenterOwner" CanResize="False">
-  <Border Margin="{Binding $parent[Window].WindowDecorationMargin}">
+  <Border>
     <StackPanel Margin="8">
       <TextBlock Text="{DynamicResource warning.renderer}" IsVisible="{Binding !HasRenderer}"/>
       <TextBlock Text="{DynamicResource prefs.rendering.resampler}" IsVisible="{Binding NeedsResampler}"/>

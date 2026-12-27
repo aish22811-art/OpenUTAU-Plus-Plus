@@ -38,11 +38,11 @@ namespace OpenUtau.Classic {
     public class VoicebankConfig {
         [Description("Name shown for this singer. Overrides the name in character.txt.")]
         public string Name;
-        [Description("The singer's name in other languages, by language code, e.g. \"ja-JP: 名前\". Shown when OpenUtau uses that language.")]
+        [Description("The singer's name in other languages, by language code, e.g. \"ja-JP: 名前\". Shown when OpenUTAU++ uses that language.")]
         public Dictionary<string, string> LocalizedNames;
         [Description("Extra words that find this singer in singer search, such as nicknames or romanized names.")]
         public string[] SearchTerms;
-        [Description("Kind of voicebank: utau, enunu, diffsinger or voicevox. If unspecified, OpenUtau guesses from the files in the folder.")]
+        [Description("Kind of voicebank: utau, enunu, diffsinger or voicevox. If unspecified, OpenUTAU++ guesses from the files in the folder.")]
         [YamlValues(typeof(SingerTypeValues))]
         public string SingerType;
         [Description("Encoding of the voicebank's text files, such as character.txt and oto.ini, e.g. shift_jis or utf-8. If unspecified, shift_jis. An oto.ini can declare its own with a #Charset: line.")]
@@ -68,7 +68,7 @@ namespace OpenUtau.Classic {
         [Description("Phonemizer selected when this singer is picked for a track, by its full type name, e.g. OpenUtau.Plugin.Builtin.JapanesePresampPhonemizer.")]
         [YamlValues(typeof(Api.PhonemizerTypeValues))]
         public string DefaultPhonemizer;
-        [Description("Describes the symbols used in aliases. Not used by OpenUtau at the moment.")]
+        [Description("Describes the symbols used in aliases. Not used by OpenUTAU++ at the moment.")]
         public SymbolSet SymbolSet { get; set; }
         [Description("Voice colors and pitch ranges, each picked by the prefix and suffix of its aliases.")]
         public Subbank[] Subbanks { get; set; }

@@ -8,8 +8,8 @@
         x:DataType="vm:MainWindowViewModel"
         x:Class="OpenUtau.App.Views.MainWindow"
         x:CompileBindings="True"
-        Icon="/Assets/open-utau.ico"
-        Title="{Binding Title}" MinWidth="300" MinHeight="200" Width="{Binding Width}" Height="{Binding Height}"
+        Icon="/Assets/openutau-plus.ico"
+        Title="{Binding DisplayTitle}" MinWidth="300" MinHeight="200" Width="{Binding Width}" Height="{Binding Height}"
         Focusable="True" KeyDown="OnKeyDown" PointerPressed="OnPointerPressed" Closing="WindowClosing"
         DragDrop.AllowDrop="True">
   <Window.Styles>
@@ -26,21 +26,21 @@
     </Style>
   </Window.Styles>
   <Grid>
-    <Grid Name="MainGrid" Margin="{Binding $parent[Window].WindowDecorationMargin}">
+    <Grid Name="MainGrid">
       <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left"
                   Height="24" Margin="0,4,0,0" ZIndex="1">
         <Menu Height="24" Opened="OnMainMenuOpened" Closed="OnMainMenuClosed" PointerExited="OnMainMenuPointerLeave">
           <MenuItem Header="{DynamicResource menu.file}" IsEnabled="{Binding Page}">
-            <MenuItem Header="{DynamicResource menu.file.new}" InputGesture="Ctrl+N" Click="OnMenuNew"/>
+            <MenuItem Name="NewMenuItem" Header="{DynamicResource menu.file.new}" Click="OnMenuNew"/>
             <MenuItem Header="{DynamicResource menu.file.newfromtemplate}" ItemsSource="{Binding OpenTemplatesMenuItems}" Classes="MenuItemWithSubMenu"/>
             <MenuItem Header="{DynamicResource menu.file.savetemplate}" Click="OnMenuSaveTemplate"/>
             <MenuItem Header="-" Height="1"/>
-            <MenuItem Header="{DynamicResource menu.file.open}" InputGesture="Ctrl+O" Click="OnMenuOpen"/>
+            <MenuItem Name="OpenMenuItem" Header="{DynamicResource menu.file.open}" Click="OnMenuOpen"/>
             <MenuItem Header="{DynamicResource menu.file.openrecent}" ItemsSource="{Binding OpenRecentMenuItems}" Classes="MenuItemWithSubMenu"/>
             <MenuItem Header="{DynamicResource menu.file.openprojectlocation}" Click="OnMenuOpenProjectLocation"/>
             <MenuItem Header="-" Height="1"/>
-            <MenuItem Header="{DynamicResource menu.file.save}" InputGesture="Ctrl+S" Click="OnMenuSave"/>
-            <MenuItem Header="{DynamicResource menu.file.saveas}"  InputGesture="Ctrl+Shift+S" Click="OnMenuSaveAs"/>
+            <MenuItem Name="SaveMenuItem" Header="{DynamicResource menu.file.save}" Click="OnMenuSave"/>
+            <MenuItem Name="SaveAsMenuItem" Header="{DynamicResource menu.file.saveas}" Click="OnMenuSaveAs"/>
             <MenuItem Header="-" Height="1"/>
             <MenuItem Header="{DynamicResource menu.file.importtracks}" Click="OnMenuImportTracks"/>
             <MenuItem Header="{DynamicResource menu.file.importaudio}" Click="OnMenuImportAudio"/>
@@ -64,8 +64,8 @@
             <MenuItem Header="{DynamicResource menu.file.openexportlocation}" Click="OnMenuOpenProjectLocation"/>
           </MenuItem>
           <MenuItem Header="{DynamicResource menu.edit}" IsEnabled="{Binding Page}">
-            <MenuItem Header="{Binding UndoText}" InputGesture="Ctrl+Z" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}"/>
-            <MenuItem Header="{Binding RedoText}" InputGesture="Ctrl+Y" Command="{Binding Redo}" IsEnabled="{Binding CanRedo}"/>
+            <MenuItem Name="UndoMenuItem" Header="{Binding UndoText}" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}"/>
+            <MenuItem Name="RedoMenuItem" Header="{Binding RedoText}" Command="{Binding Redo}" IsEnabled="{Binding CanRedo}"/>
           </MenuItem>
           <MenuItem Header="{DynamicResource menu.project}" IsEnabled="{Binding Page}">
             <MenuItem Header="{DynamicResource menu.project.expressions}" Click="OnMenuExpressionss"/>
@@ -81,7 +81,7 @@
               <MenuItem Header="{DynamicResource menu.tools.layout.hsplit12}" Click="OnMenuLayoutHSplit12"/>
               <MenuItem Header="{DynamicResource menu.tools.layout.hsplit13}" Click="OnMenuLayoutHSplit13"/>
             </MenuItem>
-            <MenuItem Header="{DynamicResource menu.tools.fullscreen}" InputGesture="F11" Click="OnMenuFullScreen"/>
+            <MenuItem Name="FullScreenMenuItem" Header="{DynamicResource menu.tools.fullscreen}" Click="OnMenuFullScreen"/>
             <MenuItem Header="{DynamicResource menu.tools.dawintegration}" Click="OnMenuDawIntegration"/>
             <MenuItem Header="{DynamicResource menu.tools.mixer}" Click="OnOpenMixer"/>
             <MenuItem Header="{Binding ClearCacheHeader}" Click="OnMenuClearCache"/>
@@ -313,6 +313,30 @@
                 </ToggleButton>
               </StackPanel>
             </Border>
+            <Border Classes="playback" Height="24">
+              <StackPanel Orientation="Horizontal">
+                <ToggleButton Name="SelectToolButton" Tag="Select" Click="OnToolClick" Height="18" IsChecked="True"
+                              ToolTip.Tip="{DynamicResource tool.select}">
+                  <Path Stroke="{Binding $parent[Window].Foreground}" StrokeThickness="1.3" Height="18" Width="18" Stretch="None"
+                        Data="M5 3L5 14L8 11.5L10 15.5L12 14.5L10 10.8L14 10.5Z"/>
+                </ToggleButton>
+                <ToggleButton Name="PencilToolButton" Tag="Pencil" Click="OnToolClick" Height="18"
+                              ToolTip.Tip="{DynamicResource tool.pencil}">
+                  <Path Stroke="{Binding $parent[Window].Foreground}" StrokeThickness="1.3" Height="18" Width="18" Stretch="None"
+                        Data="M3 15L4 11.5L12 3.5L14.5 6L6.5 14Z M10.5 5L13 7.5"/>
+                </ToggleButton>
+                <ToggleButton Name="ScissorsToolButton" Tag="Scissors" Click="OnToolClick" Height="18"
+                              ToolTip.Tip="{DynamicResource tool.scissors}">
+                  <Path Stroke="{Binding $parent[Window].Foreground}" StrokeThickness="1.3" Height="18" Width="18" Stretch="None"
+                        Data="M3 5A2 2 0 1 0 7 5A2 2 0 1 0 3 5 M3 13A2 2 0 1 0 7 13A2 2 0 1 0 3 13 M6.5 6.5L15 13 M6.5 11.5L15 5"/>
+                </ToggleButton>
+                <ToggleButton Name="EraserToolButton" Tag="Eraser" Click="OnToolClick" Height="18"
+                              ToolTip.Tip="{DynamicResource tool.eraser}">
+                  <Path Stroke="{Binding $parent[Window].Foreground}" StrokeThickness="1.3" Height="18" Width="18" Stretch="None"
+                        Data="M3 12L10 4L15 8.5L9 15H6Z M6.5 8L11.5 12.5 M9 15H15"/>
+                </ToggleButton>
+              </StackPanel>
+            </Border>
             <Border Classes="playback" Height="24" Width="92">
               <Grid>
                 <TextBlock Text="{Binding Path=PlaybackViewModel.PlayPosTime, StringFormat={}{0:mm\\:ss\\.fff}}"/>
@@ -389,6 +413,16 @@
               </ContextMenu>
             </Canvas.ContextMenu>
           </Canvas>
+          <!-- Global mute / solo for all tracks. -->
+          <StackPanel Grid.Row="1" Grid.RowSpan="2" Grid.Column="0" Orientation="Horizontal" Spacing="4"
+                      HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,24,0">
+            <Button Click="OnToggleMuteAll" Content="M" Width="34" Height="32" Padding="0" FontSize="20" FontWeight="Bold"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    ToolTip.Tip="{DynamicResource tracks.global.mute}"/>
+            <Button Click="OnToggleSoloAll" Content="S" Width="34" Height="32" Padding="0" FontSize="20" FontWeight="Bold"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    ToolTip.Tip="{DynamicResource tracks.global.solo}"/>
+          </StackPanel>
           <c:TrackHeaderCanvas x:Name="trackHeaderCanvas" Grid.Row="3" Grid.Column="0" ClipToBounds="True" Background="Transparent"
                               DataContext="{Binding TracksViewModel}"
                               TrackHeight="{Binding TrackHeight}"

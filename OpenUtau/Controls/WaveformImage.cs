@@ -53,6 +53,21 @@ namespace OpenUtau.App.Controls {
         private readonly WaveformEnvelope envelope = new WaveformEnvelope();
         private float[] sampleData = new float[0];
 
+        private void OnBreathsChanged() {
+            envelope.Invalidate();
+            InvalidateVisual();
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
+            base.OnAttachedToVisualTree(e);
+            OpenUtau.Core.Breaths.TrackBreaths.Changed += OnBreathsChanged;
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
+            OpenUtau.Core.Breaths.TrackBreaths.Changed -= OnBreathsChanged;
+            base.OnDetachedFromVisualTree(e);
+        }
+
         public WaveformImage() {
             // The projection payload is not read here; deliveries mean new audio.
             OpenUtau.Core.Render.RenderView.Inst.Observe(_ => {
@@ -117,7 +132,13 @@ namespace OpenUtau.App.Controls {
             // Only phrases whose pcm has rendered appear, so a part still
             // rendering draws only what has finished.
             var planner = OpenUtau.Core.PlaybackManager.Inst.MixPlanner;
-            if (!MixPlanner.TryGetPartPlacements(planner, part, phraseView, out var pcmList)) {
+            bool rendered = MixPlanner.TryGetPartPlacements(planner, part, phraseView, out var pcmList);
+            var project = DocManager.Inst.Project;
+            var breaths = part is UVoicePart
+                ? OpenUtau.Core.Breaths.TrackBreaths.For(project, project.tracks[part.trackNo])
+                    .FindAll(b => b.Part == part)
+                : new System.Collections.Generic.List<OpenUtau.Core.Breaths.TrackBreaths.Breath>();
+            if (!rendered && breaths.Count == 0) {
                 return false;
             }
             var slots = new OpenUtau.Core.SignalChain.SampleSlot[pcmList.Count];
@@ -127,8 +148,10 @@ namespace OpenUtau.App.Controls {
                     p.posMs, p.durMs, 0, p.channels, p.pcm,
                     OpenUtau.Core.SignalChain.SlotState.Ready);
             }
+            var allSlots = new System.Collections.Generic.List<OpenUtau.Core.SignalChain.SampleSlot>(slots);
+            allSlots.AddRange(breaths.ConvertAll(OpenUtau.Core.Breaths.TrackBreaths.ToSlot));
             var source = new OpenUtau.Core.SignalChain.SlotMixSource();
-            source.SetSlots(slots);
+            source.SetSlots(allSlots.ToArray());
             source.Mix(firstSample, sampleData, 0, sampleCount);
 
             // NaN where no phrase has audio. Silence inside a phrase still draws.
@@ -144,6 +167,9 @@ namespace OpenUtau.App.Controls {
                 }
                 int s0 = Math.Clamp(SampleIndex(fromMs) - firstSample, 0, sampleCount);
                 int s1 = Math.Clamp(SampleIndex(toMs) - firstSample, 0, sampleCount);
+                foreach (var breath in breaths) {
+                    covered |= breath.EndMs > fromMs && breath.StartMs < toMs;
+                }
                 if (!covered || fromMs < 0) {
                     columnMin[i] = columnMax[i] = float.NaN;
                     if (s1 > 0) {

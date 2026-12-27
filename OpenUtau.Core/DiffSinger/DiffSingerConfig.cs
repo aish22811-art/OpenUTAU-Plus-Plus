@@ -14,7 +14,7 @@ namespace OpenUtau.Core.DiffSinger {
 
     [Serializable]
     public class RandomPitchShifting {
-        [Description("Key shift range in semitones the acoustic model was trained with, as [lowest, highest]. Limits the key shift OpenUtau sends to the model.")]
+        [Description("Key shift range in semitones the acoustic model was trained with, as [lowest, highest]. Limits the key shift OpenUTAU++ sends to the model.")]
         public float[] range;
     }
 
@@ -38,9 +38,9 @@ namespace OpenUtau.Core.DiffSinger {
         public List<string> speakers;
         [Description("Size of the speaker embeddings. Must match the model.")]
         public int hiddenSize = 256;
-        [Description("The acoustic model takes a key shift input, which OpenUtau drives with the gender curve.")]
+        [Description("The acoustic model takes a key shift input, which OpenUTAU++ drives with the gender curve.")]
         public bool useKeyShiftEmbed = false;
-        [Description("The acoustic model takes a speed input, which OpenUtau drives with the velocity curve.")]
+        [Description("The acoustic model takes a speed input, which OpenUTAU++ drives with the velocity curve.")]
         public bool useSpeedEmbed = false;
         [Description("The acoustic model takes an energy curve.")]
         public bool useEnergyEmbed = false;
@@ -78,7 +78,7 @@ namespace OpenUtau.Core.DiffSinger {
         [YamlIgnore] public double maxDepth => useContinuousAcceleration ? _maxDepth : _maxDepth / 1000.0;
         [Description("Duration model (ONNX), relative to this folder.")]
         public string dur;
-        [Description("How the duration model predicts durations: \"abs\" for absolute durations, or \"rel\" for group-aware models, which take the word divisions and word durations. If unspecified, OpenUtau probes the duration model for the word inputs.")]
+        [Description("How the duration model predicts durations: \"abs\" for absolute durations, or \"rel\" for group-aware models, which take the word divisions and word durations. If unspecified, OpenUTAU++ probes the duration model for the word inputs.")]
         [YamlValues(typeof(DurTypeValues))]
         public string dur_type;
         [Description("Linguistic encoder (ONNX) of the duration, pitch or variance model, relative to this folder.")]

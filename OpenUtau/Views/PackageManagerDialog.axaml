@@ -6,7 +6,7 @@
         x:DataType="vm:PackageManagerViewModel"
         mc:Ignorable="d"
         x:Class="OpenUtau.App.Views.PackageManagerDialog"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource packages.caption}" Width="900" Height="600" WindowStartupLocation="CenterScreen">
   <Design.DataContext>
     <vm:PackageManagerViewModel/>

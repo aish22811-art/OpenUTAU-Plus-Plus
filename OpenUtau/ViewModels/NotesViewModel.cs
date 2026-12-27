@@ -1335,6 +1335,7 @@ namespace OpenUtau.App.ViewModels {
                     return;
                 } else if (cmd is ChangeTrackColorCommand) {
                     LoadTrackColor(Part, Project);
+                    MessageBus.Current.SendMessage(new NotesRefreshEvent());
                     return;
                 } else if (cmd is RemoveTrackCommand removeTrack) {
                     if (Part != null && removeTrack.removedParts.Contains(Part)) {

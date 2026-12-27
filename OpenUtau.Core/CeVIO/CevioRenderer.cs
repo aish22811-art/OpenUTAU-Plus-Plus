@@ -18,8 +18,8 @@ namespace OpenUtau.Core.CeVIO {
     /// 5 ms parameter frames and replaces the engine's own F0 for every voiced frame.
     /// </summary>
     public class CevioRenderer : IRenderer {
-        /// <summary>Silence before the first note; the engine places the consonant before the note start.</summary>
-        const double headMs = 100;
+        /// <summary>Room before the first note for the consonant and the engine's breath.</summary>
+        const double headMs = 700;
         /// <summary>Room for the release after the last note.</summary>
         const double tailMs = 600;
         const int pitchInterval = 5;   // ticks between samples of RenderPhrase curves
@@ -67,7 +67,7 @@ namespace OpenUtau.Core.CeVIO {
                     double partStartMs = Math.Min(firstNoteMs, phrase.positionMs) - headMs;
                     double trimMs = (phrase.positionMs - headMs) - partStartMs;
 
-                    var wavPath = Path.Join(PathManager.Inst.CachePath, $"cvo-{phrase.hash:x16}.wav");
+                    var wavPath = Path.Join(PathManager.Inst.CachePath, $"cvo2-{phrase.hash:x16}.wav");
                     phrase.AddCacheFile(wavPath);
                     if (!File.Exists(wavPath)) {
                         try {

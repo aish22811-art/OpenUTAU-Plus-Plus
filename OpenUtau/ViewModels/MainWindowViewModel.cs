@@ -62,6 +62,16 @@ namespace OpenUtau.App.ViewModels {
         public string Title => !ProjectSaved
             ? $"{AppVersion}"
             : $"{(DocManager.Inst.ChangesSaved ? "" : "*")}{AppVersion} [{DocManager.Inst.Project.FilePath}]";
+        /// <summary>Program name, version and project name, for the title bar.</summary>
+        public string DisplayTitle {
+            get {
+                string name = ProjectSaved
+                    ? System.IO.Path.GetFileNameWithoutExtension(DocManager.Inst.Project.FilePath)
+                    : "Untitled Project";
+                string unsaved = ProjectSaved && !DocManager.Inst.ChangesSaved ? "*" : "";
+                return $"{AppVersion} - {unsaved}{name}";
+            }
+        }
         public double Width => Preferences.Default.MainWindowSize.Width;
         public double Height => Preferences.Default.MainWindowSize.Height;
 
@@ -132,7 +142,7 @@ namespace OpenUtau.App.ViewModels {
                 .OrderByDescending(f => f.LastWriteTime));
             TemplateFiles.Clear();
             Directory.CreateDirectory(PathManager.Inst.TemplatesPath);
-            TemplateFiles.AddRange(Directory.GetFiles(PathManager.Inst.TemplatesPath, "*.ustx")
+            TemplateFiles.AddRange(GetTemplateFiles()
                 .Select(file => new RecentFileInfo(file)));
 
             // create async commands that consult the view's save prompt
@@ -202,6 +212,7 @@ namespace OpenUtau.App.ViewModels {
                         DocManager.Inst.ExecuteCmd(new VoiceColorRemappingNotification(-1, true));
                         DocManager.Inst.Recovered = true;
                         this.RaisePropertyChanged(nameof(Title));
+                        this.RaisePropertyChanged(nameof(DisplayTitle));
                     } finally {
                         DocManager.Inst.ExecuteCmd(new LoadingNotification(typeof(MainWindow), false, "project"));
                     }
@@ -229,13 +240,17 @@ namespace OpenUtau.App.ViewModels {
         }
 
         public void NewProject() {
-            var defaultTemplate = Path.Combine(PathManager.Inst.TemplatesPath, "default.ustx");
+            var defaultTemplate = Path.Combine(PathManager.Inst.TemplatesPath, "default.oup");
+            if (!File.Exists(defaultTemplate)) {
+                defaultTemplate = Path.Combine(PathManager.Inst.TemplatesPath, "default.ustx");
+            }
             if (File.Exists(defaultTemplate)) {
                 try {
                     OpenProject(new[] { defaultTemplate });
                     DocManager.Inst.Project.Saved = false;
                     DocManager.Inst.Project.FilePath = string.Empty;
                     this.RaisePropertyChanged(nameof(Title));
+                    this.RaisePropertyChanged(nameof(DisplayTitle));
                     return;
                 } catch (Exception e) {
                     var customEx = new MessageCustomizableException("Failed to load default template", "<translate:errors.failed.load>: default template", e);
@@ -258,6 +273,7 @@ namespace OpenUtau.App.ViewModels {
                 Core.Format.Formats.LoadProject(files);
                 DocManager.Inst.ExecuteCmd(new VoiceColorRemappingNotification(-1, true));
                 this.RaisePropertyChanged(nameof(Title));
+                this.RaisePropertyChanged(nameof(DisplayTitle));
             } finally {
                 DocManager.Inst.ExecuteCmd(new LoadingNotification(typeof(MainWindow), false, "project"));
             }
@@ -281,6 +297,7 @@ namespace OpenUtau.App.ViewModels {
                 DocManager.Inst.Project.Saved = false;
                 DocManager.Inst.Project.FilePath = string.Empty;
                 this.RaisePropertyChanged(nameof(Title));
+                this.RaisePropertyChanged(nameof(DisplayTitle));
             } catch (Exception e) {
                 var customEx = new MessageCustomizableException("Failed to open template", "<translate:errors.failed.openfile>: project template", e);
                 DocManager.Inst.ExecuteCmd(new ErrorMessageNotification(customEx));
@@ -293,6 +310,7 @@ namespace OpenUtau.App.ViewModels {
             }
             DocManager.Inst.ExecuteCmd(new SaveProjectNotification(file));
             this.RaisePropertyChanged(nameof(Title));
+            this.RaisePropertyChanged(nameof(DisplayTitle));
         }
 
         public void ImportTracks(UProject[] loadedProjects, bool importTempo){
@@ -369,9 +387,14 @@ namespace OpenUtau.App.ViewModels {
             }));
         }
 
+        private static string[] GetTemplateFiles() => Directory.GetFiles(PathManager.Inst.TemplatesPath)
+            .Where(file => file.EndsWith(".oup", StringComparison.OrdinalIgnoreCase)
+                || file.EndsWith(".ustx", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+
         public void RefreshTemplates() {
             Directory.CreateDirectory(PathManager.Inst.TemplatesPath);
-            var templates = Directory.GetFiles(PathManager.Inst.TemplatesPath, "*.ustx");
+            var templates = GetTemplateFiles();
             openTemplatesMenuItems.Clear();
             openTemplatesMenuItems.AddRange(templates.Select(file => new MenuItemViewModel() {
                 Header = Path.GetRelativePath(PathManager.Inst.TemplatesPath, file),
@@ -505,6 +528,7 @@ namespace OpenUtau.App.ViewModels {
             }
             SetUndoState();
             this.RaisePropertyChanged(nameof(Title));
+            this.RaisePropertyChanged(nameof(DisplayTitle));
         }
 
         #endregion

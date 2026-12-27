@@ -120,6 +120,8 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>VogenRes.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Include="Breaths\Male\*.wav" LogicalName="BRMF.Male.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Breaths\Female\*.wav" LogicalName="BRMF.Female.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Js\Template\*" LogicalName="Js.Template.%(Filename)%(Extension)" />
   </ItemGroup>
   <PropertyGroup Condition="'$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))' == 'true'">

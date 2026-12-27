@@ -5,7 +5,7 @@
         xmlns:vm="using:OpenUtau.App.ViewModels"
         mc:Ignorable="d" MinWidth="200" MinHeight="200" Width="350" Height="350"
         x:Class="OpenUtau.App.Views.VoiceColorMappingDialog"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource dialogs.voicecolorremapping}"
         WindowStartupLocation="CenterOwner"
         x:DataType="vm:VoiceColorMappingViewModel">

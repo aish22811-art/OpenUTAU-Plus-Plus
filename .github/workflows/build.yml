@@ -132,7 +132,7 @@ jobs:
             appcast.win-x64.xml
             OpenUTAU-PlusPlus-win-x64.zip
           body: |
-            OpenUTAU++ for Windows x64. Unzip anywhere and run OpenUtau.exe.
+            OpenUTAU++ for Windows x64. Unzip anywhere and run OpenUTAU++.exe.
 
             The VOCALOID backend needs VOCALOID6 installed on your PC. Nothing from Yamaha is included in this download.
             The CeVIO backend needs CeVIO AI installed on your PC. Nothing from CeVIO is included in this download.

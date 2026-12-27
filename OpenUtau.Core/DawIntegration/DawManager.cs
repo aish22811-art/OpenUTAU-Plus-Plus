@@ -1127,12 +1127,12 @@ namespace OpenUtau.Core.DawIntegration {
                 }
                 lastDawBpm = dawBpm;
                 lastWarnedProjectBpm = projectBpm;
-                string detail = $"DAW: {dawBpm:0.##} / OpenUtau: {projectBpm:0.##}";
+                string detail = $"DAW: {dawBpm:0.##} / OpenUTAU++: {projectBpm:0.##}";
                 DocManager.Inst.ExecuteCmd(new ErrorMessageNotification(
                     new MessageCustomizableException(
                         $"The DAW project's tempo ({dawBpm:0.##} BPM) does not match this " +
                         $"project's tempo ({projectBpm:0.##} BPM). Align them, or the DAW " +
-                        $"timeline and OpenUtau's will only agree in seconds, not in bars.",
+                        $"timeline and OpenUTAU++'s will only agree in seconds, not in bars.",
                         $"<translate:dawintegration.bpmmismatch> ({detail})",
                         new InvalidOperationException(), false)));
                 return 0;

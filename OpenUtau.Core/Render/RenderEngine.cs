@@ -178,7 +178,9 @@ namespace OpenUtau.Core.Render {
                         planner.RegisterWavePcm(wave, trim.offsetMs, trim.estimatedLengthMs, trim.channels, trim.pcm);
                     }
                 }
-                var fader = new Fader(planner.GetTrackSource(i));
+                var fader = new Fader(new UnisonSource(
+                    Breaths.TrackBreaths.Wrap(planner.GetTrackSource(i), project, track),
+                    () => (track.UnisonCount, track.UnisonSpacing)));
                 fader.Scale = PlaybackManager.DecibelToVolume(track.Muted ? -24 : track.Volume);
                 fader.Pan = (float)track.Pan;
                 fader.SetScaleToTarget();

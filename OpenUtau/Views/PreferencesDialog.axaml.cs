@@ -16,6 +16,69 @@ namespace OpenUtau.App.Views {
 
         public PreferencesDialog() {
             InitializeComponent();
+            AddHandler(KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
+            BuildShortcutList();
+        }
+
+        // The action waiting for a key press, if any.
+        private string? capturing;
+
+        private void BuildShortcutList() {
+            ShortcutList.Children.Clear();
+            foreach (var action in Shortcuts.Actions) {
+                var id = action.Id;
+                var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,150,Auto,Auto") };
+                var label = new TextBlock { Text = ThemeManager.GetString(action.LabelKey) };
+                var keys = new Button {
+                    Content = capturing == id
+                        ? ThemeManager.GetString("prefs.shortcuts.press")
+                        : Shortcuts.Get(id)?.ToString() ?? "-",
+                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+                    Focusable = false,
+                };
+                keys.Click += (_, _) => { capturing = id; ShortcutStatus.Text = string.Empty; BuildShortcutList(); };
+                var clear = new Button { Content = ThemeManager.GetString("prefs.shortcuts.clear"), Focusable = false };
+                clear.Click += (_, _) => { capturing = null; Shortcuts.Set(id, null); BuildShortcutList(); };
+                var reset = new Button { Content = ThemeManager.GetString("button.reset"), Focusable = false };
+                reset.Click += (_, _) => { capturing = null; ShowDisplaced(Shortcuts.Reset(id)); BuildShortcutList(); };
+                Grid.SetColumn(keys, 1);
+                Grid.SetColumn(clear, 2);
+                Grid.SetColumn(reset, 3);
+                row.Children.Add(label);
+                row.Children.Add(keys);
+                row.Children.Add(clear);
+                row.Children.Add(reset);
+                ShortcutList.Children.Add(row);
+            }
+        }
+
+        private void ShowDisplaced(string? labelKey) {
+            ShortcutStatus.Text = labelKey == null
+                ? string.Empty
+                : string.Format(ThemeManager.GetString("prefs.shortcuts.moved"), ThemeManager.GetString(labelKey));
+        }
+
+        private void OnShortcutKeyDown(object? sender, KeyEventArgs e) {
+            if (capturing == null) {
+                return;
+            }
+            e.Handled = true;
+            if (e.Key is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift
+                or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin or Key.None) {
+                return; // Wait for the main key.
+            }
+            if (e.Key != Key.Escape) {
+                ShowDisplaced(Shortcuts.Set(capturing, new KeyGesture(e.Key, e.KeyModifiers)));
+            }
+            capturing = null;
+            BuildShortcutList();
+        }
+
+        void ResetAllShortcuts(object? sender, RoutedEventArgs e) {
+            capturing = null;
+            Shortcuts.ResetAll();
+            ShortcutStatus.Text = string.Empty;
+            BuildShortcutList();
         }
 
         void OnMetronomeSliderPointerPressed(object? sender, PointerPressedEventArgs e) {

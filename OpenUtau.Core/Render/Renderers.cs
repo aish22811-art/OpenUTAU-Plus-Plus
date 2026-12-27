@@ -19,6 +19,7 @@ namespace OpenUtau.Core.Render {
         public const string VOCALOID = "VOCALOID";
         public const string CEVIO = "CEVIO";
         public const string VOCALOID7 = "VOCALOID7";
+        public const string VOCALOID6 = "VOCALOID6";
 
         static readonly string[] classicRenderers = new[] { WORLDLINE_R, WORLDLINE_R11, CLASSIC };
         static readonly string[] enunuRenderers = new[] { ENUNU };
@@ -28,6 +29,7 @@ namespace OpenUtau.Core.Render {
         static readonly string[] vocaloidRenderers = new[] { VOCALOID };
         static readonly string[] cevioRenderers = new[] { CEVIO };
         static readonly string[] vocaloid7Renderers = new[] { VOCALOID7 };
+        static readonly string[] vocaloid6Renderers = new[] { VOCALOID6 };
         static readonly string[] noRenderers = new string[0];
 
         public static string[] GetSupportedRenderers(USingerType singerType) {
@@ -46,6 +48,8 @@ namespace OpenUtau.Core.Render {
                     return vocaloidRenderers;
                 case USingerType.CeVIO:
                     return cevioRenderers;
+                case USingerType.Vocaloid6:
+                    return vocaloid6Renderers;
                 case USingerType.Vocaloid7:
                     return vocaloid7Renderers;
                 default:
@@ -93,6 +97,8 @@ namespace OpenUtau.Core.Render {
                 return new Vocaloid.VocaloidRenderer();
             } else if (renderer == CEVIO) {
                 return new CeVIO.CevioRenderer();
+            } else if (renderer == VOCALOID6) {
+                return new Vocaloid6.Vocaloid6Renderer();
             } else if (renderer == VOCALOID7) {
                 return new Vocaloid7.Vocaloid7Renderer();
             }

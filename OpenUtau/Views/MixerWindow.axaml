@@ -7,7 +7,7 @@
         x:DataType="vm:MixerViewModel"
         mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
         x:Class="OpenUtau.App.Views.MixerWindow"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource menu.tools.mixer}"
         Width="900" Height="640" MinWidth="240" MinHeight="420"
         Background="#202225"
@@ -107,7 +107,7 @@
     </DataTemplate>
   </Window.DataTemplates>
 
-  <Grid Margin="{Binding $parent[Window].WindowDecorationMargin}" ColumnDefinitions="Auto,2,*" RowDefinitions="*,Auto">
+  <Grid ColumnDefinitions="Auto,2,*" RowDefinitions="*,Auto">
     <ContentControl Grid.Column="0" Content="{Binding Master}"/>
     <Border Grid.Column="1" Background="#0f1114"/>
     <TextBlock Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#9fb3bf"

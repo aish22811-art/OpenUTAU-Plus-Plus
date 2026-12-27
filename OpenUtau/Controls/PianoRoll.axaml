@@ -13,7 +13,7 @@
     <StyleInclude Source="/Styles/PianoRollStyles.axaml"/>
   </UserControl.Styles>
   <Border>
-    <Grid Margin="{Binding $parent[Window].OffScreenMargin}" PointerMoved="BackgroundPointerMoved">
+    <Grid PointerMoved="BackgroundPointerMoved">
       <Grid.RowDefinitions>
         <RowDefinition Height="24"/>
         <RowDefinition Height="24"/>
@@ -538,6 +538,11 @@
                 <ContextMenu Name="KeyMenu" Classes="WithCommand" Placement="BottomEdgeAlignedLeft"
                              ItemsSource="{Binding NotesViewModel.Keys}" KeyDown="OnKeyKeyDown"/>
               </Button.ContextMenu>
+            </Button>
+            <Button Margin="4,0,0,0" Padding="4,1" Height="20" Background="Transparent" Focusable="False"
+                    Click="OnSmartBreathsButton" ToolTip.Tip="{DynamicResource tracks.smartbreaths}">
+              <TextBlock Text="Smart Breaths" FontSize="10"
+                         Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
             </Button>
             <ToggleButton Classes="toolbar" Margin="0" Padding="1" Height="20" Width="20" IsChecked="{Binding NotesViewModel.LivePitchNormal}"
                           IsVisible="{Binding NotesViewModel.IsDiffSinger}"

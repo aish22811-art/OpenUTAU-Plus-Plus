@@ -119,8 +119,8 @@
   <system:String x:Key="dawintegration.disconnect">Putuskan</system:String>
   <system:String x:Key="dawintegration.disconnected">Tidak terhubung.</system:String>
   <system:String x:Key="dawintegration.guide.caps.1">Mengedit real-time — project dan bagian terrender langsung muncul di DAW begitu kamu mengeditnya.</system:String>
-  <system:String x:Key="dawintegration.guide.caps.2">Satu instance plugin setiap trek DAW; pilih trek OpenUtau mana yang diputar setiap instance dari window plugin atau panel automasi DAW.</system:String>
-  <system:String x:Key="dawintegration.guide.caps.3">Sinkronkan playhead — playhead OpenUtau mengikuti playhead DAW.</system:String>
+  <system:String x:Key="dawintegration.guide.caps.2">Satu instance plugin setiap trek DAW; pilih trek OpenUTAU++ mana yang diputar setiap instance dari window plugin atau panel automasi DAW.</system:String>
+  <system:String x:Key="dawintegration.guide.caps.3">Sinkronkan playhead — playhead OpenUTAU++ mengikuti playhead DAW.</system:String>
   <system:String x:Key="dawintegration.guide.caps.4">Ramah ekspor — lompatan DAW menunggu bagian selesai dirender, jadi ekspornya mengikuti pemutaran.</system:String>
   <system:String x:Key="dawintegration.guide.caps.header">Bisa apa saja</system:String>
   <system:String x:Key="dawintegration.guide.caption">Cara menggunakan</system:String>
@@ -151,14 +151,14 @@ Tak punya hak admin? Gunakan %LOCALAPPDATA%\Programs\Common\VST3 (or ...\CLAP) i
   <system:String x:Key="dawintegration.guide.releases">Semua rilisan</system:String>
   <system:String x:Key="dawintegration.guide.scope.1">Bridge hanya bekerja di satu komputer, dan DAW kamu harus sudah memuat instrumen VST3 atau CLAP (REAPER, Cubase, FL Studio, Studio One, Ableton Live, Bitwig, ...).</system:String>
   <system:String x:Key="dawintegration.guide.scope.2">Dua timeline dalam satu waktu — kedua project berjalan dengan BPM sama agar bar tetap selaras.</system:String>
-  <system:String x:Key="dawintegration.guide.scope.3">OpenUtau hanya membawa vokal: volume, pan, mute, dan efek dapat kamu atur sendiri di mixer DAW</system:String>
+  <system:String x:Key="dawintegration.guide.scope.3">OpenUTAU++ hanya membawa vokal: volume, pan, mute, dan efek dapat kamu atur sendiri di mixer DAW</system:String>
   <system:String x:Key="dawintegration.guide.scope.header">Batasan</system:String>
   <system:String x:Key="dawintegration.guide.step1">1. Instal pluginL klik tombol instal di atas (beri izin administrator bila muncul), atau download manual dan salin seisi folder "OpenUtau Bridge.vst3" ke plugin DAW kamu:</system:String>
-  <system:String x:Key="dawintegration.guide.step2">2. Di DAW kamu, tambahkan trek instrumen dan masukkan "OpenUtau Bridge" (vendor OpenUTAU). Lakukan saat OpenUtau belum dibuka — jadi DAW dibuka dulu.</system:String>
-  <system:String x:Key="dawintegration.guide.step3">3. Buka OpenUtau, simpan project kamu, lalu balik ke DAW: Refresh, pilih plugin, Connect.</system:String>
+  <system:String x:Key="dawintegration.guide.step2">2. Di DAW kamu, tambahkan trek instrumen dan masukkan "OpenUtau Bridge" (vendor OpenUTAU++). Lakukan saat OpenUTAU++ belum dibuka — jadi DAW dibuka dulu.</system:String>
+  <system:String x:Key="dawintegration.guide.step3">3. Buka OpenUTAU++, simpan project kamu, lalu balik ke DAW: Refresh, pilih plugin, Connect.</system:String>
   <system:String x:Key="dawintegration.guide.steps.header">Penyiapan (tiga tahap)</system:String>
-  <system:String x:Key="dawintegration.guide.what">OpenUtau Bridge adalah plugin gratis (VST3/CLAP) untuk DAW kamu. Fungsinya untuk menerima proyek/hasil render audio dan meletakkannya di timeline DAW: berkreasi di OpenUtau, dan mix audionya di DAW. Itu tak dapat berfungsi mandiri dan tak perlu banyak penyiapan di OpenUtau.</system:String>
-  <system:String x:Key="dawintegration.hint">Hubungkan ke plugin DAW listener di perangkat ini. Pengeditan dilakukan di OpenUtau; plugin hanya menerima hasil render audio proyek.</system:String>
+  <system:String x:Key="dawintegration.guide.what">OpenUtau Bridge adalah plugin gratis (VST3/CLAP) untuk DAW kamu. Fungsinya untuk menerima proyek/hasil render audio dan meletakkannya di timeline DAW: berkreasi di OpenUTAU++, dan mix audionya di DAW. Itu tak dapat berfungsi mandiri dan tak perlu banyak penyiapan di OpenUtau.</system:String>
+  <system:String x:Key="dawintegration.hint">Hubungkan ke plugin DAW listener di perangkat ini. Pengeditan dilakukan di OpenUTAU++; plugin hanya menerima hasil render audio proyek.</system:String>
   <system:String x:Key="dawintegration.incompatible">Versi API tak didukung.</system:String>
   <system:String x:Key="dawintegration.lost">Koneksi hilang: {0}</system:String>
   <system:String x:Key="dawintegration.none">Tak ada plugin DAW ditemukan. Muat plugin OpenUtau Bridge di track instrument DAW Anda, lalu refresh. Baru coba? Silahkan periksa "Cara menggunakan" di atas. </system:String>
@@ -183,10 +183,10 @@ Tak punya hak admin? Gunakan %LOCALAPPDATA%\Programs\Common\VST3 (or ...\CLAP) i
   <system:String x:Key="debug.packages.openlocation">Buka Lokasi Paket</system:String>
   <system:String x:Key="debug.reverselogorder">Balikkan Urutan Log</system:String>
 
-  <system:String x:Key="dialogs.about.caption">Tentang OpenUtau</system:String>
+  <system:String x:Key="dialogs.about.caption">Tentang OpenUTAU++</system:String>
   <system:String x:Key="dialogs.about.message">
-OpenUtau bertujuan untuk menjadi lingkungan pengeditan sumber terbuka untuk komunitas UTAU, dengan pengalaman pengguna modern dan dukungan fonologis yang cerdas. Kunjungi kami di Github.</system:String>
-  <system:String x:Key="dialogs.exitsave.caption">Keluar dari OpenUtau</system:String>
+OpenUTAU++ bertujuan untuk menjadi lingkungan pengeditan sumber terbuka untuk komunitas UTAU, dengan pengalaman pengguna modern dan dukungan fonologis yang cerdas. Kunjungi kami di Github.</system:String>
+  <system:String x:Key="dialogs.exitsave.caption">Keluar dari OpenUTAU++</system:String>
   <system:String x:Key="dialogs.exitsave.message">Proyek saat ini berisi perubahan yang belum disimpan. Apakah Anda ingin menyimpannya?</system:String>
   <system:String x:Key="dialogs.export.caption">Ekspor</system:String>
   <system:String x:Key="dialogs.export.savefirst">Simpan berkas proyek terlebih dahulu</system:String>
@@ -207,7 +207,7 @@ OpenUtau bertujuan untuk menjadi lingkungan pengeditan sumber terbuka untuk komu
   <system:String x:Key="dialogs.messagebox.copy">Gagal menyalin ke papan klip</system:String>
   <system:String x:Key="dialogs.noresampler.caption">Tidak ada resampler</system:String>
   <system:String x:Key="dialogs.noresampler.message">Tak ada resampler! Letakkan resampler exe atau dll favoritmu di folder Resamplers dan pilih di Preferensi!</system:String>
-  <system:String x:Key="dialogs.recovery">Sebelumnya, OpenUtau dihentikan tiba-tiba. Klik untuk memulihkan.</system:String>
+  <system:String x:Key="dialogs.recovery">Sebelumnya, OpenUTAU++ dihentikan tiba-tiba. Klik untuk memulihkan.</system:String>
   <system:String x:Key="dialogs.recovery.caption">Project dipulihkan</system:String>
   <system:String x:Key="dialogs.remaptimeaxis.message">Alat ini akan mengubah tempo project tanpa mengubah posisi dan durasi (dalam detik) dari not.
   BPM baru:</system:String>
@@ -269,7 +269,7 @@ Apa kamu mau membaginya di posisi terdekat setelah playhead sekarang yang tidak 
   <system:String x:Key="errors.failed.loadprefs">Gagal memuat preferensi. Inisialisasikan.</system:String>
   <system:String x:Key="errors.failed.openfile">Gagal membuka</system:String>
   <system:String x:Key="errors.failed.openlocation">Gagal membuka lokasi</system:String>
-  <system:String x:Key="errors.failed.opennewerproject">File project lebih baru dari pada versi aplikasi! Update OpenUtau!</system:String>
+  <system:String x:Key="errors.failed.opennewerproject">File project lebih baru dari pada versi aplikasi! Update OpenUTAU++!</system:String>
   <system:String x:Key="errors.failed.prerender">Gagal merender di latar belakang</system:String>
   <system:String x:Key="errors.failed.render">Gagal merender.</system:String>
   <system:String x:Key="errors.failed.runeditingmacro">Gagal untuk jalankan edit makro</system:String>
@@ -338,7 +338,7 @@ Apa kamu mau membaginya di posisi terdekat setelah playhead sekarang yang tidak 
   <!--<system:String x:Key="expressiongraph.import.added">Added expressions</system:String>-->
   <!--<system:String x:Key="expressiongraph.import.conflicts">Already defined differently in this project, so the project's definitions were kept</system:String>-->
   <!--<system:String x:Key="expressiongraph.import.invalid">Not an expression graph file</system:String>-->
-  <!--<system:String x:Key="expressiongraph.import.newer">This expression graph file was saved by a newer version of OpenUtau</system:String>-->
+  <!--<system:String x:Key="expressiongraph.import.newer">This expression graph file was saved by a newer version of OpenUTAU++</system:String>-->
   <!--<system:String x:Key="expressiongraph.input">In</system:String>-->
   <!--<system:String x:Key="expressiongraph.missing">unavailable</system:String>-->
   <!--<system:String x:Key="expressiongraph.name">Name</system:String>-->
@@ -492,11 +492,11 @@ Apa kamu mau membaginya di posisi terdekat setelah playhead sekarang yang tidak 
   <system:String x:Key="menu.file.saveas">Simpan Sebagai...</system:String>
   <system:String x:Key="menu.file.savetemplate">Simpan Template...</system:String>
   <system:String x:Key="menu.help">Bantuan</system:String>
-  <system:String x:Key="menu.help.about">Tentang OpenUtau</system:String>
+  <system:String x:Key="menu.help.about">Tentang OpenUTAU++</system:String>
   <system:String x:Key="menu.help.checkupdate">Periksa Update</system:String>
   <system:String x:Key="menu.help.logslocation">Buka Lokasi Log</system:String>
   <system:String x:Key="menu.help.reportissue">Lapor Masalah</system:String>
-  <system:String x:Key="menu.help.wiki">Dokumentasi OpenUtau</system:String>
+  <system:String x:Key="menu.help.wiki">Dokumentasi OpenUTAU++</system:String>
   <system:String x:Key="menu.project">Proyek</system:String>
   <system:String x:Key="menu.project.expressions">Ekspresi...</system:String>
   <system:String x:Key="menu.project.remaptimeaxis">Atur Tempo (Pertahankan Waktu)</system:String>
@@ -838,7 +838,7 @@ Peringatan: opsi ini akan menghapus preset kustom.</system:String>
   <system:String x:Key="prefs.editing">Pengeditan</system:String>
   <system:String x:Key="prefs.general">Umum</system:String>
   <!--<system:String x:Key="prefs.general.sinewhennosinger">Play sine tone when no singer is selected</system:String>-->
-  <system:String x:Key="prefs.note.restart">Catatan: silakan restart OpenUtau setelah mengubah item ini.</system:String>
+  <system:String x:Key="prefs.note.restart">Catatan: silakan restart OpenUTAU++ setelah mengubah item ini.</system:String>
   <system:String x:Key="prefs.otoeditor">Editor Oto</system:String>
   <system:String x:Key="prefs.otoeditor.select">Editor Oto Default</system:String>
   <system:String x:Key="prefs.otoeditor.setparampath">Path setParam</system:String>
@@ -889,7 +889,7 @@ Peringatan: opsi ini akan menghapus preset kustom.</system:String>
   1. Atur "resampler-compatibility" ke "on" di moreconfig.txt.
   2. Atur "auto-update-llsm-mrq" ke "off" di moreconfig.txt.
   3. Tunggu hingga moresampler generate file llsm yang hilang.</system:String>
-  <system:String x:Key="prefs.rendering.resampler.note">Catatan: untuk pakai  resampler eksternal, harap tambah file resampler DLL atau EXE di folder Resamplers di path instal OpenUtau dan pilih di Preferensi.</system:String>
+  <system:String x:Key="prefs.rendering.resampler.note">Catatan: untuk pakai  resampler eksternal, harap tambah file resampler DLL atau EXE di folder Resamplers di path instal OpenUTAU++ dan pilih di Preferensi.</system:String>
   <system:String x:Key="prefs.rendering.skipmuted">Lewati trek dibisukan</system:String>
   <system:String x:Key="prefs.rendering.threads.cpuwarn">Peringatan: render thread terlalu banyak dapat memperlambat OpenUtau.</system:String>
   <system:String x:Key="prefs.rendering.threads.numthreads">Render Thread Maksimum</system:String>
@@ -1090,7 +1090,7 @@ Umum
   <system:String x:Key="updater.update">Perbarui</system:String>
 
   <system:String x:Key="warning">Peringatan</system:String>
-  <system:String x:Key="warning.asciipath">Path beranda OpenUtau Anda "{0}" ada karakter non-ASCII. Resampler exe mungkin tak akan berfungsi.</system:String>
+  <system:String x:Key="warning.asciipath">Path beranda OpenUTAU++ Anda "{0}" ada karakter non-ASCII. Resampler exe mungkin tak akan berfungsi.</system:String>
   <system:String x:Key="warning.renderer">Tidak ada setelan untuk perender ini. Silakan pilih CLASSIC.</system:String>
 
   <system:String x:Key="warnings">Peringatan</system:String>
@@ -1111,7 +1111,7 @@ Rename file diabaikan untuk memuatnya.</system:String>
 
   <!--<system:String x:Key="yamleditor.default">Default: {0}</system:String>-->
   <system:String x:Key="yamleditor.discarded">{0} error, dan tak dapat disimpan. Perubahanmu sudah diurungkan.</system:String>
-  <system:String x:Key="yamleditor.errors">Error: {0}, peringatan: {1}. OpenUtau tak dapat muat file ini; perbaiki error untuk simpan.</system:String>
+  <system:String x:Key="yamleditor.errors">Error: {0}, peringatan: {1}. OpenUTAU++ tak dapat muat file ini; perbaiki error untuk simpan.</system:String>
   <system:String x:Key="yamleditor.noproblems">Tak ada masalah</system:String>
   <system:String x:Key="yamleditor.revert">Kembalikan</system:String>
   <system:String x:Key="yamleditor.save">Simpan</system:String>
@@ -1124,11 +1124,11 @@ Rename file diabaikan untuk memuatnya.</system:String>
   <!--<system:String x:Key="yamleditor.type.number">number</system:String>-->
   <!--<system:String x:Key="yamleditor.type.section">section of keys</system:String>-->
   <!--<system:String x:Key="yamleditor.type.text">text</system:String>-->
-  <!--<system:String x:Key="yamleditor.unknownkey">Unknown key "{0}", which OpenUtau ignores. Check the spelling.</system:String>-->
+  <!--<system:String x:Key="yamleditor.unknownkey">Unknown key "{0}", which OpenUTAU++ ignores. Check the spelling.</system:String>-->
   <system:String x:Key="yamleditor.unsaved">Simpan perubahan ke {0}?</system:String>
   <system:String x:Key="yamleditor.unsaved.caption">Perubahan tak disimpan</system:String>
   <system:String x:Key="yamleditor.unsaved.errors">{0} error, dan tak dapat disimpan. Buang perubahanmu?</system:String>
   <system:String x:Key="yamleditor.value">Nilai: {0}</system:String>
-  <system:String x:Key="yamleditor.warnings">Perinngatan: {0}. OpenUtau mengabaikan bagian ini; kamu tetap dapat simpan.</system:String>
+  <system:String x:Key="yamleditor.warnings">Perinngatan: {0}. OpenUTAU++ mengabaikan bagian ini; kamu tetap dapat simpan.</system:String>
   <system:String x:Key="yamleditor.wrongtype">Mengharap {0}.</system:String>
 </ResourceDictionary>

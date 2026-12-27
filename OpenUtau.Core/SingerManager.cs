@@ -30,12 +30,20 @@ namespace OpenUtau.Core {
             Directory.CreateDirectory(PathManager.Inst.SingersPath);
             var stopWatch = Stopwatch.StartNew();
             var oldSingers = Singers.Values.ToList();
-            var found = ClassicSingerLoader.FindAllSingers()
-                .Concat(Vogen.VogenSingerLoader.FindAllSingers())
-                .Concat(Vocaloid.VocaloidSingerLoader.FindAllSingers())
-                .Concat(CeVIO.CevioSingerLoader.FindAllSingers())
-                .Concat(Vocaloid7.Vocaloid7SingerLoader.FindAllSingers())
-                .ToList();
+            var found = new List<USinger>();
+            StartupProgress.Step("UTAU-type voicebanks");
+            found.AddRange(ClassicSingerLoader.FindAllSingers());
+            StartupProgress.Step("Vogen voicebanks");
+            found.AddRange(Vogen.VogenSingerLoader.FindAllSingers());
+            StartupProgress.Step("VOCALOID voicebanks");
+            found.AddRange(Vocaloid.VocaloidSingerLoader.FindAllSingers());
+            StartupProgress.Step("CeVIO voices");
+            found.AddRange(CeVIO.CevioSingerLoader.FindAllSingers());
+            StartupProgress.Step("VOCALOID7 voicebanks");
+            found.AddRange(Vocaloid7.Vocaloid7SingerLoader.FindAllSingers());
+            StartupProgress.Step("VOCALOID6 voicebanks");
+            found.AddRange(Vocaloid6.Vocaloid6SingerLoader.FindAllSingers());
+            StartupProgress.Step("Singer list");
             // Singers with the same id are equal (see USinger.Equals), so this keeps the first.
             var singers = found.Distinct();
             Singers = singers

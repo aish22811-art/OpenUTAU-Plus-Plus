@@ -6,7 +6,7 @@
         x:DataType="vm:ExeSetupViewModel"
         mc:Ignorable="d" SizeToContent="WidthAndHeight"
         x:Class="OpenUtau.App.Views.ExeSetupDialog"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource exesetup.title}">
   <Grid Margin="10">
     <Grid.RowDefinitions>

@@ -5,8 +5,11 @@ using System.Collections.Specialized;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.Media;
 using OpenUtau.App.ViewModels;
+using OpenUtau.Core;
 using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
 using ReactiveUI;
@@ -113,6 +116,68 @@ namespace OpenUtau.App.Controls {
 
         readonly PianoRollViewportIndicator viewportIndicator;
 
+        private TextBox? renameBox;
+        private UPart? renamingPart;
+
+        /// <summary>Shows a text box on the part. Enter or clicking away keeps the name, Esc cancels.</summary>
+        public void BeginRename(UPart part) {
+            EndRename(true);
+            if (!partControls.TryGetValue(part, out var control)) {
+                return;
+            }
+            var box = new TextBox {
+                Text = part.name,
+                FontSize = 12,
+                Width = Math.Clamp(control.Width - 2, 100, 220),
+                MinHeight = 0,
+                Height = 22,
+                Padding = new Thickness(4, 2),
+                ZIndex = int.MaxValue,
+            };
+            // Keep it on screen when the part starts left of the view.
+            SetLeft(box, Math.Max(0, (part.position - TickOffset) * TickWidth) + 1);
+            SetTop(box, (part.trackNo - TrackOffset) * TrackHeight + 1);
+            box.KeyDown += (_, e) => {
+                if (e.Key == Key.Enter || e.Key == Key.Escape) {
+                    EndRename(e.Key == Key.Enter);
+                    e.Handled = true;
+                }
+            };
+            renameBox = box;
+            renamingPart = part;
+            Children.Add(box);
+            // Wait until a closing menu has given up the keyboard.
+            Dispatcher.UIThread.Post(() => {
+                if (renameBox != box) {
+                    return;
+                }
+                box.Focus();
+                box.SelectAll();
+                box.LostFocus += (_, _) => {
+                    if (renameBox == box) {
+                        EndRename(true);
+                    }
+                };
+            }, DispatcherPriority.Background);
+        }
+
+        public void EndRename(bool keep) {
+            var box = renameBox;
+            var part = renamingPart;
+            if (box == null || part == null) {
+                return;
+            }
+            renameBox = null;
+            renamingPart = null;
+            Children.Remove(box);
+            var name = box.Text;
+            if (keep && !string.IsNullOrWhiteSpace(name) && name != part.name) {
+                DocManager.Inst.StartUndoGroup("command.part.edit");
+                DocManager.Inst.ExecuteCmd(new RenamePartCommand(DocManager.Inst.Project, part, name));
+                DocManager.Inst.EndUndoGroup();
+            }
+        }
+
         public PartsCanvas() {
             viewportIndicator = new PianoRollViewportIndicator(this);
             Children.Add(viewportIndicator);
@@ -166,6 +231,8 @@ namespace OpenUtau.App.Controls {
             if (change.Property == TickWidthProperty || change.Property == TrackHeightProperty
                 || change.Property == TickOffsetProperty || change.Property == TrackOffsetProperty) {
                 InvalidatePartViewport();
+                // Scrolling or zooming moves the part away from the text box.
+                EndRename(true);
             }
             if (change.Property == ItemsProperty) {
                 if (change.OldValue != null && change.OldValue is ObservableCollection<UPart> oldCol) {
@@ -212,6 +279,9 @@ namespace OpenUtau.App.Controls {
         }
 
         void Remove(UPart part) {
+            if (part == renamingPart) {
+                EndRename(false);
+            }
             var control = partControls[part];
             control.Dispose();
             partControls.Remove(part);

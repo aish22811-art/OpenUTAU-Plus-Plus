@@ -10,18 +10,20 @@
     <SatelliteResourceLanguages>none</SatelliteResourceLanguages>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>0.0.0</Version>
-    <ApplicationIcon>Assets\open-utau.ico</ApplicationIcon>
+    <Version>0.3.0.0</Version>
+    <ApplicationIcon>Assets\openutau-plus.ico</ApplicationIcon>
     <PublishReadyToRun>true</PublishReadyToRun>
     <DebugType>embedded</DebugType>
     <StartupObject />
+    <Product>OpenUTAU++</Product>
+    <AssemblyTitle>OpenUTAU++</AssemblyTitle>
   </PropertyGroup>
   <PropertyGroup>
-    <CFBundleName>OpenUtau</CFBundleName>
-    <CFBundleDisplayName>OpenUtau</CFBundleDisplayName>
+    <CFBundleName>OpenUTAU++</CFBundleName>
+    <CFBundleDisplayName>OpenUTAU++</CFBundleDisplayName>
     <CFBundleIdentifier>com.stakira.openutau</CFBundleIdentifier>
-    <CFBundleVersion>0.0.0</CFBundleVersion>
-    <CFBundleShortVersionString>0.0.0</CFBundleShortVersionString>
+    <CFBundleVersion>0.3.0</CFBundleVersion>
+    <CFBundleShortVersionString>0.3.0</CFBundleShortVersionString>
     <CFBundlePackageType>APPL</CFBundlePackageType>
     <CFBundleSignature>????</CFBundleSignature>
     <CFBundleExecutable>OpenUtau</CFBundleExecutable>
@@ -32,9 +34,10 @@
         <array>
             <dict>
                 <key>CFBundleTypeName</key>
-                <string>OpenUtau Sequence File</string>
+                <string>OpenUTAU++ Sequence File</string>
                 <key>CFBundleTypeExtensions</key>
                 <array>
+                    <string>oup</string>
                     <string>ustx</string>
                 </array>
                 <key>CFBundleTypeIconFile</key>
@@ -160,10 +163,20 @@
     <!-- OpenUTAU++: OpenV7 library, also copied when building without a RuntimeIdentifier. -->
     <ItemGroup Condition="'$(OS)' == 'Windows_NT' And '$(RuntimeIdentifier)' == ''">
         <None Include="..\runtimes\win-x64\native\openv7_native.dll" CopyToOutputDirectory="PreserveNewest" Link="openv7_native.dll" />
+        <None Include="..\runtimes\win-x64\native\openv6_native.dll" CopyToOutputDirectory="PreserveNewest" Link="openv6_native.dll" />
     </ItemGroup>
     <!-- OpenUTAU++: same for the CeVIO host. It is .NET Framework 4.8 x64 (CeVIO.Song.dll is a C++/CLI assembly). -->
     <Target Name="BuildCevioHost" AfterTargets="Build;Publish" Condition="'$(OS)' == 'Windows_NT'">
         <Message Importance="high" Text="OpenUTAU++: building CeVIO host into $(OutDir)CeVIO ..." />
         <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\OpenUtau.CeVIO.Host\OpenUtau.CeVIO.Host.csproj&quot; -c $(Configuration) -o &quot;$(OutDir)CeVIO&quot;" />
+    </Target>
+    <!-- OpenUTAU++: name the program OpenUTAU++.exe. Only the launcher is renamed; the internal
+         OpenUtau.dll keeps its name, because '+' breaks Avalonia's resource addresses and plugins
+         refer to it. A normal build keeps the old exe too, so F5 in Visual Studio still works. -->
+    <Target Name="CopyBrandedExe" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT'">
+        <Copy SourceFiles="$(OutDir)OpenUtau.exe" DestinationFiles="$(OutDir)OpenUTAU++.exe" Condition="Exists('$(OutDir)OpenUtau.exe')" />
+    </Target>
+    <Target Name="RenamePublishedExe" AfterTargets="Publish" Condition="'$(OS)' == 'Windows_NT'">
+        <Move SourceFiles="$(PublishDir)OpenUtau.exe" DestinationFiles="$(PublishDir)OpenUTAU++.exe" Condition="Exists('$(PublishDir)OpenUtau.exe')" />
     </Target>
 </Project>

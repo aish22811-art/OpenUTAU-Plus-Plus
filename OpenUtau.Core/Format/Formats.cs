@@ -5,7 +5,7 @@ using OpenUtau.Classic;
 using OpenUtau.Core.Ustx;
 
 namespace OpenUtau.Core.Format {
-    public enum ProjectFormats { Unknown, Vsq3, Vsq4, Ust, Ustx, Midi, Ufdata, Musicxml, Svp };
+    public enum ProjectFormats { Unknown, Vsq3, Vsq4, Ust, Ustx, Midi, Ufdata, Musicxml, Svp, Extra };
 
     public static class Formats {
         const string ustMatch = "[#SETTING]";
@@ -21,6 +21,9 @@ namespace OpenUtau.Core.Format {
         const string svp2 = "\"mouthOpening\":";
 
         public static ProjectFormats DetectProjectFormat(string file) {
+            if (ExtraImport.Handles(file)) {
+                return ProjectFormats.Extra;
+            }
             var lines = new List<string>();
             using (var reader = new StreamReader(file)) {
                 for (int i = 0; i < 10 && !reader.EndOfStream; ++i) {
@@ -69,6 +72,9 @@ namespace OpenUtau.Core.Format {
             }
             string contents = string.Join("\n", lines);
             switch (format) {
+                case ProjectFormats.Extra:
+                    project = ExtraImport.Load(files[0]);
+                    break;
                 case ProjectFormats.Ustx:
                     project = Ustx.Load(files[0]);
                     break;
@@ -136,7 +142,13 @@ namespace OpenUtau.Core.Format {
         public static void RecoveryProject(string[] files) {
             UProject project = ReadProject(files);
             if (project != null) {
-                string originalPath = project.FilePath.Replace("-autosave.ustx", ".ustx").Replace("-backup.ustx", ".ustx");
+                string basePath = Path.ChangeExtension(project.FilePath, null);
+                foreach (var suffix in new[] { "-autosave", "-backup" }) {
+                    if (basePath.EndsWith(suffix)) {
+                        basePath = basePath.Substring(0, basePath.Length - suffix.Length);
+                    }
+                }
+                string originalPath = File.Exists(basePath + ".oup") ? basePath + ".oup" : basePath + ".ustx";
                 if (File.Exists(originalPath)) {
                     project.FilePath = originalPath;
                 } else {

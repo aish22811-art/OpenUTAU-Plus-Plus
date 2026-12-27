@@ -119,8 +119,8 @@
   <system:String x:Key="dawintegration.disconnect">Desconectar</system:String>
   <system:String x:Key="dawintegration.disconnected">Não conectado.</system:String>
   <system:String x:Key="dawintegration.guide.caps.1">Automaticamente acompanha toda edição — o projeto e cada parte renderizada são enviadas ao plugin enquanto você trabalha.</system:String>
-  <system:String x:Key="dawintegration.guide.caps.2">Uma instância do plugin por faixa do DAW; escolha qual faixa do OpenUtau cada instância toca da janela do plugin ou do painel de automação do DAW.</system:String>
-  <system:String x:Key="dawintegration.guide.caps.3">Sincronia da posição atual a barra de progresso — a posição do OpenUtau acompanha o transporte do seu DAW.</system:String>
+  <system:String x:Key="dawintegration.guide.caps.2">Uma instância do plugin por faixa do DAW; escolha qual faixa do OpenUTAU++ cada instância toca da janela do plugin ou do painel de automação do DAW.</system:String>
+  <system:String x:Key="dawintegration.guide.caps.3">Sincronia da posição atual a barra de progresso — a posição do OpenUTAU++ acompanha o transporte do seu DAW.</system:String>
   <system:String x:Key="dawintegration.guide.caps.4">Fácil de exportar — uma exportação (bounce) do DAW expera por partes que ainda estão renderizando, assim exportações saem iguais à reprodução de áudio.</system:String>
   <system:String x:Key="dawintegration.guide.caps.header">O que ele pode fazer</system:String>
   <system:String x:Key="dawintegration.guide.caption">Como usar</system:String>
@@ -151,14 +151,14 @@ Sem permissões de administrador? Use %LOCALAPPDATA%\Programs\Common\VST3 (or ..
   <system:String x:Key="dawintegration.guide.releases">Todos os lançamentos</system:String>
   <system:String x:Key="dawintegration.guide.scope.1">A ponte funciona em um computador apenas, e seu DAW precisa carregar instrumentos VST3 ou CLAP (REAPER, Cubase, FL Studio, Studio One, Ableton Live, Bitwig, ...).</system:String>
   <system:String x:Key="dawintegration.guide.scope.2">As linhas do tempo se alinham por tempo absoluto — dê ambos os projetos o mesmo BPM para manter os compassos alinhados.</system:String>
-  <system:String x:Key="dawintegration.guide.scope.3">OpenUtau oferece os vocais apenas: volume, panning, silêncio e efeitos em tempo real no mixer DAW.</system:String>
+  <system:String x:Key="dawintegration.guide.scope.3">OpenUTAU++ oferece os vocais apenas: volume, panning, silêncio e efeitos em tempo real no mixer DAW.</system:String>
   <system:String x:Key="dawintegration.guide.scope.header">Limites</system:String>
   <system:String x:Key="dawintegration.guide.step1">1. Instale o plugin: clique um botão de instalação acima (confirme o pedido de administrador caso apareça), ou baixe-o manualmente e copie a pasta "OpenUtau Bridge.vst3" inteira na pasta de plugins do seu DAW:</system:String>
-  <system:String x:Key="dawintegration.guide.step2">2. No seu DAW, adicione uma faixa de instrumento e insira "OpenUtau Bridge" (vendedor OpenUtau). Faça isso enquanto OpenUtau ainda está fechado — o DAW vem primeiro.</system:String>
-  <system:String x:Key="dawintegration.guide.step3">3. Abra OpenUtau, salve seu projeto, então volte aqui: Recarregar, selecione o plugin, Conectar.</system:String>
+  <system:String x:Key="dawintegration.guide.step2">2. No seu DAW, adicione uma faixa de instrumento e insira "OpenUtau Bridge" (vendedor OpenUTAU++). Faça isso enquanto OpenUTAU++ ainda está fechado — o DAW vem primeiro.</system:String>
+  <system:String x:Key="dawintegration.guide.step3">3. Abra OpenUTAU++, salve seu projeto, então volte aqui: Recarregar, selecione o plugin, Conectar.</system:String>
   <system:String x:Key="dawintegration.guide.steps.header">Setup (três passos)</system:String>
-  <system:String x:Key="dawintegration.guide.what">OpenUtau Bridge (ponte) é um plugin gratuito (VST3/CLAP) para o seu DAW. Ele recebe o projeto do OpenUtau e o áudio renderizado e os coloca na linha do tempo do DAW: continue escrevendo e sintonizando no OpenUtau, e mixe no seu DAW. Ele não faz som por si mesmo e não precisa de nehum setup extra dentro do OpenUtau.</system:String>
-  <system:String x:Key="dawintegration.hint">Conecte com um plugin DAW ouvindo a essa máquina. A edição permanece no OpenUtau; o plugin recebe o projeto e o áudio rederizado.</system:String>
+  <system:String x:Key="dawintegration.guide.what">OpenUtau Bridge (ponte) é um plugin gratuito (VST3/CLAP) para o seu DAW. Ele recebe o projeto do OpenUTAU++ e o áudio renderizado e os coloca na linha do tempo do DAW: continue escrevendo e sintonizando no OpenUTAU++, e mixe no seu DAW. Ele não faz som por si mesmo e não precisa de nehum setup extra dentro do OpenUtau.</system:String>
+  <system:String x:Key="dawintegration.hint">Conecte com um plugin DAW ouvindo a essa máquina. A edição permanece no OpenUTAU++; o plugin recebe o projeto e o áudio rederizado.</system:String>
   <system:String x:Key="dawintegration.incompatible">Versão da API não suportada.</system:String>
   <system:String x:Key="dawintegration.lost">Conexão perdida: {0}</system:String>
   <system:String x:Key="dawintegration.none">Nenhum plugin DAW encontrada. Carregue o plugin OpenUtau Bridge em uma faixa de instrumento no seu DAW, então recarregue. É sua primeira vez com isso? Expanda o "Como usar" acima.</system:String>
@@ -183,10 +183,10 @@ Sem permissões de administrador? Use %LOCALAPPDATA%\Programs\Common\VST3 (or ..
   <system:String x:Key="debug.packages.openlocation">Abrir Localização dos Pacotes</system:String>
   <system:String x:Key="debug.reverselogorder">Inverter Ordem de Log</system:String>
 
-  <system:String x:Key="dialogs.about.caption">Sobre OpenUTAU</system:String>
+  <system:String x:Key="dialogs.about.caption">Sobre OpenUTAU++</system:String>
   <system:String x:Key="dialogs.about.message">
-O OpenUtau é um ambiente de edição de código aberto para a comunidade UTAU, com uma experiência de usuário moderna e suporte fonológico inteligente. Visite-nos no Github.</system:String>
-  <system:String x:Key="dialogs.exitsave.caption">Sair do OpenUtau</system:String>
+O OpenUTAU++ é um ambiente de edição de código aberto para a comunidade UTAU, com uma experiência de usuário moderna e suporte fonológico inteligente. Visite-nos no Github.</system:String>
+  <system:String x:Key="dialogs.exitsave.caption">Sair do OpenUTAU++</system:String>
   <system:String x:Key="dialogs.exitsave.message">O projeto atual contém alterações não salvas. Deseja salvar?</system:String>
   <system:String x:Key="dialogs.export.caption">Exportar</system:String>
   <system:String x:Key="dialogs.export.savefirst">Salve o arquivo do projeto primeiro</system:String>
@@ -207,7 +207,7 @@ O OpenUtau é um ambiente de edição de código aberto para a comunidade UTAU, 
   <system:String x:Key="dialogs.messagebox.copy">Copiar erro para área de transferência</system:String>
   <system:String x:Key="dialogs.noresampler.caption">Sem resampler</system:String>
   <system:String x:Key="dialogs.noresampler.message">Sem resampler! Coloque o exe ou dll do seu resampler favorito na pasta Resampler e selecione-o em Preferências!</system:String>
-  <system:String x:Key="dialogs.recovery">Anteriormente, OpenUtau foi terminado de forma anormal. Clique aqui para recuperar.</system:String>
+  <system:String x:Key="dialogs.recovery">Anteriormente, OpenUTAU++ foi terminado de forma anormal. Clique aqui para recuperar.</system:String>
   <system:String x:Key="dialogs.recovery.caption">Recuperar projeto</system:String>
   <system:String x:Key="dialogs.remaptimeaxis.message">Esta ferramenta mudará o andamento do projeto sem alterar as posições e durações reais (em segundos) das notas.
   Novo BPM:</system:String>
@@ -268,7 +268,7 @@ O OpenUtau é um ambiente de edição de código aberto para a comunidade UTAU, 
   <system:String x:Key="errors.failed.loadprefs">Falha ao carregar prefs. Inicialize-o.</system:String>
   <system:String x:Key="errors.failed.openfile">Falha ao abrir</system:String>
   <system:String x:Key="errors.failed.openlocation">Falha ao abrir o local</system:String>
-  <system:String x:Key="errors.failed.opennewerproject">Este projeto foi criado com uma versão mais nova do OpenUtau! Faça uma atualização!</system:String>
+  <system:String x:Key="errors.failed.opennewerproject">Este projeto foi criado com uma versão mais nova do OpenUTAU++! Faça uma atualização!</system:String>
   <system:String x:Key="errors.failed.prerender">Falha ao rederizar em segundo-plano.</system:String>
   <system:String x:Key="errors.failed.render">Falha ao renderizar.</system:String>
   <system:String x:Key="errors.failed.runeditingmacro">Falha ao executar a macro de edição</system:String>
@@ -337,7 +337,7 @@ O OpenUtau é um ambiente de edição de código aberto para a comunidade UTAU, 
   <system:String x:Key="expressiongraph.import.added">Expressões adicionadas</system:String>
   <system:String x:Key="expressiongraph.import.conflicts">Já definido diferentemente neste projeto, então as definições do projeto foram mantidas</system:String>
   <system:String x:Key="expressiongraph.import.invalid">Não é um arquivo de gráfico de expressão</system:String>
-  <system:String x:Key="expressiongraph.import.newer">Este arquivo de gráfico de expressão foi salvo por uma versão mais nova do OpenUtau</system:String>
+  <system:String x:Key="expressiongraph.import.newer">Este arquivo de gráfico de expressão foi salvo por uma versão mais nova do OpenUTAU++</system:String>
   <system:String x:Key="expressiongraph.input">Para Dentro</system:String>
   <system:String x:Key="expressiongraph.missing">indisponível</system:String>
   <system:String x:Key="expressiongraph.name">Nome</system:String>
@@ -491,11 +491,11 @@ O OpenUtau é um ambiente de edição de código aberto para a comunidade UTAU, 
   <system:String x:Key="menu.file.saveas">Salvar como...</system:String>
   <system:String x:Key="menu.file.savetemplate">Salvar Modelo...</system:String>
   <system:String x:Key="menu.help">Ajuda</system:String>
-  <system:String x:Key="menu.help.about">Sobre o OpenUtau</system:String>
+  <system:String x:Key="menu.help.about">Sobre o OpenUTAU++</system:String>
   <system:String x:Key="menu.help.checkupdate">Checar Atualizações</system:String>
   <system:String x:Key="menu.help.logslocation">Abrir Local dos Logs</system:String>
   <system:String x:Key="menu.help.reportissue">Reportar Problemas</system:String>
-  <system:String x:Key="menu.help.wiki">Documentação do OpenUtau</system:String>
+  <system:String x:Key="menu.help.wiki">Documentação do OpenUTAU++</system:String>
   <system:String x:Key="menu.project">Projeto</system:String>
   <system:String x:Key="menu.project.expressions">Expressões...</system:String>
   <system:String x:Key="menu.project.remaptimeaxis">Ajustar o Andamento (Manter Duração)</system:String>
@@ -837,7 +837,7 @@ Aviso: esta opção remove predefinições personalizadas.</system:String>
   <system:String x:Key="prefs.editing">Edição</system:String>
   <system:String x:Key="prefs.general">Geral</system:String>
   <system:String x:Key="prefs.general.sinewhennosinger">Tocar tom de seno quando nenhum cantor estiver selecionado</system:String>
-  <system:String x:Key="prefs.note.restart">Nota: reinicie o OpenUtau após alterar este item.</system:String>
+  <system:String x:Key="prefs.note.restart">Nota: reinicie o OpenUTAU++ após alterar este item.</system:String>
   <system:String x:Key="prefs.otoeditor">Editor de Oto</system:String>
   <system:String x:Key="prefs.otoeditor.select">Editor de Oto Padrão</system:String>
   <system:String x:Key="prefs.otoeditor.setparampath">Caminho do setParam</system:String>
@@ -888,9 +888,9 @@ Aviso: esta opção remove predefinições personalizadas.</system:String>
   1. Defina "resampler-compatibility" para "on" em moreconfig.txt.
   2. Defina "auto-update-llsm-mrq" para "off" em moreconfig.txt.
   3. Pacientemente espere moresampler gerar os arquivos llsm que faltam.</system:String>
-  <system:String x:Key="prefs.rendering.resampler.note">Observação: para usar resamplers externos, adicione o arquivo .dll ou .exe do resampler na pasta Resamplers no caminho de instalação do OpenUtau e escolha-o em Preferências.</system:String>
+  <system:String x:Key="prefs.rendering.resampler.note">Observação: para usar resamplers externos, adicione o arquivo .dll ou .exe do resampler na pasta Resamplers no caminho de instalação do OpenUTAU++ e escolha-o em Preferências.</system:String>
   <system:String x:Key="prefs.rendering.skipmuted">Pular faixas mutadas</system:String>
-  <system:String x:Key="prefs.rendering.threads.cpuwarn">Aviso: threads de renderização demais podem fazer com que o OpenUtau fique lento.</system:String>
+  <system:String x:Key="prefs.rendering.threads.cpuwarn">Aviso: threads de renderização demais podem fazer com que o OpenUTAU++ fique lento.</system:String>
   <system:String x:Key="prefs.rendering.threads.numthreads">Máximo de threads de renderização</system:String>
   <!--<system:String x:Key="prefs.rendering.wavtool">Wavtool</system:String>-->
   <!--<system:String x:Key="prefs.utau">UTAU</system:String>-->
@@ -1089,7 +1089,7 @@ Geral
   <system:String x:Key="updater.update">Atualizar</system:String>
 
   <system:String x:Key="warning">Atenção</system:String>
-  <system:String x:Key="warning.asciipath">O caminho da pasta do OpenUtau "{0}" contém caracteres não ASCII. Resamplers .exe podem não funcionar.</system:String>
+  <system:String x:Key="warning.asciipath">O caminho da pasta do OpenUTAU++ "{0}" contém caracteres não ASCII. Resamplers .exe podem não funcionar.</system:String>
   <system:String x:Key="warning.renderer">Sem configurações para este renderizador. Favor selecionar CLASSIC.</system:String>
 
   <system:String x:Key="warnings">Avisos</system:String>
@@ -1110,7 +1110,7 @@ Renomeie a pasta ignorada para carregá-la.</system:String>
 
   <system:String x:Key="yamleditor.default">Padrão: {0}</system:String>
   <system:String x:Key="yamleditor.discarded">{0} tem erros, então ele não pode ser salvo. Suas mudanças foram descartadas.</system:String>
-  <system:String x:Key="yamleditor.errors">Erros: {0}, avisos: {1}. OpenUtau não pôde carregar este arquivo; conserte os erros para salvar.</system:String>
+  <system:String x:Key="yamleditor.errors">Erros: {0}, avisos: {1}. OpenUTAU++ não pôde carregar este arquivo; conserte os erros para salvar.</system:String>
   <system:String x:Key="yamleditor.noproblems">Nenhum problema encontrada</system:String>
   <system:String x:Key="yamleditor.revert">Reverter</system:String>
   <system:String x:Key="yamleditor.save">Salvar</system:String>
@@ -1123,11 +1123,11 @@ Renomeie a pasta ignorada para carregá-la.</system:String>
   <system:String x:Key="yamleditor.type.number">número</system:String>
   <system:String x:Key="yamleditor.type.section">seção de chaves</system:String>
   <system:String x:Key="yamleditor.type.text">texto</system:String>
-  <system:String x:Key="yamleditor.unknownkey">Chave desconhecida "{0}", que OpenUtau ignora. Cheque a grafia.</system:String>
+  <system:String x:Key="yamleditor.unknownkey">Chave desconhecida "{0}", que OpenUTAU++ ignora. Cheque a grafia.</system:String>
   <system:String x:Key="yamleditor.unsaved">Salvar mudanças em {0}?</system:String>
   <system:String x:Key="yamleditor.unsaved.caption">Mudanças não salvas</system:String>
   <system:String x:Key="yamleditor.unsaved.errors">{0} tem erros, então não pode ser salvo. Descartar suas mudanças?</system:String>
   <system:String x:Key="yamleditor.value">Valor: {0}</system:String>
-  <system:String x:Key="yamleditor.warnings">Avisos: {0}. OpenUtau ignora essas partes; você ainda pode salvar.</system:String>
+  <system:String x:Key="yamleditor.warnings">Avisos: {0}. OpenUTAU++ ignora essas partes; você ainda pode salvar.</system:String>
   <system:String x:Key="yamleditor.wrongtype">Esperava {0}.</system:String>
 </ResourceDictionary>

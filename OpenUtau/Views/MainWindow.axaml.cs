@@ -77,6 +77,7 @@ namespace OpenUtau.App.Views {
                 AskIfSaveAndContinue = AskIfSaveAndContinue
             };
             InitializeComponent();
+            ApplyShortcutLabels();
             Log.Information("Initialized main window component.");
 
             // Edit commands validate once per frame instead of once per pointer move.
@@ -318,6 +319,7 @@ namespace OpenUtau.App.Views {
             var files = await FilePicker.OpenFilesAboutProject(
                 this, "menu.file.open",
                 FilePicker.ProjectFiles,
+                FilePicker.OUP,
                 FilePicker.USTX,
                 FilePicker.VSQX,
                 FilePicker.UST,
@@ -341,6 +343,7 @@ namespace OpenUtau.App.Views {
             viewModel.RefreshOpenRecent();
             viewModel.RefreshTemplates();
             viewModel.RefreshCacheSize();
+            ApplyShortcutLabels();
         }
 
         void OnMainMenuClosed(object sender, RoutedEventArgs args) {
@@ -409,23 +412,88 @@ namespace OpenUtau.App.Views {
         }
 
         async void OnMenuSave(object sender, RoutedEventArgs args) => await Save();
-        public async Task Save() {
+
+        // The .ustx file the user already chose to keep as .ustx, so Ctrl+S only asks once.
+        private string keptUstxPath = string.Empty;
+
+        /// <returns>False if nothing was saved, e.g. the user cancelled.</returns>
+        public async Task<bool> Save() {
             if (!viewModel.ProjectSaved) {
-                await SaveAs();
+                return await SaveAs();
+            }
+            var path = DocManager.Inst.Project.FilePath;
+            if (path.EndsWith(".ustx", StringComparison.OrdinalIgnoreCase) && path != keptUstxPath) {
+                var answer = await MessageBox.Show(
+                    this,
+                    ThemeManager.GetString("dialogs.saveformat.message"),
+                    ThemeManager.GetString("dialogs.saveformat.caption"),
+                    MessageBox.MessageBoxButtons.YesNoCancel);
+                if (answer == MessageBox.MessageBoxResult.Yes) {
+                    var oupPath = Path.ChangeExtension(path, ".oup");
+                    if (System.IO.File.Exists(oupPath)) {
+                        // Never overwrite another file silently.
+                        return await SaveAs();
+                    }
+                    viewModel.SaveProject(oupPath);
+                } else if (answer == MessageBox.MessageBoxResult.No) {
+                    keptUstxPath = path;
+                    viewModel.SaveProject();
+                } else {
+                    return false;
+                }
             } else {
                 viewModel.SaveProject();
-                string message = ThemeManager.GetString("progress.saved");
-                message = string.Format(message, DateTime.Now);
-                DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, message));
             }
+            ShowSavedMessage();
+            return DocManager.Inst.Project.Saved;
+        }
+
+        private void ShowSavedMessage() {
+            string message = string.Format(ThemeManager.GetString("progress.saved"), DateTime.Now);
+            DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, message));
         }
 
         async void OnMenuSaveAs(object sender, RoutedEventArgs args) => await SaveAs();
-        async Task SaveAs() {
+        async Task<bool> SaveAs() {
             var file = await FilePicker.SaveFileAboutProject(
-                this, "menu.file.saveas", FilePicker.USTX);
-            if (!string.IsNullOrEmpty(file)) {
-                viewModel.SaveProject(file);
+                this, "menu.file.saveas", FilePicker.OUP, FilePicker.USTX, FilePicker.UST);
+            if (string.IsNullOrEmpty(file)) {
+                return false;
+            }
+            var extension = Path.GetExtension(file).ToLowerInvariant();
+            if (extension == ".ust") {
+                return SaveAsUst(file);
+            }
+            if (extension != ".oup" && extension != ".ustx") {
+                file += ".oup";
+            }
+            if (file.EndsWith(".ustx", StringComparison.OrdinalIgnoreCase)) {
+                keptUstxPath = file;
+            }
+            viewModel.SaveProject(file);
+            return DocManager.Inst.Project.Saved;
+        }
+
+        /// <summary>UST holds a single part, so several parts become several files.</summary>
+        private bool SaveAsUst(string file) {
+            var project = DocManager.Inst.Project;
+            int count = project.parts.OfType<UVoicePart>().Count();
+            if (count == 0) {
+                return false;
+            }
+            try {
+                for (var i = 0; i < project.parts.Count; i++) {
+                    if (project.parts[i] is UVoicePart voicePart) {
+                        var savePath = count == 1 ? file : PathManager.Inst.GetPartSavePath(file, voicePart.DisplayName, i);
+                        Ust.SavePart(project, voicePart, savePath);
+                        DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, $"{savePath}."));
+                    }
+                }
+                return true;
+            } catch (Exception e) {
+                Log.Error(e, $"Failed to save ust: {file}");
+                DocManager.Inst.ExecuteCmd(new ErrorMessageNotification(e));
+                return false;
             }
         }
 
@@ -439,7 +507,7 @@ namespace OpenUtau.App.Views {
                     return;
                 }
                 file = Path.GetFileNameWithoutExtension(file);
-                file = $"{file}.ustx";
+                file = $"{file}.oup";
                 file = Path.Combine(PathManager.Inst.TemplatesPath, file);
                 Ustx.Save(file, project.CloneAsTemplate());
             };
@@ -450,6 +518,7 @@ namespace OpenUtau.App.Views {
             var files = await FilePicker.OpenFilesAboutProject(
                 this, "menu.file.importtracks",
                 FilePicker.ProjectFiles,
+                FilePicker.OUP,
                 FilePicker.USTX,
                 FilePicker.VSQX,
                 FilePicker.UST,
@@ -856,6 +925,23 @@ namespace OpenUtau.App.Views {
             ShowToolWindow(window);
         }
 
+        // Mutes every track, or unmutes every track if all are already muted.
+        void OnToggleMuteAll(object? sender, RoutedEventArgs args) {
+            var tracks = DocManager.Inst.Project.tracks;
+            bool mute = !tracks.All(t => t.Muted);
+            if (mute) {
+                // A soloed track ignores mute, so clear solos first.
+                MessageBus.Current.SendMessage(new TracksSoloEvent(-1, false, false));
+            }
+            MessageBus.Current.SendMessage(new TracksMuteEvent(-1, mute));
+        }
+
+        // Clears all solos if any track is soloed, otherwise solos every track.
+        void OnToggleSoloAll(object? sender, RoutedEventArgs args) {
+            bool solo = !DocManager.Inst.Project.SoloTrackExist;
+            MessageBus.Current.SendMessage(new TracksSoloEvent(-1, solo, solo));
+        }
+
         void OnOpenMixer(object? sender, RoutedEventArgs args) {
             // The mixer is a window of its own (like the detached piano roll): created once, then hidden and shown again.
             mixerWindow ??= new MixerWindow(() => trackHeaderCanvas.GetHeaderViewModels());
@@ -961,116 +1047,113 @@ namespace OpenUtau.App.Views {
             }
         }
 
+        private enum MainTool { Select, Pencil, Scissors, Eraser }
+        private MainTool tool = MainTool.Select;
+
+        void OnToolClick(object? sender, RoutedEventArgs args) {
+            if (sender is Control { Tag: string name } && Enum.TryParse(name, out MainTool picked)) {
+                SetTool(picked);
+            }
+        }
+
+        private void SetTool(MainTool picked) {
+            tool = picked;
+            SelectToolButton.IsChecked = picked == MainTool.Select;
+            PencilToolButton.IsChecked = picked == MainTool.Pencil;
+            ScissorsToolButton.IsChecked = picked == MainTool.Scissors;
+            EraserToolButton.IsChecked = picked == MainTool.Eraser;
+            Cursor = null;
+        }
+
+        private void ApplyShortcutLabels() {
+            NewMenuItem.InputGesture = Shortcuts.Get("file.new");
+            OpenMenuItem.InputGesture = Shortcuts.Get("file.open");
+            SaveMenuItem.InputGesture = Shortcuts.Get("file.save");
+            SaveAsMenuItem.InputGesture = Shortcuts.Get("file.saveas");
+            UndoMenuItem.InputGesture = Shortcuts.Get("edit.undo");
+            RedoMenuItem.InputGesture = Shortcuts.Get("edit.redo");
+            FullScreenMenuItem.InputGesture = Shortcuts.Get("view.fullscreen");
+        }
+
         void OnKeyDown(object sender, KeyEventArgs args) {
+            if (args.Source is TextBox) {
+                return; // Typing a name must not run shortcuts.
+            }
             if (PianoRollContainer.IsKeyboardFocusWithin) {
                 args.Handled = false;
                 return;
             }
-
-            GlobalHotkey(args);
-            if (viewModel.Page == 1) {
-                EditorHotkey(args);
+            if (args.Key == Key.F4 && args.KeyModifiers == KeyModifiers.Alt) {
+                (Application.Current?.ApplicationLifetime as IControlledApplicationLifetime)?.Shutdown();
+                args.Handled = true;
+                return;
             }
+            args.Handled = RunShortcut(Shortcuts.Find(args));
         }
 
-        private void GlobalHotkey(KeyEventArgs args) {
-            if (args.KeyModifiers == KeyModifiers.None) {
-                args.Handled = true;
-                switch (args.Key) {
-                    case Key.F11:
-                        OnMenuFullScreen(this, new RoutedEventArgs());
-                        break;
-                    default:
-                        args.Handled = false;
-                        break;
-                }
-            } else if (args.KeyModifiers == KeyModifiers.Alt) {
-                args.Handled = true;
-                switch (args.Key) {
-                    case Key.F4:
-                        (Application.Current?.ApplicationLifetime as IControlledApplicationLifetime)?.Shutdown();
-                        break;
-                    default:
-                        args.Handled = false;
-                        break;
-                }
-            } else if (args.KeyModifiers == cmdKey) {
-                args.Handled = true;
-                switch (args.Key) {
-                    case Key.N: NewProject(); break;
-                    case Key.O: Open(); break;
-                    default:
-                        args.Handled = false;
-                        break;
-                }
+        /// <returns>True if the action ran.</returns>
+        private bool RunShortcut(string? id) {
+            // These work on the welcome page too.
+            switch (id) {
+                case null: return false;
+                case "file.new": NewProject(); return true;
+                case "file.open": Open(); return true;
+                case "view.fullscreen": OnMenuFullScreen(this, new RoutedEventArgs()); return true;
+                case "view.preferences": OnMenuPreferences(this, new RoutedEventArgs()); return true;
             }
-        }
-
-        private void EditorHotkey(KeyEventArgs args) {
-            if (args.KeyModifiers == KeyModifiers.None) {
-                args.Handled = true;
-                switch (args.Key) {
-                    case Key.Delete: viewModel.TracksViewModel.DeleteSelectedParts(); break;
-                    case Key.Space: PlayOrPause(); break;
-                    case Key.Home: viewModel.PlaybackViewModel.MovePlayPos(0); break;
-                    case Key.End:
-                        if (viewModel.TracksViewModel.Parts.Count > 0) {
-                            int endTick = viewModel.TracksViewModel.Parts.Max(part => part.End);
-                            viewModel.PlaybackViewModel.MovePlayPos(endTick);
-                        }
-                        break;
-                    default:
-                        args.Handled = false;
-                        break;
-                }
-            } else if (args.KeyModifiers == cmdKey) {
-                args.Handled = true;
-                switch (args.Key) {
-                    case Key.A: viewModel.TracksViewModel.SelectAllParts(); break;
-                    case Key.N: NewProject(); break;
-                    case Key.O: Open(); break;
-                    case Key.S: _ = Save(); break;
-                    case Key.Z: viewModel.Undo(); break;
-                    case Key.Y: viewModel.Redo(); break;
-                    case Key.C: viewModel.TracksViewModel.CopyParts(); break;
-                    case Key.X: viewModel.TracksViewModel.CutParts(); break;
-                    case Key.V: viewModel.TracksViewModel.PasteParts(); break;
-                    default:
-                        args.Handled = false;
-                        break;
-                }
-            } else if (args.KeyModifiers == KeyModifiers.Shift) {
-                args.Handled = true;
-                switch (args.Key) {
-                    // solo
-                    case Key.S:
-                        if (viewModel.TracksViewModel.SelectedParts.Count > 0) {
-                            var part = viewModel.TracksViewModel.SelectedParts.First();
-                            var track = DocManager.Inst.Project.tracks[part.trackNo];
-                            MessageBus.Current.SendMessage(new TracksSoloEvent(part.trackNo, !track.Solo, false));
-                        }
-                        break;
-                    // mute
-                    case Key.M:
-                        if (viewModel.TracksViewModel.SelectedParts.Count > 0) {
-                            var part = viewModel.TracksViewModel.SelectedParts.First();
-                            MessageBus.Current.SendMessage(new TracksMuteEvent(part.trackNo, false));
-                        }
-                        break;
-                    default:
-                        args.Handled = false;
-                        break;
-                }
-            } else if (args.KeyModifiers == (cmdKey | KeyModifiers.Shift)) {
-                args.Handled = true;
-                switch (args.Key) {
-                    case Key.Z: viewModel.Redo(); break;
-                    case Key.S: _ = SaveAs(); break;
-                    default:
-                        args.Handled = false;
-                        break;
-                }
+            if (viewModel.Page != 1) {
+                return false;
             }
+            var tracks = viewModel.TracksViewModel;
+            switch (id) {
+                case "file.save": _ = Save(); break;
+                case "file.saveas": _ = SaveAs(); break;
+                case "edit.undo": viewModel.Undo(); break;
+                case "edit.redo": viewModel.Redo(); break;
+                case "edit.selectall": tracks.SelectAllParts(); break;
+                case "edit.copy": tracks.CopyParts(); break;
+                case "edit.cut": tracks.CutParts(); break;
+                case "edit.paste": tracks.PasteParts(); break;
+                case "edit.delete": tracks.DeleteSelectedParts(); break;
+                case "part.split":
+                    var selected = tracks.SelectedParts.FirstOrDefault();
+                    if (selected != null) {
+                        _ = SplitPart(selected);
+                    }
+                    break;
+                case "part.rename":
+                    if (tracks.SelectedParts.Count > 0) {
+                        RenamePart(tracks.SelectedParts.First());
+                    }
+                    break;
+                case "play.toggle": PlayOrPause(); break;
+                case "play.start": viewModel.PlaybackViewModel.MovePlayPos(0); break;
+                case "play.end":
+                    if (tracks.Parts.Count > 0) {
+                        viewModel.PlaybackViewModel.MovePlayPos(tracks.Parts.Max(part => part.End));
+                    }
+                    break;
+                case "view.mixer": OnOpenMixer(this, new RoutedEventArgs()); break;
+                case "tool.select": SetTool(MainTool.Select); break;
+                case "tool.pencil": SetTool(MainTool.Pencil); break;
+                case "tool.scissors": SetTool(MainTool.Scissors); break;
+                case "tool.eraser": SetTool(MainTool.Eraser); break;
+                case "track.solo":
+                    if (tracks.SelectedParts.Count > 0) {
+                        var part = tracks.SelectedParts.First();
+                        var track = DocManager.Inst.Project.tracks[part.trackNo];
+                        MessageBus.Current.SendMessage(new TracksSoloEvent(part.trackNo, !track.Solo, false));
+                    }
+                    break;
+                case "track.mute":
+                    if (tracks.SelectedParts.Count > 0) {
+                        var part = tracks.SelectedParts.First();
+                        MessageBus.Current.SendMessage(new TracksMuteEvent(part.trackNo, false));
+                    }
+                    break;
+                default: return false;
+            }
+            return true;
         }
 
         void OnCarouselPageKeyDown(object? sender, KeyEventArgs e) {
@@ -1079,6 +1162,11 @@ namespace OpenUtau.App.Views {
             // in the lyric box switched the window back to the welcome page).
             // Pages are only switched programmatically via the Page property, so
             // swallow navigation keys the page content did not handle itself.
+            // Shortcuts that use these keys run first.
+            if (!e.Handled && e.Source is not TextBox && !PianoRollContainer.IsKeyboardFocusWithin && RunShortcut(Shortcuts.Find(e))) {
+                e.Handled = true;
+                return;
+            }
             switch (e.Key) {
                 case Key.Left:
                 case Key.Right:
@@ -1098,7 +1186,7 @@ namespace OpenUtau.App.Views {
         }
 
         async void OnDrop(object? sender, DragEventArgs args) {
-            string[] ProjectExts = { ".ustx", ".ust", ".vsqx", ".ufdata", ".musicxml", ".mid", ".midi", ".svp" };
+            string[] ProjectExts = { ".oup", ".ustx", ".ust", ".vsqx", ".ufdata", ".musicxml", ".mid", ".midi", ".svp", ".vpr", ".vprx", ".vsq", ".ccs", ".tssln" };
             string[] ArchiveExts = { ".zip", ".rar", ".uar" };
             string[] AudioExts = { ".mp3", ".wav", ".ogg", ".flac", ".m4a" };
             string[] SupportedExts = ProjectExts
@@ -1344,6 +1432,10 @@ namespace OpenUtau.App.Views {
             var control = (Control)sender;
             var point = args.GetCurrentPoint(control);
             var sourceControl = args.Source as Control;
+            if (sourceControl?.FindAncestorOfType<TextBox>(includeSelf: true) != null) {
+                return;
+            }
+            partsCanvas.EndRename(true);
             var hitPartControl = sourceControl?.FindAncestorOfType<PartControl>(includeSelf: true);
 
             if (partEditState != null) {
@@ -1358,6 +1450,22 @@ namespace OpenUtau.App.Views {
                     // The piano roll's view can span parts and the space between them.
                     partEditState = new PianoRollViewportDragState(control, viewModel, pianoRoll.ViewModel.NotesViewModel);
                     Cursor = HandCursors.Grabbing;
+                } else if (tool == MainTool.Scissors) {
+                    if (hitPartControl?.part is UVoicePart target) {
+                        var tracksVm = viewModel.TracksViewModel;
+                        tracksVm.PointToLineTick(point.Position, out int left, out int right);
+                        bool nearerLeft = Math.Abs(point.Position.X - tracksVm.TickTrackToPoint(left, 0).X)
+                            <= Math.Abs(point.Position.X - tracksVm.TickTrackToPoint(right, 0).X);
+                        _ = SplitPart(target, nearerLeft ? left : right);
+                    }
+                } else if (tool == MainTool.Eraser) {
+                    partEditState = new PartEraseEditState(control, viewModel, MouseButton.Left);
+                } else if (tool == MainTool.Pencil && hitPartControl == null) {
+                    viewModel.TracksViewModel.DeselectParts();
+                    if (viewModel.TracksViewModel.PointToTrackNo(point.Position) < DocManager.Inst.Project.tracks.Count) {
+                        partEditState = new PartPencilEditState(control, viewModel);
+                        Cursor = ViewConstants.cursorCross;
+                    }
                 } else if (hitPartControl == null) {
                     // Clicked empty canvas — equivalent to old `hitControl == control`
                     viewModel.TracksViewModel.DeselectParts();
@@ -1454,6 +1562,10 @@ namespace OpenUtau.App.Views {
             var hitPartControl = sourceControl?.FindAncestorOfType<PartControl>(includeSelf: true);
             var partsCanvas = control as PartsCanvas;
             partsCanvas?.HoverPianoRollViewport(point.Position);
+            if (tool == MainTool.Scissors || tool == MainTool.Eraser) {
+                Cursor = tool == MainTool.Scissors ? ViewConstants.cursorCross : ViewConstants.cursorHand;
+                return;
+            }
             if (pianoRoll != null && partsCanvas != null && partsCanvas.HitPianoRollViewportHandle(point.Position)) {
                 Cursor = HandCursors.Grab;
             } else if (hitPartControl != null) {
@@ -1475,7 +1587,7 @@ namespace OpenUtau.App.Views {
                     Cursor = null;
                 }
             } else {
-                Cursor = null;
+                Cursor = tool == MainTool.Pencil ? ViewConstants.cursorCross : null;
             }
         }
 
@@ -1500,15 +1612,23 @@ namespace OpenUtau.App.Views {
         }
 
         public async void PartsCanvasDoubleTapped(object sender, TappedEventArgs args) {
-            if (sender is not Canvas canvas) {
+            if (sender is not Canvas canvas || tool == MainTool.Scissors || tool == MainTool.Eraser) {
                 return;
             }
-            
+
             var point = args.GetPosition(canvas);
             var visuals = canvas.GetVisualsAt(point);
             var hitPartControl = visuals
                 .Select(v => v.FindAncestorOfType<PartControl>(includeSelf: true))
                 .FirstOrDefault(pc => pc != null);    
+            if (hitPartControl != null) {
+                // Double-click on the name renames; anywhere else on the part opens it.
+                var local = args.GetPosition(hitPartControl);
+                if (local.Y <= 20 && local.X <= hitPartControl.LabelWidth) {
+                    partsCanvas.BeginRename(hitPartControl.part);
+                    return;
+                }
+            }
             if (hitPartControl?.part is UVoicePart) {
                 if (pianoRoll == null) {
                     LoadingWindow.BeginLoading(this);
@@ -1719,21 +1839,7 @@ namespace OpenUtau.App.Views {
             }
         }
 
-        void RenamePart(UPart part) {
-            var dialog = new TypeInDialog();
-            dialog.Title = ThemeManager.GetString("context.part.rename");
-            dialog.SetText(part.name);
-            dialog.onFinish = name => {
-                if (!string.IsNullOrWhiteSpace(name) && name != part.name) {
-                    if (!string.IsNullOrWhiteSpace(name) && name != part.name) {
-                        DocManager.Inst.StartUndoGroup("command.part.edit");
-                        DocManager.Inst.ExecuteCmd(new RenamePartCommand(DocManager.Inst.Project, part, name));
-                        DocManager.Inst.EndUndoGroup();
-                    }
-                }
-            };
-            dialog.ShowDialog(this);
-        }
+        void RenamePart(UPart part) => partsCanvas.BeginRename(part);
 
         void GotoFile(UPart part) {
             //View the location of the audio file in explorer if the part is a wave part
@@ -1980,8 +2086,9 @@ namespace OpenUtau.App.Views {
             DocManager.Inst.ExecuteCmd(new AddPartCommand(DocManager.Inst.Project, mergedPart));
             DocManager.Inst.EndUndoGroup();
         }
-        async Task SplitPart(UPart part) {
-            int tick = DocManager.Inst.playPosTick;
+        Task SplitPart(UPart part) => SplitPart(part, DocManager.Inst.playPosTick);
+
+        async Task SplitPart(UPart part, int tick) {
             if (part.position >= tick || part.End <= tick) return;
             if (part is not UVoicePart vp) return;
             var notesInTheWay = vp.notes.Where(n => (n.position < tick - vp.position) && (n.End > tick - vp.position));
@@ -1996,6 +2103,7 @@ namespace OpenUtau.App.Views {
                     tick = vp.position + notesInTheWay.Max(n => n.End);
                     notesInTheWay = vp.notes.Where(n => (n.position < tick - vp.position) && (n.End > tick - vp.position));
                 } while (notesInTheWay.Any());
+                if (tick >= vp.End) return;
             }
 
             static SortedSet<UNote> GetNotes(IEnumerable<UNote> notes, int relTick, bool after) => after
@@ -2218,8 +2326,7 @@ namespace OpenUtau.App.Views {
                 MessageBox.MessageBoxButtons.YesNoCancel);
             switch (result) {
                 case MessageBox.MessageBoxResult.Yes:
-                    await Save();
-                    goto case MessageBox.MessageBoxResult.No;
+                    return await Save(); // Stay if nothing was saved.
                 case MessageBox.MessageBoxResult.No:
                     return true; // Continue.
                 default:

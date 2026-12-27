@@ -1,12 +1,16 @@
 ﻿using System;
+using System.Diagnostics;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
+using Avalonia.Threading;
 using OpenUtau.Classic;
 using OpenUtau.Core;
+using OpenUtau.Core.Util;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -16,10 +20,6 @@ namespace OpenUtau.App.Views {
     public partial class SplashWindow : Window, IDisposable {
         public SplashWindow() {
             InitializeComponent();
-            UpdateLogo();
-            MessageBus.Current.Listen<ThemeChangedEvent>()
-                .Subscribe(_ => UpdateLogo())
-                .DisposeWith(disposable);
             this.Cursor = new Cursor(StandardCursorType.AppStarting);
             // Screens are not populated yet when Opened fires on X11 and
             // Wayland, so retry on activation changes until they are. This
@@ -32,11 +32,6 @@ namespace OpenUtau.App.Views {
 
         private readonly MultipleDisposable disposable = new();
         private bool started;
-
-        private void UpdateLogo() {
-            LogoTypeDark.IsVisible = ThemeManager.IsDarkMode;
-            LogoTypeLight.IsVisible = !ThemeManager.IsDarkMode;
-        }
 
         public void Dispose() {
             disposable.Dispose();
@@ -51,25 +46,64 @@ namespace OpenUtau.App.Views {
             Start();
         }
 
-        private void Start() {
+        private readonly Stopwatch moduleTime = new();
+        private string module = string.Empty;
+
+        private void ShowModule(string name) {
+            module = name;
+            moduleTime.Restart();
+            UpdateStatus();
+        }
+
+        private void UpdateStatus() {
+            if (module.Length > 0) {
+                StatusText.Text = $"Initializing Modules ({module})... {moduleTime.Elapsed.TotalSeconds:0.0} s";
+            }
+        }
+
+        private async Task LetScreenDraw() {
+            for (var i = 0; i < 2; i++) {
+                var frame = new TaskCompletionSource();
+                RequestAnimationFrame(_ => frame.TrySetResult());
+                // The time limit stops startup hanging if no frame is ever reported.
+                await Task.WhenAny(frame.Task, Task.Delay(500));
+            }
+            await Task.Delay(50);
+        }
+
+        private async void Start() {
             var mainThread = Thread.CurrentThread;
             var mainScheduler = TaskScheduler.FromCurrentSynchronizationContext();
-            Task.Run(() => {
-                Log.Information("Initializing OpenUtau.");
-                ToolsManager.Inst.Initialize();
-                // Before the singer search, so the warnings it raises can be published.
-                DocManager.Inst.Initialize(mainThread, mainScheduler);
-                DocManager.Inst.PostOnUIThread = action => Avalonia.Threading.Dispatcher.UIThread.Post(action);
-                SingerManager.Inst.Initialize();
-                Log.Information("Initialized OpenUtau.");
-                InitAudio();
-            }).ContinueWith(t => {
-                if (t.IsFaulted) {
-                    Log.Error(t.Exception?.Flatten(), "Failed to Start.");
-                    MessageBox.ShowError(this, t.Exception, "Failed to Start " + Core.Util.AppInfo.Name).ContinueWith(t1 => { Close(); });
-                    return;
-                }
-                if (App.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
+            var version = Assembly.GetEntryAssembly()?.GetName().Version;
+            VersionText.Text = $"Version {version}";
+
+            // Counts up while a module is still working, so a slow one is visible.
+            var ticker = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            ticker.Tick += (_, _) => UpdateStatus();
+            ticker.Start();
+            StartupProgress.Begin(name => Dispatcher.UIThread.Post(() => ShowModule(name)));
+
+            try {
+                // Startup can be faster than the first paint on a slow PC, so paint first.
+                await LetScreenDraw();
+                Log.Information("Splash screen painted.");
+                await Task.Run(() => {
+                    Log.Information("Initializing OpenUtau.");
+                    StartupProgress.Step("Resamplers and wavtools");
+                    ToolsManager.Inst.Initialize();
+                    // Before the singer search, so the warnings it raises can be published.
+                    DocManager.Inst.Initialize(mainThread, mainScheduler);
+                    DocManager.Inst.PostOnUIThread = action => Dispatcher.UIThread.Post(action);
+                    SingerManager.Inst.Initialize();
+                    OpenUtau.Core.Breaths.BreathLibrary.InstallStock();
+                    Log.Information("Initialized OpenUtau.");
+                    StartupProgress.Step("Audio engine");
+                    InitAudio();
+                });
+                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
+                    StartupProgress.Step("Main window");
+                    // Building the window blocks the screen, so let the text be drawn first.
+                    await LetScreenDraw();
                     var mainWindow = new MainWindow();
                     mainWindow.Show();
                     desktop.MainWindow = mainWindow;
@@ -77,7 +111,14 @@ namespace OpenUtau.App.Views {
                     LoadingWindow.InitializeLoadingWindow();
                     Close();
                 }
-            }, CancellationToken.None, TaskContinuationOptions.None, mainScheduler);
+            } catch (Exception e) {
+                Log.Error(e, "Failed to Start.");
+                await MessageBox.ShowError(this, e, "Failed to Start " + AppInfo.Name);
+                Close();
+            } finally {
+                StartupProgress.Finish();
+                ticker.Stop();
+            }
         }
 
         private static void InitAudio() {

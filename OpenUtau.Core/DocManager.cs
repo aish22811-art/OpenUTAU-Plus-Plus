@@ -93,8 +93,11 @@ namespace OpenUtau.Core {
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler((sender, args) => {
                 CrashSave();
             });
+            StartupProgress.Step("Phonemizers");
             SearchAllPlugins();
+            StartupProgress.Step("Legacy plugins");
             SearchAllLegacyPlugins();
+            StartupProgress.Step("Editor services");
             this.mainThread = mainThread;
             this.mainScheduler = mainScheduler;
             Util.ThreadGuard.SetUiThread(mainThread);
@@ -241,7 +244,7 @@ namespace OpenUtau.Core {
                 string filename = untitled
                     ? "Untitled"
                     : Path.GetFileNameWithoutExtension(Project.FilePath);
-                string backup = Path.Join(dir, filename + "-backup.ustx");
+                string backup = Path.Join(dir, filename + "-backup.oup");
                 Log.Information($"Saving backup {backup}.");
                 Format.Ustx.AutoSave(backup, Project);
                 Log.Information($"Saved backup {backup}.");
@@ -276,7 +279,7 @@ namespace OpenUtau.Core {
                     return "errors.failed.autosave.isautosavefile";
                 }
 
-                string backup = Path.Join(dir, filename + "-autosave.ustx");
+                string backup = Path.Join(dir, filename + "-autosave.oup");
                 Log.Information($"Autosave {backup}.");
                 Format.Ustx.AutoSave(backup, Project);
                 Log.Information($"Autosaved {backup}.");

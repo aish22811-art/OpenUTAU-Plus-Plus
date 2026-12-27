@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         x:Class="OpenUtau.App.Views.ImportProjectDialog"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource dialogs.projectimport.caption}"  Width="525" Height="300" WindowStartupLocation="CenterOwner">
   <Grid ColumnDefinitions="*,auto,20,auto,*" RowDefinitions="auto,20,*,20,auto" Margin="20">
     <TextBlock Text="{DynamicResource dialogs.projectimport.message}" Grid.ColumnSpan="5" Grid.Row="0"/>

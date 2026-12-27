@@ -168,7 +168,17 @@ namespace OpenUtau.App.Controls {
             }
         }
 
+        /// <summary>Width of the name label, which can be double-clicked to rename.</summary>
+        public double LabelWidth => TextLayoutCache.Get(Text, Brushes.White, 12).Width + 10;
+
+        private int drawnTrackNo = -1;
+
         public void SetPosition() {
+            // Moving to another track changes the color.
+            if (drawnTrackNo != part.trackNo) {
+                drawnTrackNo = part.trackNo;
+                InvalidateVisual();
+            }
             Canvas.SetLeft(this, Offset.X + part.position * tickWidth);
             Canvas.SetTop(this, Offset.Y + part.trackNo * trackHeight);
         }
@@ -194,10 +204,11 @@ namespace OpenUtau.App.Controls {
         }
 
         public override void Render(DrawingContext context) {
-            var backgroundBrush = Selected ? ThemeManager.AccentBrush2 : ThemeManager.AccentBrush1;
+            var colors = TrackBrushes.For(part.trackNo);
+            var backgroundBrush = Selected ? colors.PartSelected : colors.Part;
             // Background
             if (Preferences.Default.RenderStatusInTrackBar && part is UVoicePart { notes.Count: > 0 }) {
-                context.DrawRectangle(Selected ? ThemeManager.AccentBrush2Semi : ThemeManager.AccentBrush1Semi, null, new Rect(1, 0, Width - 1, Height - 1), 4, 4);
+                context.DrawRectangle(Selected ? colors.PartSelectedUnrendered : colors.PartUnrendered, null, new Rect(1, 0, Width - 1, Height - 1), 4, 4);
             } else {
                 context.DrawRectangle(backgroundBrush, null, new Rect(1, 0, Width - 1, Height - 1), 4, 4);
             }

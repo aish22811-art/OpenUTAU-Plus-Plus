@@ -8,7 +8,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="650"
         x:DataType="vm:PianoRollViewModel"
         x:Class="OpenUtau.App.Views.PianoRollDetachedWindow"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{Binding NotesViewModel.WindowTitle}" MinWidth="300" MinHeight="200" Width="{Binding Width}" Height="{Binding Height}"
         Focusable="True" GotFocus="WindowGotFocus"
         Closing="WindowClosing" Deactivated="WindowDeactivated">

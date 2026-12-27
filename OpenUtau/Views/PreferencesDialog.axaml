@@ -6,7 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="460"
         x:DataType="vm:PreferencesViewModel"
         x:Class="OpenUtau.App.Views.PreferencesDialog"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource prefs.caption}"
         WindowStartupLocation="CenterScreen"
         Width="700" Height="460">
@@ -54,7 +54,7 @@
       <Setter Property="HorizontalAlignment" Value="Right"/>
     </Style>
   </Window.Styles>
-  <Grid Margin="{Binding $parent[Window].WindowDecorationMargin}" ColumnDefinitions="150,*">
+  <Grid ColumnDefinitions="150,*">
     <ListBox Classes="NoScroll" Name="DrawerList">
       <ListBox.Styles>
         <Style Selector="ListBoxItem">
@@ -72,6 +72,7 @@
       <ListBoxItem Content="{DynamicResource prefs.utau}"/>
       <ListBoxItem Content="{DynamicResource prefs.diffsinger}"/>
       <ListBoxItem Content="{DynamicResource prefs.advanced}"/>
+      <ListBoxItem Content="{DynamicResource prefs.shortcuts}"/>
     </ListBox>
     <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
       <Carousel Name="PageCarousel" Margin="10" HorizontalAlignment="Stretch" 
@@ -479,6 +480,14 @@
             <Button Grid.Column="4" Content="{DynamicResource prefs.paths.detect}"
                     HorizontalAlignment="Stretch" Click="DetectWinePath"/>
           </Grid>
+        </StackPanel>
+
+        <!-- Shortcuts -->
+        <StackPanel>
+          <TextBlock Text="{DynamicResource prefs.shortcuts.help}" TextWrapping="Wrap"/>
+          <TextBlock Name="ShortcutStatus" TextWrapping="Wrap" FontWeight="SemiBold"/>
+          <StackPanel Name="ShortcutList"/>
+          <Button Content="{DynamicResource prefs.shortcuts.resetall}" Click="ResetAllShortcuts"/>
         </StackPanel>
       </Carousel>
     </ScrollViewer>

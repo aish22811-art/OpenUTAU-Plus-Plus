@@ -7,7 +7,7 @@
         x:DataType="vm:TrackColorViewModel"
         mc:Ignorable="d" Width="450" Height="130"
         x:Class="OpenUtau.App.Views.TrackColorDialog" WindowStartupLocation="CenterOwner"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{StaticResource tracks.trackcolor}"
         KeyDown="OnKeyDown">
   <Grid RowDefinitions="*,50" >

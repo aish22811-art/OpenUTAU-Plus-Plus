@@ -119,8 +119,8 @@
   <system:String x:Key="dawintegration.disconnect">切断する</system:String>
   <system:String x:Key="dawintegration.disconnected">未接続</system:String>
   <!--<system:String x:Key="dawintegration.guide.caps.1">Automatically follows every edit — the project and each rendered part are sent to the plugin as you work.</system:String>-->
-  <!--<system:String x:Key="dawintegration.guide.caps.2">One plugin instance per DAW track; choose which OpenUtau track each instance plays from the plugin window or the DAW's automation panel.</system:String>-->
-  <!--<system:String x:Key="dawintegration.guide.caps.3">Playhead sync — the OpenUtau playhead follows your DAW's transport.</system:String>-->
+  <!--<system:String x:Key="dawintegration.guide.caps.2">One plugin instance per DAW track; choose which OpenUTAU++ track each instance plays from the plugin window or the DAW's automation panel.</system:String>-->
+  <!--<system:String x:Key="dawintegration.guide.caps.3">Playhead sync — the OpenUTAU++ playhead follows your DAW's transport.</system:String>-->
   <!--<system:String x:Key="dawintegration.guide.caps.4">Export-friendly — a DAW bounce waits for parts that are still rendering, so exports match playback.</system:String>-->
   <!--<system:String x:Key="dawintegration.guide.caps.header">What it can do</system:String>-->
   <!--<system:String x:Key="dawintegration.guide.caption">How to use</system:String>-->
@@ -151,13 +151,13 @@ No administrator rights? Use %LOCALAPPDATA%\Programs\Common\VST3 (or ...\CLAP) i
   <!--<system:String x:Key="dawintegration.guide.releases">All releases</system:String>-->
   <!--<system:String x:Key="dawintegration.guide.scope.1">The bridge works on one computer only, and your DAW needs to load VST3 or CLAP instruments (REAPER, Cubase, FL Studio, Studio One, Ableton Live, Bitwig, ...).</system:String>-->
   <!--<system:String x:Key="dawintegration.guide.scope.2">The two timelines align by absolute time — give both projects the same BPM to keep bars aligned.</system:String>-->
-  <!--<system:String x:Key="dawintegration.guide.scope.3">OpenUtau delivers the vocals only: volume, pan, mute and effects live on the DAW mixer.</system:String>-->
+  <!--<system:String x:Key="dawintegration.guide.scope.3">OpenUTAU++ delivers the vocals only: volume, pan, mute and effects live on the DAW mixer.</system:String>-->
   <!--<system:String x:Key="dawintegration.guide.scope.header">Boundaries</system:String>-->
   <!--<system:String x:Key="dawintegration.guide.step1">1. Install the plugin: click an install button above (confirm the administrator prompt if it appears), or download it manually and copy the whole "OpenUtau Bridge.vst3" folder into your DAW's plugin folder:</system:String>-->
-  <!--<system:String x:Key="dawintegration.guide.step2">2. In your DAW, add an instrument track and insert "OpenUtau Bridge" (vendor OpenUTAU). Do this while OpenUtau is still closed — the DAW comes first.</system:String>-->
-  <!--<system:String x:Key="dawintegration.guide.step3">3. Open OpenUtau, save your project, then come back here: Refresh, select the plugin, Connect.</system:String>-->
+  <!--<system:String x:Key="dawintegration.guide.step2">2. In your DAW, add an instrument track and insert "OpenUtau Bridge" (vendor OpenUTAU++). Do this while OpenUTAU++ is still closed — the DAW comes first.</system:String>-->
+  <!--<system:String x:Key="dawintegration.guide.step3">3. Open OpenUTAU++, save your project, then come back here: Refresh, select the plugin, Connect.</system:String>-->
   <!--<system:String x:Key="dawintegration.guide.steps.header">Setup (three steps)</system:String>-->
-  <!--<system:String x:Key="dawintegration.guide.what">OpenUtau Bridge is a free plugin (VST3/CLAP) for your DAW. It receives OpenUtau's project and rendered audio and places them on the DAW's timeline: keep writing and tuning in OpenUtau, and mix in your DAW. It makes no sound by itself and needs no extra setup inside OpenUtau.</system:String>-->
+  <!--<system:String x:Key="dawintegration.guide.what">OpenUtau Bridge is a free plugin (VST3/CLAP) for your DAW. It receives OpenUTAU++'s project and rendered audio and places them on the DAW's timeline: keep writing and tuning in OpenUTAU++, and mix in your DAW. It makes no sound by itself and needs no extra setup inside OpenUtau.</system:String>-->
   <system:String x:Key="dawintegration.hint">このPC上で待機しているDAWプラグインに接続します。編集作業はOpenUtauで行い、プロジェクトデータとレンダリングされた音声がプラグインに送信されます。</system:String>
   <system:String x:Key="dawintegration.incompatible">サポートされていないAPIバージョンです</system:String>
   <system:String x:Key="dawintegration.lost">接続が切断されました: {0}</system:String>
@@ -338,7 +338,7 @@ OpenUtauはUTAUコミュニティのためのオープンソースなエディ�
   <!--<system:String x:Key="expressiongraph.import.added">Added expressions</system:String>-->
   <!--<system:String x:Key="expressiongraph.import.conflicts">Already defined differently in this project, so the project's definitions were kept</system:String>-->
   <!--<system:String x:Key="expressiongraph.import.invalid">Not an expression graph file</system:String>-->
-  <!--<system:String x:Key="expressiongraph.import.newer">This expression graph file was saved by a newer version of OpenUtau</system:String>-->
+  <!--<system:String x:Key="expressiongraph.import.newer">This expression graph file was saved by a newer version of OpenUTAU++</system:String>-->
   <!--<system:String x:Key="expressiongraph.input">In</system:String>-->
   <!--<system:String x:Key="expressiongraph.missing">unavailable</system:String>-->
   <!--<system:String x:Key="expressiongraph.name">Name</system:String>-->
@@ -496,7 +496,7 @@ OpenUtauはUTAUコミュニティのためのオープンソースなエディ�
   <system:String x:Key="menu.help.checkupdate">アップデートを確認</system:String>
   <system:String x:Key="menu.help.logslocation">ログの場所を開く</system:String>
   <system:String x:Key="menu.help.reportissue">問題を報告</system:String>
-  <system:String x:Key="menu.help.wiki">OpenUtau マニュアル</system:String>
+  <system:String x:Key="menu.help.wiki">OpenUTAU++ マニュアル</system:String>
   <system:String x:Key="menu.project">プロジェクト</system:String>
   <system:String x:Key="menu.project.expressions">表情...</system:String>
   <system:String x:Key="menu.project.remaptimeaxis">音符の位置を維持したままテンポを再設定</system:String>
@@ -1111,7 +1111,7 @@ Rename the ignored folder to load it.</system:String>-->
 
   <!--<system:String x:Key="yamleditor.default">Default: {0}</system:String>-->
   <!--<system:String x:Key="yamleditor.discarded">{0} has errors, so it can't be saved. Your changes to it were discarded.</system:String>-->
-  <!--<system:String x:Key="yamleditor.errors">Errors: {0}, warnings: {1}. OpenUtau could not load this file; fix the errors to save.</system:String>-->
+  <!--<system:String x:Key="yamleditor.errors">Errors: {0}, warnings: {1}. OpenUTAU++ could not load this file; fix the errors to save.</system:String>-->
   <!--<system:String x:Key="yamleditor.noproblems">No problems found</system:String>-->
   <!--<system:String x:Key="yamleditor.revert">Revert</system:String>-->
   <!--<system:String x:Key="yamleditor.save">Save</system:String>-->
@@ -1124,11 +1124,11 @@ Rename the ignored folder to load it.</system:String>-->
   <!--<system:String x:Key="yamleditor.type.number">number</system:String>-->
   <!--<system:String x:Key="yamleditor.type.section">section of keys</system:String>-->
   <!--<system:String x:Key="yamleditor.type.text">text</system:String>-->
-  <!--<system:String x:Key="yamleditor.unknownkey">Unknown key "{0}", which OpenUtau ignores. Check the spelling.</system:String>-->
+  <!--<system:String x:Key="yamleditor.unknownkey">Unknown key "{0}", which OpenUTAU++ ignores. Check the spelling.</system:String>-->
   <!--<system:String x:Key="yamleditor.unsaved">Save changes to {0}?</system:String>-->
   <!--<system:String x:Key="yamleditor.unsaved.caption">Unsaved changes</system:String>-->
   <!--<system:String x:Key="yamleditor.unsaved.errors">{0} has errors, so it can't be saved. Discard your changes?</system:String>-->
   <!--<system:String x:Key="yamleditor.value">Value: {0}</system:String>-->
-  <!--<system:String x:Key="yamleditor.warnings">Warnings: {0}. OpenUtau ignores these parts; you can still save.</system:String>-->
+  <!--<system:String x:Key="yamleditor.warnings">Warnings: {0}. OpenUTAU++ ignores these parts; you can still save.</system:String>-->
   <!--<system:String x:Key="yamleditor.wrongtype">Expected {0}.</system:String>-->
 </ResourceDictionary>

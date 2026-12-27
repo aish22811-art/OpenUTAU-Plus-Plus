@@ -412,8 +412,36 @@ namespace OpenUtau.Core {
             AudioOutput.Play();
         } 
 
+        // Set while playback is about to restart after a seek.
+        private CancellationTokenSource? resumeAfterSeek;
+
+        private void CancelResume() {
+            resumeAfterSeek?.Cancel();
+            resumeAfterSeek = null;
+        }
+
+        // Waits for seeking to settle, so dragging the playhead doesn't restart on every step.
+        private void ResumeAfterSeek(int tick) {
+            var cancellation = resumeAfterSeek = new CancellationTokenSource();
+            Task.Delay(200, cancellation.Token).ContinueWith(_ => {
+                if (cancellation.IsCancellationRequested) {
+                    return;
+                }
+                resumeAfterSeek = null;
+                if (DocManager.Inst.rangeEndTick > DocManager.Inst.rangeStartTick && tick >= DocManager.Inst.rangeEndTick) {
+                    playbackRangeEndTick = -1;
+                    Play(DocManager.Inst.Project, tick);
+                } else {
+                    PlayOrPause(tick);
+                }
+            }, cancellation.Token, TaskContinuationOptions.OnlyOnRanToCompletion, DocManager.Inst.MainScheduler);
+        }
+
         public void PlayOrPause(int tick = -1, int endTick = -1, int trackNo = -1) {
-            if (PlayingMaster) {
+            if (resumeAfterSeek != null) {
+                // Pressed while a restart was pending: the user wants it paused.
+                CancelResume();
+            } else if (PlayingMaster) {
                 PausePlayback();
             } else {
                 int rangeStart = DocManager.Inst.rangeStartTick;
@@ -461,6 +489,7 @@ namespace OpenUtau.Core {
         }
 
         public void StopPlayback() {
+            CancelResume();
             AudioOutput.Stop();
             StartingToPlay = false;
             masterMix = null;
@@ -475,6 +504,7 @@ namespace OpenUtau.Core {
         }
 
         public void PausePlayback() {
+            CancelResume();
             AudioOutput.Pause();
             StartingToPlay = false;
             PlayingMaster = false;
@@ -630,7 +660,15 @@ namespace OpenUtau.Core {
                         DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, $"Exporting to {file}."));
 
                         CheckFileWritable(file);
-                        WaveFileWriter.CreateWaveFile16(file, new ExportAdapter(trackMixes[i], startMs, endMs).ToMono(1, 0));
+                        var track = project.tracks[i];
+                        var audio = Breaths.TrackBreaths.Wrap(trackMixes[i], project, track);
+                        if (track.UnisonCount > 1) {
+                            // Stereo, so the singers stay spread out.
+                            var unison = new UnisonSource(audio, () => (track.UnisonCount, track.UnisonSpacing));
+                            WaveFileWriter.CreateWaveFile16(file, new ExportAdapter(unison, startMs, endMs));
+                        } else {
+                            WaveFileWriter.CreateWaveFile16(file, new ExportAdapter(audio, startMs, endMs).ToMono(1, 0));
+                        }
                         DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, $"Exported to {file}."));
                     }
                 } catch (IOException ioe) {
@@ -758,9 +796,13 @@ namespace OpenUtau.Core {
         public void OnNext(UCommand cmd, bool isUndo) {
             if (cmd is SeekPlayPosTickNotification) {
                 var _cmd = cmd as SeekPlayPosTickNotification;
+                bool resume = !_cmd!.pause && (PlayingMaster || resumeAfterSeek != null);
                 StopPlayback();
                 int tick = _cmd!.playPosTick;
                 DocManager.Inst.ExecuteCmd(new SetPlayPosTickNotification(tick, false, _cmd.pause));
+                if (resume && tick < DocManager.Inst.Project.EndTick) {
+                    ResumeAfterSeek(tick);
+                }
             } else if (cmd is VolumeChangeNotification) {
                 var _cmd = cmd as VolumeChangeNotification;
                 if (faders != null && faders.Count > _cmd.TrackNo) {

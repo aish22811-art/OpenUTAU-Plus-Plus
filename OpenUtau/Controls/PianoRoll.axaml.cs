@@ -1544,6 +1544,15 @@ namespace OpenUtau.App.Controls {
             KeyMenu.Open();
         }
 
+        public void OnSmartBreathsButton(object sender, RoutedEventArgs args) {
+            var part = ViewModel.NotesViewModel?.Part;
+            if (part == null || TopLevel.GetTopLevel(this) is not Window window) {
+                return;
+            }
+            var track = DocManager.Inst.Project.tracks[part.trackNo];
+            new SmartBreathsDialog(track).ShowDialog(window);
+        }
+
         bool MoveToNextPart(bool next) {
             var notesVm = ViewModel.NotesViewModel;
             var playVm = ViewModel.PlaybackViewModel;
@@ -1633,6 +1642,13 @@ namespace OpenUtau.App.Controls {
             }
             if (LyricBox.IsVisible) {
                 args.Handled = false;
+                return;
+            }
+
+            // Honour a custom Save shortcut while the piano roll has focus.
+            if (Shortcuts.Find(args) == "file.save") {
+                _ = MainWindow?.Save();
+                args.Handled = true;
                 return;
             }
 

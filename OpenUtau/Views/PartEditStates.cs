@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using OpenUtau.App.Controls;
 using OpenUtau.App.ViewModels;
 using OpenUtau.Core;
@@ -254,14 +255,18 @@ namespace OpenUtau.App.Views {
     }
 
     class PartEraseEditState : PartEditState {
-        public override MouseButton MouseButton => MouseButton.Right;
+        private readonly MouseButton button;
+        public override MouseButton MouseButton => button;
         protected override string? commandNameKey => "command.part.delete";
 
-        public PartEraseEditState(Control control, MainWindowViewModel vm) : base(control, vm) { }
+        public PartEraseEditState(Control control, MainWindowViewModel vm, MouseButton button = MouseButton.Right) : base(control, vm) {
+            this.button = button;
+        }
         public override void Update(IPointer pointer, Point point) {
             var project = DocManager.Inst.Project;
             var control = base.control.InputHitTest(point);
-            if (control is PartControl partControl) {
+            var partControl = (control as Visual)?.FindAncestorOfType<PartControl>(includeSelf: true);
+            if (partControl != null && project.parts.Contains(partControl.part)) {
                 DocManager.Inst.ExecuteCmd(new RemovePartCommand(project, partControl.part));
             }
         }
@@ -289,6 +294,37 @@ namespace OpenUtau.App.Views {
         public override void Update(IPointer pointer, Point point) {
             double deltaTicks = (point.X - startPoint.X) / vm.TracksViewModel.TickWidth;
             notesVm.TickOffset = notesVm.ClampTickOffset(startTickOffset + deltaTicks);
+        }
+    }
+
+    /// <summary>Pencil tool: drag on an empty lane to draw a part of that length.</summary>
+    class PartPencilEditState : PartEditState {
+        private UVoicePart? part;
+        private int minEnd;
+        protected override string? commandNameKey => "command.part.add";
+
+        public PartPencilEditState(Control control, MainWindowViewModel vm) : base(control, vm) { }
+        public override void Begin(IPointer pointer, Point point) {
+            base.Begin(pointer, point);
+            var tracksVm = vm.TracksViewModel;
+            tracksVm.PointToLineTick(point, out int left, out int right);
+            minEnd = right;
+            part = new UVoicePart() {
+                position = left,
+                trackNo = tracksVm.PointToTrackNo(point),
+                Duration = right - left,
+            };
+            DocManager.Inst.ExecuteCmd(new AddPartCommand(DocManager.Inst.Project, part));
+        }
+        public override void Update(IPointer pointer, Point point) {
+            if (part == null) {
+                return;
+            }
+            vm.TracksViewModel.PointToLineTick(point, out int _, out int right);
+            int delta = Math.Max(right, minEnd) - part.End;
+            if (delta != 0) {
+                DocManager.Inst.ExecuteCmd(new ResizeVoicePartCommand(DocManager.Inst.Project, part, delta, false));
+            }
         }
     }
 

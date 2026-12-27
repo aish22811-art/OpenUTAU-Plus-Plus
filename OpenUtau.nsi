@@ -3,7 +3,7 @@
 ManifestDPIAware true
 
 ; HM NIS Edit Wizard helper defines
-!define PRODUCT_NAME "OpenUtau"
+!define PRODUCT_NAME "OpenUTAU++"
 !define PRODUCT_PUBLISHER "stakira"
 !define PRODUCT_WEB_SITE "https://www.openutau.com"
 !define PRODUCT_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
@@ -13,7 +13,7 @@ ManifestDPIAware true
   !define BUILD_DIR "bin\win-${ARCH}"
 !endif
 !ifndef OUTPUT_NAME
-  !define OUTPUT_NAME "OpenUtau-win-${ARCH}.exe"
+  !define OUTPUT_NAME "OpenUTAU++-win-${ARCH}.exe"
 !endif
 
 ; MUI 1.8 compatible ------
@@ -21,7 +21,7 @@ ManifestDPIAware true
 
 ; MUI Settings
 !define MUI_ABORTWARNING
-!define MUI_ICON "OpenUtau\Assets\open-utau.ico"
+!define MUI_ICON "OpenUtau\Assets\openutau-plus.ico"
 !define MUI_UNICON "${NSISDIR}\Contrib\Graphics\Icons\modern-uninstall.ico"
 
 ; Language Selection Dialog Settings
@@ -36,7 +36,7 @@ ManifestDPIAware true
 ; Instfiles page
 !insertmacro MUI_PAGE_INSTFILES
 ; Finish page
-!define MUI_FINISHPAGE_RUN "$INSTDIR\OpenUtau.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\OpenUTAU++.exe"
 !insertmacro MUI_PAGE_FINISH
 
 ; Uninstaller pages
@@ -55,7 +55,7 @@ ManifestDPIAware true
 
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
 OutFile "${OUTPUT_NAME}"
-InstallDir "$PROGRAMFILES64\OpenUtau"
+InstallDir "$PROGRAMFILES64\OpenUTAU++"
 ShowInstDetails show
 ShowUnInstDetails show
 
@@ -73,8 +73,8 @@ Section "MainSection" SEC01
 SectionEnd
 
 Section -AdditionalIcons
-  CreateShortCut "$SMPROGRAMS\OpenUtau.lnk" "$INSTDIR\OpenUtau.exe"
-  CreateShortCut "$DESKTOP\OpenUtau.lnk" "$INSTDIR\OpenUtau.exe"
+  CreateShortCut "$SMPROGRAMS\OpenUTAU++.lnk" "$INSTDIR\OpenUTAU++.exe"
+  CreateShortCut "$DESKTOP\OpenUTAU++.lnk" "$INSTDIR\OpenUTAU++.exe"
 SectionEnd
 
 Section -Post
@@ -86,15 +86,16 @@ Section -Post
   WriteUninstaller "$INSTDIR\uninst.exe"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayName" "$(^Name)"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "UninstallString" "$INSTDIR\uninst.exe"
-  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayIcon" "$INSTDIR\OpenUtau.exe"
+  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayIcon" "$INSTDIR\OpenUTAU++.exe"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayVersion" "${PRODUCT_VERSION}"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "URLInfoAbout" "${PRODUCT_WEB_SITE}"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "Publisher" "${PRODUCT_PUBLISHER}"
 
+  WriteRegStr HKCR ".oup" "" "OpenUtauFile"
   WriteRegStr HKCR ".ustx" "" "OpenUtauFile"
-  WriteRegStr HKCR "OpenUtauFile" "" "OpenUtau Sequence File"
-  WriteRegStr HKCR "OpenUtauFile\DefaultIcon" "" "$INSTDIR\OpenUtau.exe"
-  WriteRegStr HKCR "OpenUtauFile\shell\open\command" "" '"$INSTDIR\OpenUtau.exe" "%1"'
+  WriteRegStr HKCR "OpenUtauFile" "" "OpenUTAU++ Sequence File"
+  WriteRegStr HKCR "OpenUtauFile\DefaultIcon" "" "$INSTDIR\OpenUTAU++.exe"
+  WriteRegStr HKCR "OpenUtauFile\shell\open\command" "" '"$INSTDIR\OpenUTAU++.exe" "%1"'
 SectionEnd
 
 Section "VC Redist"
@@ -120,8 +121,8 @@ Section Uninstall
   Delete "$INSTDIR\*"
   RMDir "$INSTDIR"
 
-  Delete "$SMPROGRAMS\OpenUtau.lnk"
-  Delete "$DESKTOP\OpenUtau.lnk"
+  Delete "$SMPROGRAMS\OpenUTAU++.lnk"
+  Delete "$DESKTOP\OpenUTAU++.lnk"
 
   DeleteRegKey HKCR ".ustx"
   DeleteRegKey HKCR "OpenUtauFile"

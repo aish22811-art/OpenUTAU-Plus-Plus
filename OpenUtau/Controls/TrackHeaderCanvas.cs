@@ -80,7 +80,7 @@ namespace OpenUtau.App.Controls {
                     foreach (var (track, header) in trackHeaders) {
                         if (header.ViewModel != null) {
                             if (e.solo) {
-                                if (track.TrackNo == e.trackNo) {
+                                if (track.TrackNo == e.trackNo || e.trackNo == -1) {
                                     header.ViewModel.Solo = true;
                                 } else if (!e.additionally) {
                                     header.ViewModel.Solo = false;

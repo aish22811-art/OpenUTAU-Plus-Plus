@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="OpenUtau.App.Controls.WindowTitleBar">
+  <UserControl.Styles>
+    <Style Selector="Button.caption">
+      <Setter Property="Width" Value="46"/>
+      <Setter Property="MinWidth" Value="0"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="CornerRadius" Value="0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.caption:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}"/>
+    </Style>
+    <Style Selector="Button.close:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#E81123"/>
+    </Style>
+    <Style Selector="Path">
+      <Setter Property="Stroke" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+      <Setter Property="StrokeThickness" Value="1"/>
+      <Setter Property="Width" Value="11"/>
+      <Setter Property="Height" Value="11"/>
+    </Style>
+  </UserControl.Styles>
+  <!-- Theme brushes, so the bar follows the UI theme. -->
+  <Panel Height="32" Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+         PointerPressed="OnBarPressed">
+    <TextBlock Name="TitleText" FontSize="12" TextTrimming="CharacterEllipsis"
+               Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}"
+               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Image Source="/Assets/openutau-plus.ico" Width="18" Height="18" Margin="8,0,0,0"
+           HorizontalAlignment="Left" VerticalAlignment="Center"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Name="MinimizeButton" Classes="caption" Click="OnMinimizeClick">
+        <Path Data="M0,5.5 L11,5.5"/>
+      </Button>
+      <Button Name="MaximizeButton" Classes="caption" Click="OnMaximizeClick">
+        <Path Name="MaximizeIcon" Data="M0.5,0.5 H10.5 V10.5 H0.5 Z"/>
+      </Button>
+      <Button Classes="caption close" Click="OnCloseClick">
+        <Path Data="M0.5,0.5 L10.5,10.5 M10.5,0.5 L0.5,10.5"/>
+      </Button>
+    </StackPanel>
+  </Panel>
+</UserControl>

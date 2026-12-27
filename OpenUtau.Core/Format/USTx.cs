@@ -118,6 +118,7 @@ namespace OpenUtau.Core.Format {
                 Preferences.Save();
                 DocManager.Inst.Recovered = false;
             } catch (Exception ex) {
+                project.Saved = false;
                 var e = new MessageCustomizableException($"Failed to save ustx: {filePath}", $"<translate:errors.failed.save>: {filePath}", ex);
                 DocManager.Inst.ExecuteCmd(new ErrorMessageNotification(e));
             }

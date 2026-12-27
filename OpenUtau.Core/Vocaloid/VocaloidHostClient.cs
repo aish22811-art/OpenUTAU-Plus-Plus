@@ -116,7 +116,7 @@ namespace OpenUtau.Core.Vocaloid {
                 var line = read.Result;
                 if (line == null) {
                     Kill();
-                    throw new VocaloidException("The VOCALOID host exited unexpectedly (see the OpenUtau log).");
+                    throw new VocaloidException("The VOCALOID host exited unexpectedly (see the OpenUTAU++ log).");
                 }
                 var reply = JsonNode.Parse(line)!.AsObject();
                 if (reply["ok"]?.GetValue<bool>() != true) {

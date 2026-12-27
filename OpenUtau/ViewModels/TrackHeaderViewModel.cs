@@ -454,6 +454,11 @@ namespace OpenUtau.App.ViewModels {
                 Solo = false,
                 Volume = track.Volume,
                 Pan = track.Pan,
+                UnisonCount = track.UnisonCount,
+                BreathVoice = track.BreathVoice,
+                BreathFrequency = track.BreathFrequency,
+                BreathStrength = track.BreathStrength,
+                UnisonSpacing = track.UnisonSpacing,
                 TrackColor = track.TrackColor,
                 TrackExpressions = track.TrackExpressions.Select(exp => exp.Clone()).ToList()
             };
@@ -480,6 +485,11 @@ namespace OpenUtau.App.ViewModels {
                 Solo = false,
                 Volume = track.Volume,
                 Pan = track.Pan,
+                UnisonCount = track.UnisonCount,
+                BreathVoice = track.BreathVoice,
+                BreathFrequency = track.BreathFrequency,
+                BreathStrength = track.BreathStrength,
+                UnisonSpacing = track.UnisonSpacing,
                 TrackColor = track.TrackColor,
                 TrackExpressions = track.TrackExpressions.Select(exp => exp.Clone()).ToList()
             }));
@@ -489,6 +499,18 @@ namespace OpenUtau.App.ViewModels {
         public void VoiceColorRemapping() {
             if (track.Singer != null && track.Singer.Found && track.VoiceColorExp != null) {
                 DocManager.Inst.ExecuteCmd(new VoiceColorRemappingNotification(track.TrackNo, false));
+            }
+        }
+
+        public void OpenSmartBreathsDialog() {
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null) {
+                new SmartBreathsDialog(track).ShowDialog(desktop.MainWindow);
+            }
+        }
+
+        public void OpenUnisonDialog() {
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null) {
+                new UnisonDialog(track).ShowDialog(desktop.MainWindow);
             }
         }
 

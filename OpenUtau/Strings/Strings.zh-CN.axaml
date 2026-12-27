@@ -119,8 +119,8 @@
   <system:String x:Key="dawintegration.disconnect">断开</system:String>
   <system:String x:Key="dawintegration.disconnected">未链接</system:String>
   <system:String x:Key="dawintegration.guide.caps.1">自动同步每次编辑——工程和每个渲染片段会随你的操作实时发送到插件。</system:String>
-  <system:String x:Key="dawintegration.guide.caps.2">每个 DAW 轨道一个插件实例；可在插件窗口或 DAW 自动化面板中选择每个实例播放的 OpenUtau 轨道。</system:String>
-  <system:String x:Key="dawintegration.guide.caps.3">播放头同步——OpenUtau 的播放头会跟随 DAW 的走带。</system:String>
+  <system:String x:Key="dawintegration.guide.caps.2">每个 DAW 轨道一个插件实例；可在插件窗口或 DAW 自动化面板中选择每个实例播放的 OpenUTAU++ 轨道。</system:String>
+  <system:String x:Key="dawintegration.guide.caps.3">播放头同步——OpenUTAU++ 的播放头会跟随 DAW 的走带。</system:String>
   <system:String x:Key="dawintegration.guide.caps.4">导出友好——DAW 的并轨导出会等待仍在渲染的片段，确保导出与播放一致。</system:String>
   <system:String x:Key="dawintegration.guide.caps.header">功能特点</system:String>
   <system:String x:Key="dawintegration.guide.caption">使用方法</system:String>
@@ -151,14 +151,14 @@ CLAP: C:\Program Files\Common Files\CLAP
   <system:String x:Key="dawintegration.guide.releases">所有版本</system:String>
   <system:String x:Key="dawintegration.guide.scope.1">Bridge 仅在同一台电脑上工作，且 DAW 需要支持加载 VST3 或 CLAP 乐器（REAPER、Cubase、FL Studio、Studio One、Ableton Live、Bitwig...）。</system:String>
   <system:String x:Key="dawintegration.guide.scope.2">两条时间轴按绝对时间对齐——请为两个工程设置相同的 BPM 以保持小节对齐。</system:String>
-  <system:String x:Key="dawintegration.guide.scope.3">OpenUtau 仅提供人声部分：音量、声像、静音和效果器请在 DAW 调音台中处理。</system:String>
+  <system:String x:Key="dawintegration.guide.scope.3">OpenUTAU++ 仅提供人声部分：音量、声像、静音和效果器请在 DAW 调音台中处理。</system:String>
   <system:String x:Key="dawintegration.guide.scope.header">限制范围</system:String>
   <system:String x:Key="dawintegration.guide.step1">1. 安装插件：点击上方的安装按钮（如弹出管理员权限提示请确认），或手动下载后将整个 "OpenUtau Bridge.vst3" 文件夹复制到你的 DAW 插件目录：</system:String>
-  <system:String x:Key="dawintegration.guide.step2">2. 在 DAW 中添加一条乐器轨道，插入 "OpenUtau Bridge"（厂商 OpenUTAU）。请在 OpenUtau 仍处于关闭状态时进行——先启动 DAW。</system:String>
-  <system:String x:Key="dawintegration.guide.step3">3. 打开 OpenUtau，保存工程，然后返回此处：点刷新、选择插件、连接。</system:String>
+  <system:String x:Key="dawintegration.guide.step2">2. 在 DAW 中添加一条乐器轨道，插入 "OpenUtau Bridge"（厂商 OpenUTAU++）。请在 OpenUTAU++ 仍处于关闭状态时进行——先启动 DAW。</system:String>
+  <system:String x:Key="dawintegration.guide.step3">3. 打开 OpenUTAU++，保存工程，然后返回此处：点刷新、选择插件、连接。</system:String>
   <system:String x:Key="dawintegration.guide.steps.header">设置（三步）</system:String>
-  <system:String x:Key="dawintegration.guide.what">OpenUtau Bridge 是一款免费的 DAW 插件（VST3/CLAP）。它接收 OpenUtau 的工程和渲染音频并放置在 DAW 的时间轴上：你继续在 OpenUtau 中创作和调音，在 DAW 中混音。插件本身不产生声音，OpenUtau 端无需额外设置。</system:String>
-  <system:String x:Key="dawintegration.hint">连接到本机正在监听的 DAW 插件。编辑操作仍在 OpenUtau 中进行；插件接收工程文件和渲染后的音频。</system:String>
+  <system:String x:Key="dawintegration.guide.what">OpenUtau Bridge 是一款免费的 DAW 插件（VST3/CLAP）。它接收 OpenUTAU++ 的工程和渲染音频并放置在 DAW 的时间轴上：你继续在 OpenUTAU++ 中创作和调音，在 DAW 中混音。插件本身不产生声音，OpenUTAU++ 端无需额外设置。</system:String>
+  <system:String x:Key="dawintegration.hint">连接到本机正在监听的 DAW 插件。编辑操作仍在 OpenUTAU++ 中进行；插件接收工程文件和渲染后的音频。</system:String>
   <system:String x:Key="dawintegration.incompatible">不支持的 API 版本</system:String>
   <system:String x:Key="dawintegration.lost">连接丢失：{0}</system:String>
   <system:String x:Key="dawintegration.none">未发现 DAW 插件。请在 DAW 的乐器轨道上加载 OpenUtau Bridge 插件后刷新。初次使用？展开上方"使用方法"了解详情。</system:String>
@@ -183,10 +183,10 @@ CLAP: C:\Program Files\Common Files\CLAP
   <system:String x:Key="debug.packages.openlocation">打开插件包目录</system:String>
   <system:String x:Key="debug.reverselogorder">反序</system:String>
 
-  <system:String x:Key="dialogs.about.caption">关于 OpenUTAU</system:String>
+  <system:String x:Key="dialogs.about.caption">关于 OpenUTAU++</system:String>
   <system:String x:Key="dialogs.about.message">
-OpenUtau 是一个开源项目, 旨在为 UTAU 用户社区提供现代的用户体验和智能的拆音支持。 请到 Github 访问我们。</system:String>
-  <system:String x:Key="dialogs.exitsave.caption">退出 OpenUtau</system:String>
+OpenUTAU++ 是一个开源项目, 旨在为 UTAU 用户社区提供现代的用户体验和智能的拆音支持。 请到 Github 访问我们。</system:String>
+  <system:String x:Key="dialogs.exitsave.caption">退出 OpenUTAU++</system:String>
   <system:String x:Key="dialogs.exitsave.message">当前工程有未保存改动。是否保存？</system:String>
   <system:String x:Key="dialogs.export.caption">导出</system:String>
   <system:String x:Key="dialogs.export.savefirst">请先保存工程文件</system:String>
@@ -207,7 +207,7 @@ OpenUtau 是一个开源项目, 旨在为 UTAU 用户社区提供现代的用户
   <system:String x:Key="dialogs.messagebox.copy">将错误信息复制到剪贴板</system:String>
   <system:String x:Key="dialogs.noresampler.caption">无Resampler</system:String>
   <system:String x:Key="dialogs.noresampler.message">无Resampler! 将你选择的resampler exe 或者 dll 文件放入 Resamplers 文件夹中并在使用偏好中选择它!</system:String>
-  <system:String x:Key="dialogs.recovery">上一次 OpenUtau 异常退出。点击以恢复。</system:String>
+  <system:String x:Key="dialogs.recovery">上一次 OpenUTAU++ 异常退出。点击以恢复。</system:String>
   <system:String x:Key="dialogs.recovery.caption">恢复项目</system:String>
   <system:String x:Key="dialogs.remaptimeaxis.message">此工具会改变工程的曲速及各音符的tick时值，而不改变各音符的位置与时长(以秒为单位)
   新曲速：</system:String>
@@ -268,7 +268,7 @@ OpenUtau 是一个开源项目, 旨在为 UTAU 用户社区提供现代的用户
   <system:String x:Key="errors.failed.loadprefs">导入使用偏好失败。请初始化。</system:String>
   <system:String x:Key="errors.failed.openfile">打开失败</system:String>
   <system:String x:Key="errors.failed.openlocation">打开位置失败</system:String>
-  <system:String x:Key="errors.failed.opennewerproject">项目文件版本高于软件！请升级 OpenUtau！</system:String>
+  <system:String x:Key="errors.failed.opennewerproject">项目文件版本高于软件！请升级 OpenUTAU++！</system:String>
   <system:String x:Key="errors.failed.prerender">后台渲染失败</system:String>
   <system:String x:Key="errors.failed.render">渲染失败</system:String>
   <system:String x:Key="errors.failed.runeditingmacro">编辑宏失败</system:String>
@@ -337,7 +337,7 @@ OpenUtau 是一个开源项目, 旨在为 UTAU 用户社区提供现代的用户
   <system:String x:Key="expressiongraph.import.added">已添加的表达式</system:String>
   <system:String x:Key="expressiongraph.import.conflicts">在此工程中已有不同定义，已保留工程的版本</system:String>
   <system:String x:Key="expressiongraph.import.invalid">不是有效的表达式图文件</system:String>
-  <system:String x:Key="expressiongraph.import.newer">此表达式图文件由更高版本的 OpenUtau 保存，可能无法完全兼容。</system:String>
+  <system:String x:Key="expressiongraph.import.newer">此表达式图文件由更高版本的 OpenUTAU++ 保存，可能无法完全兼容。</system:String>
   <system:String x:Key="expressiongraph.input">输入</system:String>
   <system:String x:Key="expressiongraph.missing">不可用</system:String>
   <system:String x:Key="expressiongraph.name">名称</system:String>
@@ -491,11 +491,11 @@ OpenUtau 是一个开源项目, 旨在为 UTAU 用户社区提供现代的用户
   <system:String x:Key="menu.file.saveas">另存为...</system:String>
   <system:String x:Key="menu.file.savetemplate">保存模板...</system:String>
   <system:String x:Key="menu.help">帮助</system:String>
-  <system:String x:Key="menu.help.about">关于 OpenUTAU</system:String>
+  <system:String x:Key="menu.help.about">关于 OpenUTAU++</system:String>
   <system:String x:Key="menu.help.checkupdate">检查更新</system:String>
   <system:String x:Key="menu.help.logslocation">打开日志位置</system:String>
   <system:String x:Key="menu.help.reportissue">报告问题</system:String>
-  <system:String x:Key="menu.help.wiki">OpenUtau 文档</system:String>
+  <system:String x:Key="menu.help.wiki">OpenUTAU++ 文档</system:String>
   <system:String x:Key="menu.project">工程</system:String>
   <system:String x:Key="menu.project.expressions">表情...</system:String>
   <system:String x:Key="menu.project.remaptimeaxis">修复曲速 (保持绝对时长)</system:String>
@@ -837,7 +837,7 @@ OpenUtau 是一个开源项目, 旨在为 UTAU 用户社区提供现代的用户
   <system:String x:Key="prefs.editing">编辑</system:String>
   <system:String x:Key="prefs.general">通用</system:String>
   <system:String x:Key="prefs.general.sinewhennosinger">未选择歌手时播放正弦波测试音</system:String>
-  <system:String x:Key="prefs.note.restart">注意: 修改本项后请重启OpenUtau</system:String>
+  <system:String x:Key="prefs.note.restart">注意: 修改本项后请重启OpenUTAU++</system:String>
   <system:String x:Key="prefs.otoeditor">oto设定编辑器</system:String>
   <system:String x:Key="prefs.otoeditor.select">默认oto设定编辑器</system:String>
   <system:String x:Key="prefs.otoeditor.setparampath">setParam 路径</system:String>
@@ -1111,7 +1111,7 @@ OpenUtau 是一个开源项目, 旨在为 UTAU 用户社区提供现代的用户
 
   <system:String x:Key="yamleditor.default">默认值: {0}</system:String>
   <system:String x:Key="yamleditor.discarded">{0} 存在错误，无法保存。您对其所做的更改已被丢弃。</system:String>
-  <system:String x:Key="yamleditor.errors">错误: {0}，警告: {1}。OpenUtau 无法加载此文件；请修复错误后保存。</system:String>
+  <system:String x:Key="yamleditor.errors">错误: {0}，警告: {1}。OpenUTAU++ 无法加载此文件；请修复错误后保存。</system:String>
   <system:String x:Key="yamleditor.noproblems">未发现问题</system:String>
   <system:String x:Key="yamleditor.revert">还原</system:String>
   <system:String x:Key="yamleditor.save">保存</system:String>
@@ -1124,11 +1124,11 @@ OpenUtau 是一个开源项目, 旨在为 UTAU 用户社区提供现代的用户
   <system:String x:Key="yamleditor.type.number">数字</system:String>
   <system:String x:Key="yamleditor.type.section">键值节点</system:String>
   <system:String x:Key="yamleditor.type.text">文本</system:String>
-  <system:String x:Key="yamleditor.unknownkey">未知键 "{0}"，OpenUtau 将忽略此项。请检查拼写。</system:String>
+  <system:String x:Key="yamleditor.unknownkey">未知键 "{0}"，OpenUTAU++ 将忽略此项。请检查拼写。</system:String>
   <system:String x:Key="yamleditor.unsaved">是否保存对 {0} 的更改？</system:String>
   <system:String x:Key="yamleditor.unsaved.caption">未保存的更改</system:String>
   <system:String x:Key="yamleditor.unsaved.errors">{0} 存在错误，无法保存。是否丢弃更改？</system:String>
   <system:String x:Key="yamleditor.value">值: {0}</system:String>
-  <system:String x:Key="yamleditor.warnings">警告: {0}。OpenUtau 将忽略这些部分；您仍然可以保存。</system:String>
+  <system:String x:Key="yamleditor.warnings">警告: {0}。OpenUTAU++ 将忽略这些部分；您仍然可以保存。</system:String>
   <system:String x:Key="yamleditor.wrongtype">应为 {0}。</system:String>
 </ResourceDictionary>

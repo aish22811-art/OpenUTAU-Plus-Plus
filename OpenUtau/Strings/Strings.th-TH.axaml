@@ -119,9 +119,9 @@
   <system:String x:Key="dawintegration.disconnect">ยกเลิกการเชื่อมต่อ</system:String>
   <system:String x:Key="dawintegration.disconnected">ไม่ได้เชื่อมต่อ</system:String>
   <system:String x:Key="dawintegration.guide.caps.1">ติดตามทุกการแก้ไขอัตโนมัติ — ตัวโปรเจกต์และแต่ละพาร์ทที่เรนเดอร์แล้ว จะถูกส่งไปยังปลั๊กอินแบบเรียลไทม์ขณะที่คุณกำลังทำงาน</system:String>
-  <system:String x:Key="dawintegration.guide.caps.2">หนึ่งปลั๊กอินต่อหนึ่งแทร็ก DAW; เลือกแทร็ก OpenUtau ที่แต่ละอินสแตนซ์จะทำการเล่นเสียงได้โดยตรงจากหน้าต่างปลั๊กอิน หรือแผงควบคุมออโตเมชันของ DAW</system:String>
-  <system:String x:Key="dawintegration.guide.caps.3">ซิงค์จุดเล่น (Playhead sync) — เคอร์เซอร์หัวอ่านของ OpenUtau จะเคลื่อนที่ตาม transport ควบคุมการเล่นของ DAW คุณโดยอัตโนมัติ</system:String>
-  <system:String x:Key="dawintegration.guide.caps.4">เป็นมิตรกับการส่งออก (Export-friendly) — การ bounce ออดิโอเพื่อส่งออกใน DAW จะหยุดรอพาร์ทที่กำลังติดค้างเรนเดอร์อยู่ใน OpenUtau เสมอ ทำให้ได้ไฟล์ผลลัพธ์ที่ตรงกับตอนเล่นฟังสดๆ</system:String>
+  <system:String x:Key="dawintegration.guide.caps.2">หนึ่งปลั๊กอินต่อหนึ่งแทร็ก DAW; เลือกแทร็ก OpenUTAU++ ที่แต่ละอินสแตนซ์จะทำการเล่นเสียงได้โดยตรงจากหน้าต่างปลั๊กอิน หรือแผงควบคุมออโตเมชันของ DAW</system:String>
+  <system:String x:Key="dawintegration.guide.caps.3">ซิงค์จุดเล่น (Playhead sync) — เคอร์เซอร์หัวอ่านของ OpenUTAU++ จะเคลื่อนที่ตาม transport ควบคุมการเล่นของ DAW คุณโดยอัตโนมัติ</system:String>
+  <system:String x:Key="dawintegration.guide.caps.4">เป็นมิตรกับการส่งออก (Export-friendly) — การ bounce ออดิโอเพื่อส่งออกใน DAW จะหยุดรอพาร์ทที่กำลังติดค้างเรนเดอร์อยู่ใน OpenUTAU++ เสมอ ทำให้ได้ไฟล์ผลลัพธ์ที่ตรงกับตอนเล่นฟังสดๆ</system:String>
   <system:String x:Key="dawintegration.guide.caps.header">สิ่งที่ทำได้</system:String>
   <system:String x:Key="dawintegration.guide.caption">วิธีใช้งาน (How to use)</system:String>
   <system:String x:Key="dawintegration.guide.download">ดาวน์โหลดสำหรับ {0}</system:String>
@@ -151,14 +151,14 @@ CLAP: C:\Program Files\Common Files\CLAP
   <system:String x:Key="dawintegration.guide.releases">ดูเวอร์ชันทั้งหมดที่มีจำหน่าย</system:String>
   <system:String x:Key="dawintegration.guide.scope.1">ตัว Bridge จะทำงานได้บนคอมพิวเตอร์เครื่องเดียวกันเท่านั้น และ DAW ของคุณจะต้องรองรับการเสียบปลั๊กอินประเภทเครื่องดนตรี VST3 หรือ CLAP (เช่น REAPER, Cubase, FL Studio, Studio One, Ableton Live, Bitwig, ...)</system:String>
   <system:String x:Key="dawintegration.guide.scope.2">ไทม์ไลน์ทั้งสองจะอิงเวลาตามความยาวจริงเป็นหลัก — กรุณาตั้งค่า BPM ของทั้งสองโปรเจกต์ให้มีค่าเท่ากันเสมอ เพื่อให้เส้นบาร์และจังหวะตรงกัน</system:String>
-  <system:String x:Key="dawintegration.guide.scope.3">OpenUtau จะส่งเฉพาะเสียงร้องเปล่าๆ เท่านั้น: ส่วนระดับความดัง, แพน (Pan), ปิดเสียง (Mute) และเอฟเฟกต์ต่างๆ คุณจะต้องไปตั้งค่าจัดการที่มิกเซอร์ของ DAW แทน</system:String>
+  <system:String x:Key="dawintegration.guide.scope.3">OpenUTAU++ จะส่งเฉพาะเสียงร้องเปล่าๆ เท่านั้น: ส่วนระดับความดัง, แพน (Pan), ปิดเสียง (Mute) และเอฟเฟกต์ต่างๆ คุณจะต้องไปตั้งค่าจัดการที่มิกเซอร์ของ DAW แทน</system:String>
   <system:String x:Key="dawintegration.guide.scope.header">ขอบเขตและข้อจำกัด</system:String>
   <system:String x:Key="dawintegration.guide.step1">1. ติดตั้งปลั๊กอิน: คลิกปุ่มติดตั้งด้านบน (และกดยืนยันหากมีหน้าต่างขอสิทธิ์ผู้ดูแลระบบเด้งขึ้นมา) หรือคุณสามารถดาวน์โหลดแบบ ZIP ด้วยตนเองแล้วคัดลอกทั้งโฟลเดอร์ "OpenUtau Bridge.vst3" นำไปวางใส่ไว้ในโฟลเดอร์ปลั๊กอินของ DAW ก็ได้:</system:String>
-  <system:String x:Key="dawintegration.guide.step2">2. ใน DAW ของคุณ ให้เพิ่มแทร็กเครื่องดนตรีใหม่ขึ้นมา และเลือกใส่ "OpenUtau Bridge" (ผู้ผลิต OpenUTAU) โปรดทำขั้นตอนนี้ขณะที่ OpenUtau ยังปิดอยู่เท่านั้น — DAW ต้องมาก่อนเสมอ</system:String>
-  <system:String x:Key="dawintegration.guide.step3">3. เปิด OpenUtau ขึ้นมา และกดบันทึกโปรเจกต์ของคุณ 1 รอบ จากนั้นกลับมาที่หน้านี้: กดรีเฟรช เลือกปลั๊กอิน แล้วกดปุ่มเชื่อมต่อ</system:String>
+  <system:String x:Key="dawintegration.guide.step2">2. ใน DAW ของคุณ ให้เพิ่มแทร็กเครื่องดนตรีใหม่ขึ้นมา และเลือกใส่ "OpenUtau Bridge" (ผู้ผลิต OpenUTAU++) โปรดทำขั้นตอนนี้ขณะที่ OpenUTAU++ ยังปิดอยู่เท่านั้น — DAW ต้องมาก่อนเสมอ</system:String>
+  <system:String x:Key="dawintegration.guide.step3">3. เปิด OpenUTAU++ ขึ้นมา และกดบันทึกโปรเจกต์ของคุณ 1 รอบ จากนั้นกลับมาที่หน้านี้: กดรีเฟรช เลือกปลั๊กอิน แล้วกดปุ่มเชื่อมต่อ</system:String>
   <system:String x:Key="dawintegration.guide.steps.header">การตั้งค่า (เพียง 3 ขั้นตอน)</system:String>
-  <system:String x:Key="dawintegration.guide.what">OpenUtau Bridge เป็นปลั๊กอินฟรี (VST3/CLAP) สำหรับการมิกซ์ใน DAW ของคุณ มันจะรับหน้าต่างโปรเจกต์และเสียงออดิโอที่เรนเดอร์แล้วจาก OpenUtau ไปวางทาบลงบนไทม์ไลน์ของ DAW ให้ทันที: คุณจึงสามารถเขียนและจูนเสียงใน OpenUtau ต่อไปได้เรื่อยๆ แล้วค่อยทำการมิกซ์ทีเดียวใน DAW ตัวมันเองไม่ได้สร้างเสียงใดๆ เพิ่มเติม และไม่ต้องตั้งค่าอะไรเพิ่มใน OpenUtau เลย</system:String>
-  <system:String x:Key="dawintegration.hint">เชื่อมต่อกับปลั๊กอิน DAW ที่ทำงานอยู่บนเครื่องนี้ การแก้ไขจะยังคงอยู่ใน OpenUtau; ปลั๊กอินจะรับอัปเดตตัวโปรเจกต์และออดิโอที่เรนเดอร์แล้วไปเล่นโดยตรง</system:String>
+  <system:String x:Key="dawintegration.guide.what">OpenUtau Bridge เป็นปลั๊กอินฟรี (VST3/CLAP) สำหรับการมิกซ์ใน DAW ของคุณ มันจะรับหน้าต่างโปรเจกต์และเสียงออดิโอที่เรนเดอร์แล้วจาก OpenUTAU++ ไปวางทาบลงบนไทม์ไลน์ของ DAW ให้ทันที: คุณจึงสามารถเขียนและจูนเสียงใน OpenUTAU++ ต่อไปได้เรื่อยๆ แล้วค่อยทำการมิกซ์ทีเดียวใน DAW ตัวมันเองไม่ได้สร้างเสียงใดๆ เพิ่มเติม และไม่ต้องตั้งค่าอะไรเพิ่มใน OpenUTAU++ เลย</system:String>
+  <system:String x:Key="dawintegration.hint">เชื่อมต่อกับปลั๊กอิน DAW ที่ทำงานอยู่บนเครื่องนี้ การแก้ไขจะยังคงอยู่ใน OpenUTAU++; ปลั๊กอินจะรับอัปเดตตัวโปรเจกต์และออดิโอที่เรนเดอร์แล้วไปเล่นโดยตรง</system:String>
   <system:String x:Key="dawintegration.incompatible">ไม่รองรับ API เวอร์ชันนี้</system:String>
   <system:String x:Key="dawintegration.lost">การเชื่อมต่อหลุด: {0}</system:String>
   <system:String x:Key="dawintegration.none">ไม่พบปลั๊กอิน DAW โปรดโหลด OpenUtau Bridge ลงในแทร็กเครื่องดนตรีใน DAW ของคุณ แล้วคลิกรีเฟรช หากเพิ่งเคยใช้งาน โปรดขยาย "วิธีใช้งาน" ด้านบน</system:String>
@@ -183,10 +183,10 @@ CLAP: C:\Program Files\Common Files\CLAP
   <!--<system:String x:Key="debug.packages.openlocation">Open Packages Location</system:String>-->
   <system:String x:Key="debug.reverselogorder">สลับลำดับ Log</system:String>
 
-  <system:String x:Key="dialogs.about.caption">เกี่ยวกับ OpenUTAU</system:String>
+  <system:String x:Key="dialogs.about.caption">เกี่ยวกับ OpenUTAU++</system:String>
   <system:String x:Key="dialogs.about.message">
-OpenUtau มุ่งหวังที่จะเป็นสภาพแวดล้อมการแก้ไขแบบโอเพนซอร์สสำหรับชุมชน UTAU ด้วยประสบการณ์ผู้ใช้ที่ทันสมัยและการสนับสนุนระบบสัทศาสตร์อัจฉริยะ เยี่ยมชมเราได้ที่ Github</system:String>
-  <system:String x:Key="dialogs.exitsave.caption">ออกจาก OpenUtau</system:String>
+OpenUTAU++ มุ่งหวังที่จะเป็นสภาพแวดล้อมการแก้ไขแบบโอเพนซอร์สสำหรับชุมชน UTAU ด้วยประสบการณ์ผู้ใช้ที่ทันสมัยและการสนับสนุนระบบสัทศาสตร์อัจฉริยะ เยี่ยมชมเราได้ที่ Github</system:String>
+  <system:String x:Key="dialogs.exitsave.caption">ออกจาก OpenUTAU++</system:String>
   <system:String x:Key="dialogs.exitsave.message">โปรเจกต์ปัจจุบันมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก คุณต้องการบันทึกหรือไม่?</system:String>
   <system:String x:Key="dialogs.export.caption">ส่งออก (Export)</system:String>
   <system:String x:Key="dialogs.export.savefirst">กรุณาบันทึกไฟล์โปรเจกต์ก่อน</system:String>
@@ -207,7 +207,7 @@ OpenUtau มุ่งหวังที่จะเป็นสภาพแว�
   <system:String x:Key="dialogs.messagebox.copy">คัดลอกข้อผิดพลาดไปยังคลิปบอร์ด</system:String>
   <system:String x:Key="dialogs.noresampler.caption">ไม่พบ Resampler</system:String>
   <system:String x:Key="dialogs.noresampler.message">ไม่พบตัวแปลงความถี่เสียง (Resampler)! กรุณาวางไฟล์ .exe หรือ .dll ของ Resampler ที่คุณชื่นชอบลงในแฟ้ม Resamplers แล้วเลือกใช้งานในการตั้งค่า (Preferences)!</system:String>
-  <system:String x:Key="dialogs.recovery">ก่อนหน้านี้ OpenUtau ถูกปิดลงอย่างไม่ถูกต้อง คลิกที่นี่เพื่อทำการกู้คืน</system:String>
+  <system:String x:Key="dialogs.recovery">ก่อนหน้านี้ OpenUTAU++ ถูกปิดลงอย่างไม่ถูกต้อง คลิกที่นี่เพื่อทำการกู้คืน</system:String>
   <system:String x:Key="dialogs.recovery.caption">กู้คืนโปรเจกต์</system:String>
   <system:String x:Key="dialogs.remaptimeaxis.message">เครื่องมือนี้จะทำการเปลี่ยนแปลงจังหวะ (Tempo) ของโปรเจกต์ โดยไม่ทำให้ตำแหน่งและระยะเวลาของโน้ต (ในหน่วยวินาที) คลาดเคลื่อน
   ค่า BPM ใหม่:</system:String>
@@ -269,7 +269,7 @@ OpenUtau มุ่งหวังที่จะเป็นสภาพแว�
   <system:String x:Key="errors.failed.loadprefs">โหลดค่าตั้งต้นไม่สำเร็จ กำลังสร้างใหม่</system:String>
   <system:String x:Key="errors.failed.openfile">เปิดไฟล์ล้มเหลว</system:String>
   <system:String x:Key="errors.failed.openlocation">เปิดโฟลเดอร์ล้มเหลว</system:String>
-  <system:String x:Key="errors.failed.opennewerproject">ไฟล์โปรเจกต์นี้ใหม่กว่าตัวโปรแกรม! กรุณาอัปเดต OpenUtau!</system:String>
+  <system:String x:Key="errors.failed.opennewerproject">ไฟล์โปรเจกต์นี้ใหม่กว่าตัวโปรแกรม! กรุณาอัปเดต OpenUTAU++!</system:String>
   <system:String x:Key="errors.failed.prerender">การเรนเดอร์ในพื้นหลังล้มเหลว</system:String>
   <system:String x:Key="errors.failed.render">การเรนเดอร์ล้มเหลว</system:String>
   <system:String x:Key="errors.failed.runeditingmacro">รันมาโครเพื่อแก้ไขล้มเหลว</system:String>
@@ -338,7 +338,7 @@ OpenUtau มุ่งหวังที่จะเป็นสภาพแว�
   <system:String x:Key="expressiongraph.import.added">เพิ่มพารามิเตอร์แล้ว</system:String>
   <system:String x:Key="expressiongraph.import.conflicts">มีการกำหนดค่าในโปรเจกต์นี้ไว้ต่างหากแล้ว จึงคงการกำหนดค่าของโปรเจกต์เอาไว้</system:String>
   <system:String x:Key="expressiongraph.import.invalid">ไม่ใช่ไฟล์กราฟพารามิเตอร์</system:String>
-  <system:String x:Key="expressiongraph.import.newer">ไฟล์กราฟพารามิเตอร์นี้ถูกบันทึกด้วย OpenUtau เวอร์ชันที่ใหม่กว่า</system:String>
+  <system:String x:Key="expressiongraph.import.newer">ไฟล์กราฟพารามิเตอร์นี้ถูกบันทึกด้วย OpenUTAU++ เวอร์ชันที่ใหม่กว่า</system:String>
   <system:String x:Key="expressiongraph.input">เข้า (In)</system:String>
   <system:String x:Key="expressiongraph.missing">ไม่พร้อมใช้งาน</system:String>
   <system:String x:Key="expressiongraph.name">ชื่อ</system:String>
@@ -492,11 +492,11 @@ OpenUtau มุ่งหวังที่จะเป็นสภาพแว�
   <system:String x:Key="menu.file.saveas">บันทึกเป็นชื่อใหม่ (Save As)...</system:String>
   <system:String x:Key="menu.file.savetemplate">บันทึกเป็นเทมเพลต (Save Template)...</system:String>
   <system:String x:Key="menu.help">ช่วยเหลือ</system:String>
-  <system:String x:Key="menu.help.about">เกี่ยวกับ OpenUtau</system:String>
+  <system:String x:Key="menu.help.about">เกี่ยวกับ OpenUTAU++</system:String>
   <system:String x:Key="menu.help.checkupdate">ตรวจสอบการอัปเดต</system:String>
   <system:String x:Key="menu.help.logslocation">เปิดโฟลเดอร์เก็บข้อมูลบันทึก (Logs)</system:String>
   <system:String x:Key="menu.help.reportissue">รายงานข้อผิดพลาดที่พบ</system:String>
-  <system:String x:Key="menu.help.wiki">เปิดหน้าเอกสารการใช้งาน OpenUtau</system:String>
+  <system:String x:Key="menu.help.wiki">เปิดหน้าเอกสารการใช้งาน OpenUTAU++</system:String>
   <system:String x:Key="menu.project">โปรเจกต์</system:String>
   <system:String x:Key="menu.project.expressions">พารามิเตอร์ (Expressions)...</system:String>
   <system:String x:Key="menu.project.remaptimeaxis">ปรับจังหวะ Tempo (โดยรักษาจังหวะเวลาเดิม)</system:String>
@@ -838,7 +838,7 @@ OpenUtau มุ่งหวังที่จะเป็นสภาพแว�
   <system:String x:Key="prefs.editing">เครื่องมือตัดต่อ</system:String>
   <system:String x:Key="prefs.general">ระบบทั่วไป</system:String>
   <!--<system:String x:Key="prefs.general.sinewhennosinger">Play sine tone when no singer is selected</system:String>-->
-  <system:String x:Key="prefs.note.restart">คำเตือน: กรุณารีสตาร์ท OpenUtau อีกครั้ง เพื่อให้โปรแกรมอัปเดตโมดูลหลังจากตั้งค่าตัวเลือกนี้แล้ว</system:String>
+  <system:String x:Key="prefs.note.restart">คำเตือน: กรุณารีสตาร์ท OpenUTAU++ อีกครั้ง เพื่อให้โปรแกรมอัปเดตโมดูลหลังจากตั้งค่าตัวเลือกนี้แล้ว</system:String>
   <system:String x:Key="prefs.otoeditor">โปรแกรมจัดทำค่าสัทศาสตร์ (Oto Editor)</system:String>
   <system:String x:Key="prefs.otoeditor.select">โปรแกรมเปิดตั้งค่าพยัญชนะไทย Oto เริ่มต้น</system:String>
   <system:String x:Key="prefs.otoeditor.setparampath">ตั้งค่าที่อยู่ไฟล์ setParam (Path)</system:String>
@@ -889,9 +889,9 @@ OpenUtau มุ่งหวังที่จะเป็นสภาพแว�
   1. ตั้งค่า "resampler-compatibility" ไปที่โหมด "on" ใน moreconfig.txt
   2. ตั้งค่า "auto-update-llsm-mrq" ให้เป็น "off" ภายใน moreconfig.txt เช่นกัน
   3. หลังจากนั้น กรุณารอ moresampler สร้างไฟล์ llsm อย่างอดทนจนกว่าจะครบทุกตัวครับ</system:String>
-  <system:String x:Key="prefs.rendering.resampler.note">ข้อสังเกต: หากจะใช้งานไฟล์แปลงความถี่เสียงต่างๆ จากภายนอก กรุณาเอาไฟล์ .exe หรือ .dll ใส่ในแฟ้ม Resamplers ที่อยู่ในโฟลเดอร์หลัก OpenUtau เสมอ ก่อนที่จะเลือกตั้งค่ามัน</system:String>
+  <system:String x:Key="prefs.rendering.resampler.note">ข้อสังเกต: หากจะใช้งานไฟล์แปลงความถี่เสียงต่างๆ จากภายนอก กรุณาเอาไฟล์ .exe หรือ .dll ใส่ในแฟ้ม Resamplers ที่อยู่ในโฟลเดอร์หลัก OpenUTAU++ เสมอ ก่อนที่จะเลือกตั้งค่ามัน</system:String>
   <system:String x:Key="prefs.rendering.skipmuted">งดเว้นการเรนเดอร์แทร็กที่ถูกปิดเสียงไว้ เพื่อประหยัด CPU (Skip muted tracks)</system:String>
-  <system:String x:Key="prefs.rendering.threads.cpuwarn">คำเตือน: การปรับตั้งค่า Threads ที่สูงมากเกินขีดจำกัดของเครื่องคอมพิวเตอร์ อาจทำให้ OpenUtau ทำงานช้าหรือค้างได้</system:String>
+  <system:String x:Key="prefs.rendering.threads.cpuwarn">คำเตือน: การปรับตั้งค่า Threads ที่สูงมากเกินขีดจำกัดของเครื่องคอมพิวเตอร์ อาจทำให้ OpenUTAU++ ทำงานช้าหรือค้างได้</system:String>
   <system:String x:Key="prefs.rendering.threads.numthreads">ขีดจำกัดจำนวนของคอร์เรนเดอร์สูงสุด (Maximum Render Threads)</system:String>
   <system:String x:Key="prefs.rendering.wavtool">เอนจินประกอบจิ๊กซอว์เสียงให้ราบรื่น (Wavtool)</system:String>
   <system:String x:Key="prefs.utau">การตั้งค่า UTAU แบบดั้งเดิม</system:String>
@@ -945,7 +945,7 @@ OpenUtau มุ่งหวังที่จะเป็นสภาพแว�
   <system:String x:Key="singers.editoto.reset">รีเซ็ต Otos</system:String>
   <system:String x:Key="singers.editoto.save">บันทึกตั้งค่า Otos กลับเข้าไปใหม่ทั้งหมด</system:String>
   <system:String x:Key="singers.editoto.searchalias">ค้นหาชื่อสัทอักษร (Alias)</system:String>
-  <system:String x:Key="singers.editoto.setsetparampath">กรุณาดาวน์โหลด setParam (v4.0b หรือสูงกว่า) จาก http://nwp8861.blog92.fc2.com/ และตั้งค่าเส้นทางโฟลเดอร์ของตัว SetParam ผ่านตัวเลือกเมนู ตั้งค่า > ขั้นสูง ใน OpenUtau ให้เรียบร้อยเสียก่อน!</system:String>
+  <system:String x:Key="singers.editoto.setsetparampath">กรุณาดาวน์โหลด setParam (v4.0b หรือสูงกว่า) จาก http://nwp8861.blog92.fc2.com/ และตั้งค่าเส้นทางโฟลเดอร์ของตัว SetParam ผ่านตัวเลือกเมนู ตั้งค่า > ขั้นสูง ใน OpenUTAU++ ให้เรียบร้อยเสียก่อน!</system:String>
   <system:String x:Key="singers.editoto.setvlabelerpath">ดาวน์โหลด vLabeler (1.0.0-beta1 ขึ้นไป) ได้ที่ https://github.com/sdercolin/vlabeler และอย่าลืมที่จะนำไฟล์ดังกล่าวเข้าไปใส่ไว้ที่หน้า ตั้งค่า > เส้นทาง vLabeler ของระบบเราเสียก่อน ถึงจะสามารถเปิดใช้งานได้</system:String>
   <system:String x:Key="singers.errorreport">สร้างเอกสารแจ้งเตือนข้อผิดพลาดของเสียงนักร้อง (Singer Error Report)</system:String>
   <system:String x:Key="singers.location">สถานที่จัดเก็บ</system:String>
@@ -1090,7 +1090,7 @@ Curve Type
   <system:String x:Key="updater.update">อัปเดต</system:String>
 
   <system:String x:Key="warning">ข้อควรระวัง</system:String>
-  <system:String x:Key="warning.asciipath">ที่อยู่ของโปรแกรม OpenUtau ของคุณคือ "{0}" ซึ่งตรวจพบว่ามีการใช้อักขระที่ไม่ใช่ตัวอักษรภาษาอังกฤษ (Non-ASCII) 
+  <system:String x:Key="warning.asciipath">ที่อยู่ของโปรแกรม OpenUTAU++ ของคุณคือ "{0}" ซึ่งตรวจพบว่ามีการใช้อักขระที่ไม่ใช่ตัวอักษรภาษาอังกฤษ (Non-ASCII) 
 ปัญหานี้อาจทำให้ตัวแปลงเสียง Resamplers ในรูปแบบ Exe ไม่สามารถทำงานได้ หรือคอมไพล์โปรแกรมแตก กรุณาย้ายไปไว้ที่โฟลเดอร์ภาษาอังกฤษ 100%</system:String>
   <system:String x:Key="warning.renderer">ไม่มีข้อมูลพารามิเตอร์การตั้งค่าสำหรับตัวเรนเดอร์เสียงนี้</system:String>
 
@@ -1112,7 +1112,7 @@ Rename the ignored folder to load it.</system:String>-->
 
   <system:String x:Key="yamleditor.default">ค่าเริ่มต้น: {0}</system:String>
   <system:String x:Key="yamleditor.discarded">{0} มีข้อผิดพลาด จึงไม่สามารถบันทึกได้ การเปลี่ยนแปลงของคุณจึงถูกยกเลิกทิ้ง</system:String>
-  <system:String x:Key="yamleditor.errors">ข้อผิดพลาด: {0}, คำเตือน: {1}. OpenUtau ไม่สามารถโหลดไฟล์นี้ได้; กรุณาแก้ไขข้อผิดพลาดเพื่อบันทึก</system:String>
+  <system:String x:Key="yamleditor.errors">ข้อผิดพลาด: {0}, คำเตือน: {1}. OpenUTAU++ ไม่สามารถโหลดไฟล์นี้ได้; กรุณาแก้ไขข้อผิดพลาดเพื่อบันทึก</system:String>
   <system:String x:Key="yamleditor.noproblems">ไม่พบปัญหา</system:String>
   <system:String x:Key="yamleditor.revert">ย้อนกลับ (Revert)</system:String>
   <system:String x:Key="yamleditor.save">บันทึก</system:String>
@@ -1125,11 +1125,11 @@ Rename the ignored folder to load it.</system:String>-->
   <system:String x:Key="yamleditor.type.number">ตัวเลข</system:String>
   <system:String x:Key="yamleditor.type.section">ส่วนของคีย์ (section of keys)</system:String>
   <system:String x:Key="yamleditor.type.text">ข้อความ</system:String>
-  <system:String x:Key="yamleditor.unknownkey">คีย์ที่ไม่รู้จัก "{0}", OpenUtau จะเพิกเฉยต่อคีย์นี้ กรุณาตรวจสอบการสะกด</system:String>
+  <system:String x:Key="yamleditor.unknownkey">คีย์ที่ไม่รู้จัก "{0}", OpenUTAU++ จะเพิกเฉยต่อคีย์นี้ กรุณาตรวจสอบการสะกด</system:String>
   <system:String x:Key="yamleditor.unsaved">ต้องการบันทึกการเปลี่ยนแปลงใน {0} หรือไม่?</system:String>
   <system:String x:Key="yamleditor.unsaved.caption">การเปลี่ยนแปลงที่ยังไม่ได้บันทึก</system:String>
   <system:String x:Key="yamleditor.unsaved.errors">{0} มีข้อผิดพลาด จึงไม่สามารถบันทึกได้ ต้องการทิ้งการเปลี่ยนแปลงของคุณหรือไม่?</system:String>
   <system:String x:Key="yamleditor.value">ค่า: {0}</system:String>
-  <system:String x:Key="yamleditor.warnings">คำเตือน: {0}. OpenUtau จะเพิกเฉยต่อส่วนนี้; คุณยังคงสามารถบันทึกได้</system:String>
+  <system:String x:Key="yamleditor.warnings">คำเตือน: {0}. OpenUTAU++ จะเพิกเฉยต่อส่วนนี้; คุณยังคงสามารถบันทึกได้</system:String>
   <system:String x:Key="yamleditor.wrongtype">ต้องการรูปแบบ {0}</system:String>
 </ResourceDictionary>

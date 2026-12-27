@@ -6,11 +6,11 @@
         x:DataType="vm:PhoneticAssistantViewModel"
         mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="136"
         x:Class="OpenUtau.App.Views.PhoneticAssistant"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource phoneticassistant.caption}"
         WindowStartupLocation="CenterScreen"
         Width="400" Height="136" CanResize="False">
-  <Grid Margin="{Binding $parent[Window].WindowDecorationMargin}">
+  <Grid>
     <StackPanel Margin="10">
       <ComboBox HorizontalAlignment="Stretch" Margin="0,0,0,4" ItemsSource="{Binding G2ps}" SelectedItem="{Binding G2p}"/>
       <TextBox HorizontalAlignment="Stretch" AcceptsReturn="False" AcceptsTab="False" Text="{Binding Grapheme}"/>

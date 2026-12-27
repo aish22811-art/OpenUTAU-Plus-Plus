@@ -6,12 +6,12 @@
         mc:Ignorable="d" Width="600" Height="400" MinWidth="600" MinHeight="400"
         x:DataType="vm:MergeVoicebankViewModel"
         x:Class="OpenUtau.App.Views.MergeVoicebankDialog"
-        Icon="/Assets/open-utau.ico"
+        Icon="/Assets/openutau-plus.ico"
         Title="{DynamicResource mergevoicebank.title}"
         WindowStartupLocation="CenterScreen"
         ExtendClientAreaToDecorationsHint="False">
 
-  <Carousel SelectedIndex="{Binding Step}" Margin="{Binding $parent[Window].WindowDecorationMargin}">
+  <Carousel SelectedIndex="{Binding Step}">
     <!-- Select which voicebank to merge -->
     <Grid>
       <Grid.RowDefinitions>

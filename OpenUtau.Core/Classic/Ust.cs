@@ -412,7 +412,7 @@ namespace OpenUtau.Classic {
             writer.WriteLine($"Tempo={project.timeAxis.GetBpmAtTick(part.position)}");
             writer.WriteLine("Tracks=1");
             if (project.Saved) {
-                writer.WriteLine($"Project={project.FilePath.Replace(".ustx", ".ust")}");
+                writer.WriteLine($"Project={Path.ChangeExtension(project.FilePath, ".ust")}");
             }
             var singer = project.tracks[part.trackNo].Singer;
             if (singer?.Id != null) {
@@ -503,7 +503,7 @@ namespace OpenUtau.Classic {
                 writer.WriteLine($"Tempo=120");
                 writer.WriteLine("Tracks=1");
                 if (project.Saved) {
-                    writer.WriteLine($"Project={project.FilePath.Replace(".ustx", ".ust")}");
+                    writer.WriteLine($"Project={Path.ChangeExtension(project.FilePath, ".ust")}");
                 }
                 writer.WriteLine($"VoiceDir={Path.GetDirectoryName(otos[0].File)}");
                 writer.WriteLine($"CacheDir={PathManager.Inst.CachePath}");

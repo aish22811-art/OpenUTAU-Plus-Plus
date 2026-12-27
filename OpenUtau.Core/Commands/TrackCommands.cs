@@ -124,6 +124,39 @@ namespace OpenUtau.Core {
         public override void Unexecute() => track.TrackName = oldName;
     }
 
+    public class ChangeTrackUnisonCommand : TrackCommand {
+        readonly int newCount, oldCount;
+        readonly double newSpacing, oldSpacing;
+        public ChangeTrackUnisonCommand(UProject project, UTrack track, int count, double spacing) {
+            this.project = project;
+            this.track = track;
+            newCount = count;
+            newSpacing = spacing;
+            oldCount = track.UnisonCount;
+            oldSpacing = track.UnisonSpacing;
+        }
+        public override string ToString() => "Change unison";
+        public override void Execute() { track.UnisonCount = newCount; track.UnisonSpacing = newSpacing; }
+        public override void Unexecute() { track.UnisonCount = oldCount; track.UnisonSpacing = oldSpacing; }
+    }
+
+    public class ChangeTrackBreathCommand : TrackCommand {
+        readonly (string voice, string frequency, int strength) newValue, oldValue;
+        public ChangeTrackBreathCommand(UProject project, UTrack track, string voice, string frequency, int strength) {
+            this.project = project;
+            this.track = track;
+            newValue = (voice, frequency, strength);
+            oldValue = (track.BreathVoice, track.BreathFrequency, track.BreathStrength);
+        }
+        public override string ToString() => "Change breath";
+        public override void Execute() => Set(newValue);
+        public override void Unexecute() => Set(oldValue);
+        void Set((string voice, string frequency, int strength) value) {
+            (track.BreathVoice, track.BreathFrequency, track.BreathStrength) = value;
+            Breaths.TrackBreaths.NotifyChanged();
+        }
+    }
+
     public class ChangeTrackColorCommand : TrackCommand {
         readonly string newName, oldName;
         public ChangeTrackColorCommand(UProject project, UTrack track, string colorName) {

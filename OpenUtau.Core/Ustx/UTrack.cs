@@ -101,6 +101,26 @@ namespace OpenUtau.Core.Ustx {
         public double Volume { set; get; }
         public double Pan { set; get; }
 
+        // Unison: how many singers this track sounds like, and metres between them.
+        private int unisonCount = 1;
+        private double unisonSpacing = 0;
+        // Automatic breaths. BreathVoice is "" (off), "Male" or "Female".
+        public string BreathVoice { get; set; } = "";
+        public string BreathFrequency { get; set; } = "Sometimes";
+        private int breathStrength = 3;
+        public int BreathStrength {
+            get => breathStrength;
+            set => breathStrength = Math.Clamp(value, 0, 10);
+        }
+        public int UnisonCount {
+            get => unisonCount;
+            set => unisonCount = Math.Clamp(value, SignalChain.UnisonSource.MinCount, SignalChain.UnisonSource.MaxCount);
+        }
+        public double UnisonSpacing {
+            get => unisonSpacing;
+            set => unisonSpacing = Math.Clamp(value, 0, SignalChain.UnisonSource.MaxSpacing);
+        }
+
         public List<UExpressionDescriptor> TrackExpressions { get; set; } = new List<UExpressionDescriptor>();
         /// <summary>The id of an expression graph overriding the project's default for this track's renderer.</summary>
         public string? ExpressionGraph { get; set; }

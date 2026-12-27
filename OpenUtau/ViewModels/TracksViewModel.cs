@@ -514,6 +514,11 @@ namespace OpenUtau.App.ViewModels {
                 MessageBus.Current.SendMessage(new PartRefreshEvent(partCommand.part));
                 Notify();
             } else if (cmd is TrackCommand) {
+                if (cmd is ChangeTrackColorCommand) {
+                    foreach (var part in Parts) {
+                        MessageBus.Current.SendMessage(new PartRedrawEvent(part));
+                    }
+                }
                 if (cmd is AddTrackCommand addTrack) {
                     if (!isUndo) {
                         Tracks.Add(addTrack.track);

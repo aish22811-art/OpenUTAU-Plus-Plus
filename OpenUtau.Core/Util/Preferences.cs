@@ -60,6 +60,7 @@ namespace OpenUtau.Core.Util {
             //Users can choose adding .ust, .vsqx and .mid files to recent files or not
             string ext = Path.GetExtension(filePath);
             switch(ext){
+                case ".oup":
                 case ".ustx":
                     AddRecentFile(filePath);
                     break;
@@ -203,6 +204,12 @@ namespace OpenUtau.Core.Util {
             public string Vocaloid7Dir = string.Empty;
             /// <summary>Folder holding G2PAManager_ENG.dll, for English lyrics. Empty = the VOCALOID7 folder above the bank.</summary>
             public string Vocaloid7NativeDir = string.Empty;
+            /// <summary>Extra folder holding VoiceBank\ and Model\ for VOCALOID6. &lt;Singers&gt;\VOCALOID6 is always searched.</summary>
+            public string Vocaloid6Dir = string.Empty;
+            /// <summary>Folder holding G2PAManager_ENG.dll, for English lyrics. Empty = the VOCALOID6 folder above the bank.</summary>
+            public string Vocaloid6NativeDir = string.Empty;
+            /// <summary>Search every drive for VOCALOID6 voices without a .vmanifest at startup.</summary>
+            public bool Vocaloid6ScanDrives = true;
             // OpenUTAU++: set once AutoDetectLegacySingers() has run, so it only scans once.
             public bool LegacySingersScanDone = false;
             public int OnnxGpu = 0;
@@ -334,6 +341,8 @@ namespace OpenUtau.Core.Util {
                 """;
             public string RecoveryPath = string.Empty;
             public bool DetachPianoRoll = true;
+            // Keyboard shortcuts the user changed, by action id. An empty value means "no shortcut".
+            public Dictionary<string, string> Shortcuts = new Dictionary<string, string>();
 
             // ----- Mix FX (post-processing) -----
             // Per-track FX state lives in UTrack.MixFx and the project ustx.
