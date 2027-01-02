@@ -1,6 +1,6 @@
-# OpenUTAU++ release build: Windows x64 only (the native VOCALOID6/7 and CeVIO backends are Windows-only).
+# OpenUTAU++ release build: Windows x64 + Linux x64.
 # Run it from the Actions tab: "Run workflow", pick a channel, give a version for stable/beta.
-# It publishes a GitHub release containing OpenUTAU-PlusPlus-win-x64.zip.
+# Publishes a GitHub release containing OpenUTAU-PlusPlus-win-x64.zip and OpenUTAU-PlusPlus-linux-x64.tar.gz.
 name: Release OpenUTAU++
 
 on:
@@ -69,11 +69,9 @@ jobs:
             echo "name=$name"
           } | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
 
-  build-and-release:
+  build-windows:
     needs: next-version
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -115,6 +113,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force bin/win-x64/Licenses/RynthVX | Out-Null
+          Copy-Item LICENSE.txt bin/win-x64/
           Copy-Item RynthVX/LICENSE, SRYNTHV_BACKEND.md bin/win-x64/Licenses/RynthVX
 
       - name: Zip
@@ -123,6 +122,76 @@ jobs:
           cd bin/win-x64
           7z a ../../OpenUTAU-PlusPlus-win-x64.zip *
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-x64
+          path: OpenUTAU-PlusPlus-win-x64.zip
+
+  build-linux:
+    needs: next-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: justalemon/VersionPatcher@v0.7.1
+        with:
+          version: ${{ needs.next-version.outputs.version }}
+          csproj-files: "OpenUtau/*.csproj"
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libasound2-dev libpulse-dev libfontconfig1-dev libx11-dev
+          rustup toolchain install 1.99.0 --no-self-update
+          rustup target add --toolchain 1.99.0 x86_64-unknown-linux-gnu
+
+      - name: Build native Linux x64 engines
+        run: |
+          chmod +x build-linux.sh
+          ./build-linux.sh
+
+      - name: Restore & publish OpenUTAU++ (linux-x64)
+        run: |
+          dotnet restore OpenUtau -r linux-x64
+          dotnet publish OpenUtau -c Release -r linux-x64 --self-contained true -o bin/linux-x64/
+
+      - name: Package Linux tar.gz
+        run: |
+          ln -sf OpenUtau bin/linux-x64/OpenUTAU++
+          mkdir -p bin/linux-x64/Licenses/RynthVX
+          cp -f LICENSE.txt bin/linux-x64/
+          cp -f RynthVX/LICENSE SRYNTHV_BACKEND.md bin/linux-x64/Licenses/RynthVX/
+          cp -f installer/HowToSetupVoicebanks.txt bin/linux-x64/
+          cp -f Logo/openutau-plus.png bin/linux-x64/
+          cat > bin/linux-x64/OpenUTAU++.desktop << 'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=OpenUTAU++
+          Comment=Open-source multi-engine singing synthesizer
+          Exec=OpenUTAU++ %f
+          Icon=openutau-plus
+          Categories=AudioVideo;Music;
+          MimeType=application/x-openutau-project;
+          EOF
+          chmod +x bin/linux-x64/OpenUtau
+          tar -czf OpenUTAU-PlusPlus-linux-x64.tar.gz -C bin/linux-x64 .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: OpenUTAU-PlusPlus-linux-x64.tar.gz
+
+  release:
+    needs: [next-version, build-windows, build-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
@@ -131,8 +200,12 @@ jobs:
           prerelease: ${{ needs.next-version.outputs.channel != 'stable' }}
           draft: ${{ inputs.draft }}
           files: |
-            OpenUTAU-PlusPlus-win-x64.zip
+            artifacts/win-x64/OpenUTAU-PlusPlus-win-x64.zip
+            artifacts/linux-x64/OpenUTAU-PlusPlus-linux-x64.tar.gz
           body: |
-            OpenUTAU++ for Windows x64. Unzip anywhere and run OpenUTAU++.exe.
+            OpenUTAU++ for **Windows x64** and **Linux x64**.
 
-            VOCALOID 3/4/5/6/7 and SynthV rendering run natively with no external editor required (bring your own voicebanks/models). CeVIO uses your own installation. Nothing from Yamaha, Dreamtonics, or CeVIO is included in this download.
+            - **Windows:** Unzip `OpenUTAU-PlusPlus-win-x64.zip` and run `OpenUTAU++.exe` (or use `OUPP_winx64_0400.exe`).
+            - **Linux:** Extract `OpenUTAU-PlusPlus-linux-x64.tar.gz` and run `./OpenUTAU++`. (CeVIO is Windows-only; `libopenv7_native.so` is built when the full OpenV7 source is present.)
+
+            VOCALOID 3/4/5/6/7, SynthV, and DeepVocal rendering run natively with no external editor required (bring your own voicebanks/models). CeVIO uses your own Windows installation. Nothing from Yamaha, Dreamtonics, or CeVIO is included in this download.
