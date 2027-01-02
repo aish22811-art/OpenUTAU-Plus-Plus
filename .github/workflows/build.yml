@@ -206,6 +206,6 @@ jobs:
             OpenUTAU++ for **Windows x64** and **Linux x64**.
 
             - **Windows:** Unzip `OpenUTAU-PlusPlus-win-x64.zip` and run `OpenUTAU++.exe` (or use `OUPP_winx64_0400.exe`).
-            - **Linux:** Extract `OpenUTAU-PlusPlus-linux-x64.tar.gz` and run `./OpenUTAU++`. (CeVIO is Windows-only; `libopenv7_native.so` is built when the full OpenV7 source is present.)
+            - **Linux:** Extract `OpenUTAU-PlusPlus-linux-x64.tar.gz` and run `./OpenUTAU++`. (CeVIO is Windows-only.)
 
             VOCALOID 3/4/5/6/7, SynthV, and DeepVocal rendering run natively with no external editor required (bring your own voicebanks/models). CeVIO uses your own Windows installation. Nothing from Yamaha, Dreamtonics, or CeVIO is included in this download.
