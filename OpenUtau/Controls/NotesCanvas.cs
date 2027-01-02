@@ -698,6 +698,16 @@ namespace OpenUtau.App.Controls {
                 }
             }
             string displayLyric = note.lyric;
+            string plainLyric = note.lyric;
+            if (part.trackNo >= 0 && part.trackNo < viewModel.Project.tracks.Count
+                && OpenUtau.Core.VOCALOID345.PhonemeHints.Supports(viewModel.Project.tracks[part.trackNo].Singer)) {
+                plainLyric = OpenUtau.Core.VOCALOID345.PhonemeHints.Split(note.lyric).word;
+                string phonemes = OpenUtau.Core.VOCALOID345.PhonemeHints.Of(note.lyric);
+                displayLyric = phonemes.Length > 0 ? $"{plainLyric} [{phonemes}]" : plainLyric;
+                if (displayLyric.Length == 0) {
+                    return;
+                }
+            }
             int txtsize = 12;
             var textLayout = TextLayoutCache.Get(displayLyric, Brushes.White, txtsize,
                 useUiFont: Preferences.Default.UseUiFontForNotes);
@@ -708,6 +718,12 @@ namespace OpenUtau.App.Controls {
                 txtsize = (int)(12 * (size.Height / textLayout.Height));
                 textLayout = TextLayoutCache.Get(displayLyric, Brushes.White, txtsize,
                     useUiFont: Preferences.Default.UseUiFontForNotes);            }
+            if (textLayout.Width + 5 > size.Width && displayLyric != plainLyric && plainLyric.Length > 0) {
+                // No room for the phonemes: keep the word.
+                displayLyric = plainLyric;
+                textLayout = TextLayoutCache.Get(displayLyric, Brushes.White, txtsize,
+                    useUiFont: Preferences.Default.UseUiFontForNotes);
+            }
             if (textLayout.Width + 5 > size.Width) {
                 displayLyric = displayLyric[0] + "..";
                 textLayout = TextLayoutCache.Get(displayLyric, Brushes.White, txtsize,
@@ -883,7 +899,30 @@ namespace OpenUtau.App.Controls {
                     if (phrase.position - Part.position > rightTick || phrase.end - Part.position < leftTick) {
                         continue;
                     }
-                    int pitchStart = phrase.position - phrase.leading - Part.position;
+                    int phraseOffset = phrase.position - Part.position;
+                    var rp = phrase.RenderedPitch;
+                    if (rp != null && rp.ticks != null && rp.tones != null && rp.ticks.Length > 1 && rp.ticks.Length == rp.tones.Length) {
+                        Points? segment = null;
+                        for (int i = 0; i < rp.ticks.Length; ++i) {
+                            double t = phraseOffset + rp.ticks[i];
+                            bool voiced = (rp.voiced == null || (i < rp.voiced.Length && rp.voiced[i]))
+                                && float.IsFinite(rp.tones[i]) && rp.tones[i] > 0f;
+                            if (!voiced || t < leftTick - 50 || t > rightTick + 50) {
+                                if (segment != null && segment.Count >= 2) {
+                                    context.DrawGeometry(null, pen, new PolylineGeometry(segment, false));
+                                }
+                                segment = null;
+                                continue;
+                            }
+                            segment ??= new Points();
+                            segment.Add(viewModel.TickToneToPoint(t, rp.tones[i] - 0.5));
+                        }
+                        if (segment != null && segment.Count >= 2) {
+                            context.DrawGeometry(null, pen, new PolylineGeometry(segment, false));
+                        }
+                        continue;
+                    }
+                    int pitchStart = phraseOffset - phrase.leading;
                     int startIdx = (int)Math.Max(0, (leftTick - pitchStart) / 5);
                     int endIdx = (int)Math.Min(phrase.pitches.Length, (rightTick - pitchStart) / 5 + 1);
                     var points = new Points();

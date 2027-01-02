@@ -11,6 +11,7 @@ using Serilog;
 namespace OpenUtau.Core.Render {
     public class RenderNote {
         public readonly string lyric;
+        public readonly string language;
         public readonly int tone;
         public readonly int tuning;
         public readonly float adjustedTone;
@@ -30,6 +31,7 @@ namespace OpenUtau.Core.Render {
 
         public RenderNote(Pipeline.NoteSource note, TimeAxis axis, int partPosition, int phrasePosition) {
             lyric = note.Lyric;
+            language = note.Language ?? string.Empty;
             tone = note.Tone;
             tuning = note.Tuning;
             adjustedTone = note.AdjustedTone;
@@ -179,6 +181,8 @@ namespace OpenUtau.Core.Render {
     public class RenderPhrase {
         public readonly USinger singer;
         public readonly TimeAxis timeAxis;
+        public readonly string trackLanguage;
+        public readonly string trackVoiceType;
 
         public readonly int position;
         public readonly int duration;
@@ -195,6 +199,8 @@ namespace OpenUtau.Core.Render {
 
         public readonly float[] pitches;
         public readonly float[] pitchesBeforeDeviation;
+        /// <summary>Per-sample mask (on the pitch grid) marking pitch authored by the user via pitch points, lines/shapes, vibrato, or PITD draw.</summary>
+        public readonly bool[] userPitchMask;
         public readonly float[] dynamics;
         public readonly float[] gender;
         public readonly float[] breathiness;
@@ -221,6 +227,12 @@ namespace OpenUtau.Core.Render {
         /// </summary>
         public readonly PhraseLayout Layout;
 
+        /// <summary>
+        /// Actual rendered pitch track reported by neural engines (e.g. SynthV AI Tuning)
+        /// for display in the piano roll without overwriting user pitch edits.
+        /// </summary>
+        public RenderPitchResult? RenderedPitch { get; internal set; }
+
         private List<string> cacheFiles = new List<string>();
 
         /// <summary>
@@ -245,6 +257,8 @@ namespace OpenUtau.Core.Render {
 
             singer = source.Singer;
             renderer = source.Renderer;
+            trackLanguage = source.TrackLanguage ?? string.Empty;
+            trackVoiceType = source.TrackVoiceType ?? string.Empty;
             wavtool = source.Wavtool;
             timeAxis = source.Axis;
 
@@ -269,6 +283,7 @@ namespace OpenUtau.Core.Render {
             const int pitchInterval = 5;
             int pitchStart = position - source.PartPosition - leading;
             pitches = new float[(end - source.PartPosition - pitchStart) / pitchInterval + 1];
+            userPitchMask = new bool[pitches.Length];
             int index = 0;
             // Create flat pitches
             foreach (int noteIdx in uNotes) {
@@ -294,18 +309,43 @@ namespace OpenUtau.Core.Render {
                 }
                 int startIndex = Math.Max(0, (int)Math.Ceiling((float)(note.Position - pitchStart) / pitchInterval));
                 int endIndex = Math.Min(pitches.Length, (note.End - pitchStart) / pitchInterval);
+                float vibStartN = note.Vibrato.NormalizedStart;
                 // Use tempo at note start to calculate vibrato period.
                 float nPeriod = (float)(note.Vibrato.Period / note.DurationMs);
                 for (int i = startIndex; i < endIndex; ++i) {
                     float nPos = (float)(pitchStart + i * pitchInterval - note.Position) / note.Duration;
                     var point = note.Vibrato.Evaluate(nPos, nPeriod, note);
                     pitches[i] = point.Y * 100;
+                    if (note.Vibrato.Depth > 0 && nPos >= vibStartN) {
+                        userPitchMask[i] = true;
+                    }
                 }
             }
             float[]? vibratoPitches = source.ExpressionGraph != null ? pitches.ToArray() : null;
             // Pitch points
             foreach (int noteIdx in uNotes) {
                 var note = notesOf[noteIdx];
+                float noteToneCents = note.AdjustedTone * 100f;
+                bool hasConnectedPrev = note.Prev != -1 && notesOf[note.Prev].End == note.Position;
+                float expectedSnapY = (note.SnapFirst && hasConnectedPrev)
+                    ? (notesOf[note.Prev].AdjustedTone - note.AdjustedTone) * 10f
+                    : 0f;
+                bool isDefaultPitchCurve = false;
+                if (note.PitchPoints.Count == 0) {
+                    isDefaultPitchCurve = true;
+                } else if (note.PitchPoints.Count == 2) {
+                    var dp0 = note.PitchPoints[0];
+                    var dp1 = note.PitchPoints[1];
+                    bool snapBroken = !note.SnapFirst && hasConnectedPrev
+                        && Math.Abs(notesOf[note.Prev].AdjustedTone - note.AdjustedTone) > 0.01f;
+                    isDefaultPitchCurve = !snapBroken
+                        && dp0.shape == PitchPointShape.io
+                        && dp1.shape == PitchPointShape.io
+                        && Math.Abs(dp0.X + 40f) <= 1.0f
+                        && Math.Abs(dp1.X - 40f) <= 1.0f
+                        && Math.Abs(dp0.Y - expectedSnapY) <= 0.5f
+                        && Math.Abs(dp1.Y) <= 0.5f;
+                }
                 var pitchPoints = note.PitchPoints
                     .Select(point => {
                         double nodePosMs = timeAxis.TickPosToMsPos(source.PartPosition + note.Position);
@@ -336,6 +376,19 @@ namespace OpenUtau.Core.Render {
                     PitchPoint point2 = i >= pitchPoints.Count - 2 ? pitchPoints[i + 1] : pitchPoints[i + 2];
                     int x = pitchStart + index * pitchInterval;
 
+                    bool snapBrokenHere = !isDefaultPitchCurve && !note.SnapFirst && hasConnectedPrev
+                        && i <= 1 && Math.Abs(notesOf[note.Prev].AdjustedTone - note.AdjustedTone) > 0.01f;
+                    bool segmentIsUserEdited = !isDefaultPitchCurve && (
+                        snapBrokenHere
+                        || Math.Abs(point0.Y - noteToneCents) > 10.0f
+                        || Math.Abs(point1.Y - noteToneCents) > 10.0f
+                        || Math.Abs(point0.Y - point1.Y) > 5.0f
+                        || (point0.shape != PitchPointShape.io && Math.Abs(point0.Y - point1.Y) > 1.0f));
+                    if ((point0.autoCompleted && point1.autoCompleted)
+                        || ((point0.autoCompleted || point1.autoCompleted) && Math.Abs(point0.Y - point1.Y) <= 1.0f)) {
+                        segmentIsUserEdited = false;
+                    }
+
                     if (note.PitchPoints.Count > 2 && point0.shape == PitchPointShape.sp && !point1.autoCompleted) {
                         var curve = new CubicSplineSegment(
                             point_1.X, point_1.Y,
@@ -348,6 +401,9 @@ namespace OpenUtau.Core.Render {
                                 ? notesOf[note.Prev].AdjustedTone * 100
                                 : note.AdjustedTone * 100;
                             pitches[index] += pitch - basePitch;
+                            if (segmentIsUserEdited) {
+                                userPitchMask[index] = true;
+                            }
                             index++;
                             x += pitchInterval;
                         }
@@ -358,6 +414,9 @@ namespace OpenUtau.Core.Render {
                                 ? notesOf[note.Prev].AdjustedTone * 100
                                 : note.AdjustedTone * 100;
                             pitches[index] += pitch - basePitch;
+                            if (segmentIsUserEdited) {
+                                userPitchMask[index] = true;
+                            }
                             index++;
                             x += pitchInterval;
                         }
@@ -446,7 +505,11 @@ namespace OpenUtau.Core.Render {
             var pitchCurve = source.Curves.FirstOrDefault(c => c.Abbr == Format.Ustx.PITD);
             if (pitchCurve != null && !pitchCurve.IsEmpty) {
                 for (int i = 0; i < pitches.Length; ++i) {
+                    float before = pitches[i];
                     pitches[i] += pitchCurve.Sample(pitchStart + i * pitchInterval);
+                    if (Math.Abs(pitches[i] - before) > 1.0f) {
+                        userPitchMask[i] = true;
+                    }
                 }
             }
 
@@ -570,8 +633,13 @@ namespace OpenUtau.Core.Render {
                 using (var writer = new BinaryWriter(stream)) {
                     writer.Write(singer?.Id ?? string.Empty);
                     writer.Write(renderer?.ToString() ?? "");
+                    writer.Write(trackLanguage ?? string.Empty);
+                    writer.Write(trackVoiceType ?? string.Empty);
                     writer.Write(wavtool ?? "");
                     writer.Write(timeAxis.Timestamp);
+                    foreach (var n in notes) {
+                        writer.Write(n.language ?? string.Empty);
+                    }
                     foreach (var phone in phones) {
                         writer.Write(phone.hash);
                     }

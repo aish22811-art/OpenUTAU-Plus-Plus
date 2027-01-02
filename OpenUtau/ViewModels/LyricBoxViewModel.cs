@@ -46,6 +46,11 @@ namespace OpenUtau.App.ViewModels {
                 return;
             }
             var singer = DocManager.Inst.Project.tracks[Part.trackNo].Singer;
+            if (NoteOrPhoneme is LyricBoxNote && Core.VOCALOID345.PhonemeHints.Supports(singer)
+                && Core.VOCALOID345.PhonemeHints.PhonemeMode) {
+                Suggestions.Clear(); // lyric suggestions don't apply to phonemes
+                return;
+            }
             if (singer == null || !singer.Found || !singer.Loaded) {
                 Suggestions.Clear();
                 Suggestions.Add(new SuggestionItem() {
@@ -92,9 +97,21 @@ namespace OpenUtau.App.ViewModels {
             if (Part == null || NoteOrPhoneme == null || Text == null) {
                 return;
             }
+            string lyric = Text;
             if (!IsAliasBox) {
-                var note = NoteOrPhoneme as LyricBoxNote;
-                if (Text == note!.Unwrap().lyric) {
+                var note = (NoteOrPhoneme as LyricBoxNote)!.Unwrap();
+                if (Core.VOCALOID345.PhonemeHints.Supports(DocManager.Inst.Project.tracks[Part.trackNo].Singer)) {
+                    var (word, hint) = Core.VOCALOID345.PhonemeHints.Split(note.lyric);
+                    if (Core.VOCALOID345.PhonemeHints.PhonemeMode) {
+                        if (Text.Trim() == Core.VOCALOID345.PhonemeHints.Of(note.lyric)) {
+                            return;
+                        }
+                        lyric = Core.VOCALOID345.PhonemeHints.Join(word, Text);
+                    } else if (Text == word) {
+                        return; // the word is unchanged, so keep its phonemes
+                    }
+                }
+                if (lyric == note.lyric) {
                     return;
                 }
             } else {
@@ -111,7 +128,7 @@ namespace OpenUtau.App.ViewModels {
                 DocManager.Inst.ExecuteCmd(new ChangePhonemeAliasCommand(Part, note.Extends ?? note, index, Text));
             } else {
                 DocManager.Inst.StartUndoGroup("command.note.lyric");
-                DocManager.Inst.ExecuteCmd(new ChangeNoteLyricCommand(Part, (NoteOrPhoneme as LyricBoxNote)!.Unwrap(), Text));
+                DocManager.Inst.ExecuteCmd(new ChangeNoteLyricCommand(Part, (NoteOrPhoneme as LyricBoxNote)!.Unwrap(), lyric));
             }
             DocManager.Inst.EndUndoGroup();
         }

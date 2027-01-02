@@ -61,9 +61,12 @@ namespace OpenUtau.Core.Vocaloid7 {
                         try {
                             var samples = Synthesize(phrase, singer, originMs);
                             Wave.WriteMono16Wav(wavPath, samples);
+                            PathManager.Inst.NotifyCacheFileWritten();
                         } catch (Exception e) when (e is InvalidDataException || e is DllNotFoundException || e is BadImageFormatException) {
                             throw new MessageCustomizableException("VOCALOID7 rendering failed.", e.Message, e);
                         }
+                    } else {
+                        PathManager.Inst.TouchCacheFile(wavPath);
                     }
                     using (var waveStream = Wave.OpenFile(wavPath)) {
                         result.samples = Wave.GetSamples(waveStream.ToSampleProvider().ToMono(1, 0));
@@ -110,11 +113,12 @@ namespace OpenUtau.Core.Vocaloid7 {
                 switch (lyric.ToLowerInvariant()) {
                     case "": case "r": case "-": case "rest": case "pau": case "sil": continue;
                 }
-                int language = 0;
+                int language = VocalLanguages.ToVocaloidLanguageId(
+                    !string.IsNullOrWhiteSpace(n.language) ? n.language : phrase.trackLanguage);
                 var match = langPrefix.Match(lyric);
                 if (match.Success) {
                     var code = match.Groups[1].Value.ToLowerInvariant();
-                    language = code == "en" ? 1 : code == "zh" || code == "cn" ? 4 : 0;
+                    language = VocalLanguages.ToVocaloidLanguageId(code);
                     lyric = lyric.Substring(match.Length).Trim();
                 }
                 string? phonemes = null;
@@ -162,7 +166,7 @@ namespace OpenUtau.Core.Vocaloid7 {
             }
             var score = new JsonObject {
                 ["tempoBpm"] = scoreTempo,
-                ["languageId"] = 0,
+                ["languageId"] = VocalLanguages.ToVocaloidLanguageId(phrase.trackLanguage),
                 ["notes"] = new JsonArray(notes.Select(n => {
                     var o = new JsonObject {
                         ["startTick"] = n.Start,
@@ -208,7 +212,8 @@ namespace OpenUtau.Core.Vocaloid7 {
             var englishDir = string.IsNullOrWhiteSpace(Preferences.Default.Vocaloid7NativeDir)
                 ? singer.Root
                 : Preferences.Default.Vocaloid7NativeDir;
-            return OpenV7Native.Render(singer.BankDir, singer.VoiceType, englishDir, score.ToJsonString());
+            string activeVoiceType = singer.ResolveVoiceType(phrase.trackVoiceType);
+            return OpenV7Native.Render(singer.BankDir, activeVoiceType, englishDir, score.ToJsonString());
         }
 
         public UExpressionDescriptor[] GetSuggestedExpressions(USinger singer, URenderSettings renderSettings) {

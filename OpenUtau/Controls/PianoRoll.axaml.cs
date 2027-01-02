@@ -607,6 +607,28 @@ namespace OpenUtau.App.Controls {
             }
         }
 
+        private void OnEditMenuOpened(object? sender, RoutedEventArgs e) {
+            var part = ViewModel.NotesViewModel.Part;
+            var tracks = DocManager.Inst.Project.tracks;
+            bool show = part != null && part.trackNo >= 0 && part.trackNo < tracks.Count
+                && OpenUtau.Core.VOCALOID345.PhonemeHints.Supports(tracks[part.trackNo].Singer);
+            var lyricItem = this.FindControl<MenuItem>("LyricModeItem")!;
+            var phonemeItem = this.FindControl<MenuItem>("PhonemeModeItem")!;
+            lyricItem.IsVisible = show;
+            phonemeItem.IsVisible = show;
+            lyricItem.IsChecked = !OpenUtau.Core.VOCALOID345.PhonemeHints.PhonemeMode;
+            phonemeItem.IsChecked = OpenUtau.Core.VOCALOID345.PhonemeHints.PhonemeMode;
+        }
+
+        private void OnLyricEditingMode(object? sender, RoutedEventArgs e) => SetPhonemeMode(false);
+
+        private void OnPhonemeEditingMode(object? sender, RoutedEventArgs e) => SetPhonemeMode(true);
+
+        private void SetPhonemeMode(bool value) {
+            LyricBox?.EndEdit();
+            OpenUtau.Core.VOCALOID345.PhonemeHints.PhonemeMode = value;
+        }
+
         private void LyricBoxLostFocus(object sender, RoutedEventArgs e) {
             if (sender is InputElement { IsKeyboardFocusWithin: false }) {
                 this.Focus();

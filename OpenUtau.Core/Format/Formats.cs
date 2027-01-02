@@ -5,7 +5,7 @@ using OpenUtau.Classic;
 using OpenUtau.Core.Ustx;
 
 namespace OpenUtau.Core.Format {
-    public enum ProjectFormats { Unknown, Vsq3, Vsq4, Ust, Ustx, Midi, Ufdata, Musicxml, Svp, Extra };
+    public enum ProjectFormats { Unknown, Vsq3, Vsq4, Ust, Ustx, Midi, Ufdata, Musicxml, Svp, Loid, Extra };
 
     public static class Formats {
         const string ustMatch = "[#SETTING]";
@@ -19,6 +19,13 @@ namespace OpenUtau.Core.Format {
         const string svpVersion = "\"version\":";
         const string svpdata = "\"database\":";
         const string svp2 = "\"mouthOpening\":";
+        static bool IsSv2Header(string contents) {
+            if (contents.Contains(svp2)) {
+                return true;
+            }
+            var m = System.Text.RegularExpressions.Regex.Match(contents, @"""version""\s*:\s*(\d+)");
+            return m.Success && int.TryParse(m.Groups[1].Value, out int v) && v >= 200;
+        }
 
         public static ProjectFormats DetectProjectFormat(string file) {
             if (ExtraImport.Handles(file)) {
@@ -31,7 +38,9 @@ namespace OpenUtau.Core.Format {
                 }
             }
             string contents = string.Join("\n", lines);
-            if (contents.Contains(ustMatch)) {
+            if (Freeloid.LooksLikeFreeloid(file, contents)) {
+                return ProjectFormats.Loid;
+            } else if (contents.Contains(ustMatch)) {
                 return ProjectFormats.Ust;
             } else if (contents.Contains(ustxMatchJson) || contents.Contains(ustxMatchYaml)) {
                 return ProjectFormats.Ustx;
@@ -45,7 +54,7 @@ namespace OpenUtau.Core.Format {
                 return ProjectFormats.Ufdata;
             } else if (contents.Contains(musicxmlMatch)) {
                 return ProjectFormats.Musicxml;
-            } else if (contents.Contains(svp2)) {
+            } else if (IsSv2Header(contents)) {
                 return ProjectFormats.Svp;
             } else if (contents.Contains(svpVersion) || contents.Contains(svpdata)) {
                 return ProjectFormats.Svp;
@@ -94,8 +103,11 @@ namespace OpenUtau.Core.Format {
                 case ProjectFormats.Musicxml:
                     project = MusicXML.LoadProject(files[0]);
                     break;
+                case ProjectFormats.Loid:
+                    project = Freeloid.Load(files[0]);
+                    break;
                 case ProjectFormats.Svp:
-                    if (contents.Contains(svp2)) {
+                    if (IsSv2Header(contents)) {
                         project = SVP2.Load(files[0]);
                     } else {
                         project = SVP.Load(files[0]);

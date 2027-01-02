@@ -8,7 +8,7 @@ namespace OpenUtau.Core.Util {
         const string CharacterYaml = @"name: Test Singer
 localized_names:
   ja-JP: テスト
-singer_type: utau
+singer_type: UTAU
 text_file_encoding: shift_jis
 portrait: portrait.png
 portrait_opacity: 0.67
@@ -176,7 +176,8 @@ subbanks:
         public void SuggestsKnownValuesOfFreeTextKeys() {
             var suggestions = SuggestAt<VoicebankConfig>("singer_type: di|\n")!;
             Assert.Equal(14, suggestions.StartColumn);
-            Assert.Equal(new[] { "utau", "enunu", "diffsinger", "voicevox" }, suggestions.Values.Select(v => v.Text));
+            Assert.Equal(new[] { "UTAU", "ENUNU", "DIFFSINGER", "VOICEVOX", "CEVIO", "VOCALOID7", "VOCALOID6", "VOCALOID345", "DEEPVOCAL", "SYNTHV1", "SYNTHV2", "SVFLAT" },
+                suggestions.Values.Select(v => v.Text));
             // The installed phonemizers come from the same kind of source.
             var key = YamlValidator.DescribeKeyAt("default_phonemizer: x\n", typeof(VoicebankConfig), 1, 1)!;
             Assert.Equal(typeof(OpenUtau.Api.PhonemizerTypeValues), key.ValueSource);

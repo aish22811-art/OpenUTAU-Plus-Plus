@@ -1,11 +1,15 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using OpenUtau.Classic;
+using OpenUtau.Core.Util;
 using OpenUtau.App.ViewModels;
 using OpenUtau.Colors;
 using OpenUtau.Core;
@@ -18,6 +22,7 @@ namespace OpenUtau.App.Views {
             InitializeComponent();
             AddHandler(KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
             BuildShortcutList();
+            BuildResourceList();
         }
 
         // The action waiting for a key press, if any.
@@ -260,6 +265,168 @@ namespace OpenUtau.App.Views {
                 viewModel!.RefreshThemes();
                 viewModel!.ThemeName = previousTheme;
             }
+        }
+
+        private void BuildResourceList() {
+            if (ResourceList == null) {
+                return;
+            }
+            ResourceList.Children.Clear();
+
+            AddResourceCategory("prefs.resources.utau", Preferences.ResourceCategories.Utau);
+            AddResourceCategory("prefs.resources.diffsinger", Preferences.ResourceCategories.DiffSinger);
+            AddResourceCategory("prefs.resources.voicevox", Preferences.ResourceCategories.Voicevox);
+            AddResourceCategory("prefs.resources.deepvocal", Preferences.ResourceCategories.DeepVocal);
+            AddResourceCategory("prefs.resources.synthvstn", Preferences.ResourceCategories.SynthVStn);
+            AddResourceCategory("prefs.resources.synthv1", Preferences.ResourceCategories.SynthV1);
+            AddResourceCategory("prefs.resources.synthv2", Preferences.ResourceCategories.SynthV2);
+            AddResourceCategory("prefs.resources.synthvflat", Preferences.ResourceCategories.SynthVFlat);
+            AddResourceCategory("prefs.resources.vocaloid2", Preferences.ResourceCategories.Vocaloid2);
+            AddResourceCategory("prefs.resources.vocaloid345", Preferences.ResourceCategories.Vocaloid345);
+            AddResourceCategory("prefs.resources.vocaloid6", Preferences.ResourceCategories.Vocaloid6);
+            AddResourceCategory("prefs.resources.vocaloid7", Preferences.ResourceCategories.Vocaloid7);
+
+            AddResourceSeparator();
+
+            ResourceList.Children.Add(new TextBlock {
+                Text = ThemeManager.GetString("prefs.resources.models"),
+                FontWeight = FontWeight.Bold,
+                FontSize = 14,
+                Margin = new Avalonia.Thickness(0, 2, 0, 2),
+            });
+
+            AddResourceCategory("prefs.resources.vocaloid6", Preferences.ResourceCategories.Vocaloid6Models);
+            AddResourceCategory("prefs.resources.vocaloid7", Preferences.ResourceCategories.Vocaloid7Models);
+            AddResourceCategory("prefs.resources.synthvdurationmodels", Preferences.ResourceCategories.SynthVDurationModels);
+            AddResourceCategory("prefs.resources.synthvflatmodels", Preferences.ResourceCategories.SynthVFlatModels);
+            AddResourceCategory("prefs.resources.synthvclfdata", Preferences.ResourceCategories.SynthVClfData);
+            AddResourceCategory("prefs.resources.synthvclfdata2", Preferences.ResourceCategories.SynthVClfData2);
+
+            AddResourceSeparator();
+
+            AddResourceCategory("prefs.resources.resamplerswavetools", Preferences.ResourceCategories.ResamplersWavetools);
+
+            AddResourceSeparator();
+        }
+
+        private void AddResourceSeparator() {
+            ResourceList.Children.Add(new Separator {
+                Margin = new Avalonia.Thickness(0, 6, 0, 6),
+                Height = 1,
+                Opacity = 0.5,
+            });
+        }
+
+        private void AddResourceCategory(string labelKey, string category) {
+            var title = ThemeManager.GetString(labelKey);
+            var header = new Grid {
+                ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+                Margin = new Avalonia.Thickness(0, 4, 0, 0),
+            };
+            var label = new TextBlock {
+                Text = title,
+                FontWeight = FontWeight.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            var addButton = new Button {
+                Content = ThemeManager.GetString("prefs.resources.addfolder"),
+                HorizontalAlignment = HorizontalAlignment.Right,
+            };
+            addButton.Click += async (_, _) => await AddResourceFolder(title, category);
+            Grid.SetColumn(label, 0);
+            Grid.SetColumn(addButton, 1);
+            header.Children.Add(label);
+            header.Children.Add(addButton);
+            ResourceList.Children.Add(header);
+
+            foreach (var defaultPath in PathManager.Inst.GetResourceDefaultPaths(category)) {
+                AddResourcePathRow(defaultPath, category, isCustom: false);
+            }
+            foreach (var customPath in Preferences.GetResourcePaths(category)) {
+                AddResourcePathRow(customPath, category, isCustom: true);
+            }
+        }
+
+        private void AddResourcePathRow(string path, string category, bool isCustom) {
+            var row = new Grid {
+                ColumnDefinitions = isCustom
+                    ? new ColumnDefinitions("*,6,Auto,6,Auto")
+                    : new ColumnDefinitions("*,6,Auto"),
+                Margin = new Avalonia.Thickness(8, 0, 0, 0),
+            };
+            var box = new TextBox {
+                Text = path,
+                FontSize = 11,
+                TextWrapping = TextWrapping.Wrap,
+                IsReadOnly = true,
+                Focusable = false,
+            };
+            box.Classes.Add("no-input");
+
+            var openButton = new Button {
+                Content = ThemeManager.GetString("button.open"),
+            };
+            openButton.Click += (_, _) => {
+                try {
+                    if (!isCustom) {
+                        Directory.CreateDirectory(path);
+                    }
+                    if (Directory.Exists(path)) {
+                        OS.OpenFolder(path);
+                    }
+                } catch (Exception ex) {
+                    DocManager.Inst.ExecuteCmd(new ErrorMessageNotification(ex));
+                }
+            };
+
+            Grid.SetColumn(box, 0);
+            Grid.SetColumn(openButton, 2);
+            row.Children.Add(box);
+            row.Children.Add(openButton);
+
+            if (isCustom) {
+                var removeButton = new Button {
+                    Content = ThemeManager.GetString("button.remove"),
+                };
+                removeButton.Click += (_, _) => {
+                    Preferences.RemoveResourcePath(category, path);
+                    BuildResourceList();
+                };
+                Grid.SetColumn(removeButton, 4);
+                row.Children.Add(removeButton);
+            }
+
+            ResourceList.Children.Add(row);
+        }
+
+        private async Task AddResourceFolder(string title, string category) {
+            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions {
+                Title = title,
+                AllowMultiple = true,
+            });
+            if (folders == null || folders.Count == 0) {
+                return;
+            }
+            bool changed = false;
+            foreach (var folder in folders) {
+                var localPath = folder.TryGetLocalPath();
+                if (!string.IsNullOrWhiteSpace(localPath) && Directory.Exists(localPath)) {
+                    changed |= Preferences.AddResourcePath(category, localPath);
+                }
+            }
+            if (changed) {
+                BuildResourceList();
+            }
+        }
+
+        async void ReloadResources(object sender, RoutedEventArgs e) {
+            LoadingWindow.BeginLoading(this);
+            await Task.Run(() => {
+                SingerManager.Inst.SearchAllSingers();
+                ToolsManager.Inst.Initialize();
+            });
+            DocManager.Inst.ExecuteCmd(new SingersRefreshedNotification());
+            LoadingWindow.EndLoading();
         }
     }
 }

@@ -50,7 +50,7 @@ namespace OpenUtau.Core.Format {
             return track;
         }
 
-        private static void AddPart(UProject project, UTrack track, int position,
+        private static UVoicePart AddPart(UProject project, UTrack track, int position,
             IEnumerable<(int pos, int dur, int tone, string lyric)> notes, int minDuration = 0) {
             var part = new UVoicePart { name = track.TrackName, trackNo = track.TrackNo, position = position };
             int end = minDuration;
@@ -60,9 +60,61 @@ namespace OpenUtau.Core.Format {
                 part.notes.Add(note);
                 end = Math.Max(end, n.pos + n.dur);
             }
-            if (part.notes.Count == 0) return;
+            if (part.notes.Count == 0) return part;
             part.Duration = end;
             project.parts.Add(part);
+            return part;
+        }
+
+        private static void WriteStepCurve(UProject project, UVoicePart part, string abbr, List<(int t, int v)> points) {
+            if (points.Count == 0) return;
+            if (!project.expressions.TryGetValue(abbr, out var desc)) {
+                return;
+            }
+            var curve = part.curves.Find(c => c.abbr == abbr);
+            if (curve == null) {
+                curve = new UCurve(desc);
+                part.curves.Add(curve);
+            }
+            points.Sort((a, b) => a.t.CompareTo(b.t));
+            int? lastT = null;
+            int? lastV = null;
+            foreach (var (t, rawV) in points) {
+                int v = Math.Clamp(rawV, (int)desc.min, (int)desc.max);
+                if (t > 0 && lastV.HasValue && lastT.HasValue && t - UCurve.interval > lastT.Value) {
+                    curve.Set(t - UCurve.interval, lastV.Value, lastT.Value, 0);
+                    curve.Set(t, v, t - UCurve.interval, 0);
+                } else {
+                    curve.Set(t, v, lastT ?? t, 0);
+                }
+                lastT = t;
+                lastV = v;
+            }
+            if (lastV.HasValue && lastT.HasValue && part.Duration > lastT.Value) {
+                curve.Set(part.Duration, lastV.Value, lastT.Value, 0);
+            }
+        }
+
+        private static void WritePitchBendCurve(UProject project, UVoicePart part,
+            List<(int t, int v)> pitList, List<(int t, int v)> pbsList) {
+            if (pitList.Count == 0) return;
+            const int defaultPbs = 2;
+            pbsList.Sort((a, b) => a.t.CompareTo(b.t));
+            pitList.Sort((a, b) => a.t.CompareTo(b.t));
+            var pitdPoints = new List<(int t, int v)>();
+            foreach (var (t, pitVal) in pitList) {
+                float norm = pitVal < 0 ? pitVal / 8192f : pitVal / 8191f;
+                int pbs = defaultPbs;
+                for (int k = pbsList.Count - 1; k >= 0; k--) {
+                    if (pbsList[k].t <= t) {
+                        pbs = pbsList[k].v;
+                        break;
+                    }
+                }
+                int cents = Math.Clamp((int)Math.Round(norm * pbs * 100f), -1200, 1200);
+                pitdPoints.Add((t, cents));
+            }
+            WriteStepCurve(project, part, Ustx.PITD, pitdPoints);
         }
 
         private static void AddAudio(UProject project, string name, string path, int position) {
@@ -107,11 +159,113 @@ namespace OpenUtau.Core.Format {
                         wavePart.skip = (int)(beginMs * bpm * project.resolution / 60000);
                         continue;
                     }
-                    var notes = List(p["notes"]).Select(n =>
-                        (Int(n["pos"]), Int(n["duration"]), Int(n["number"]), n["lyric"]?.GetValue<string>() ?? "a")).ToList();
-                    if (notes.Count == 0) continue;
+                    var rawNotes = List(p["notes"]).ToList();
+                    if (rawNotes.Count == 0) continue;
                     voice ??= AddTrack(project, name);
-                    AddPart(project, voice, pos, notes, Int(p["duration"]));
+                    var part = new UVoicePart { name = name, trackNo = voice.TrackNo, position = pos };
+                    int end = Int(p["duration"]);
+                    foreach (var n in rawNotes) {
+                        int nPos = Int(n["pos"]);
+                        int nDur = Int(n["duration"]);
+                        if (nDur <= 0 || nPos < 0) continue;
+                        var note = project.CreateNote(Int(n["number"]), nPos, nDur);
+                        string lyric = n["lyric"]?.GetValue<string>() ?? "a";
+                        string phoneme = n["phoneme"]?.GetValue<string>()?.Trim() ?? string.Empty;
+                        bool isLocked = n["isProtected"]?.GetValue<bool>() == true;
+                        if (lyric is "-" or "ー") {
+                            note.lyric = "+~";
+                        } else if (isLocked && !string.IsNullOrEmpty(phoneme)) {
+                            note.lyric = $"{lyric}[{phoneme}]";
+                        } else {
+                            note.lyric = lyric;
+                        }
+                        if (n["velocity"] != null) {
+                            note.phonemeExpressions.Add(new UExpression(Ustx.VEL) {
+                                index = 0,
+                                value = Math.Clamp(Int(n["velocity"]) * 100 / 64, 0, 200),
+                            });
+                        }
+                        var singing = n["singing"];
+                        if (singing?["accent"] != null) {
+                            note.phonemeExpressions.Add(new UExpression(Ustx.ATK) {
+                                index = 0,
+                                value = Math.Clamp(Int(singing["accent"]) * 2, 0, 200),
+                            });
+                        }
+                        if (singing?["decay"] != null) {
+                            note.phonemeExpressions.Add(new UExpression(Ustx.DEC) {
+                                index = 0,
+                                value = Math.Clamp(Math.Max(0, Int(singing["decay"]) - 50), 0, 100),
+                            });
+                        }
+                        if (singing?["opening"] != null) {
+                            note.phonemeExpressions.Add(new UExpression(Ustx.OPE) {
+                                index = 0,
+                                value = Math.Clamp(Int(singing["opening"]), 0, 127),
+                            });
+                        }
+                        part.notes.Add(note);
+                        end = Math.Max(end, nPos + nDur);
+                    }
+                    if (part.notes.Count == 0) continue;
+                    part.Duration = end;
+                    project.parts.Add(part);
+
+                    // Preserve VPR/VPRX controllers (pitch, dynamics, gender, breathiness, brightness, clearness, opening, etc.).
+                    var pitList = new List<(int t, int v)>();
+                    var pbsList = new List<(int t, int v)>();
+                    var ccCurves = new Dictionary<string, List<(int t, int v)>>();
+                    void AddVprCc(string abbr, int t, int v) {
+                        if (!ccCurves.TryGetValue(abbr, out var list)) {
+                            ccCurves[abbr] = list = new List<(int t, int v)>();
+                        }
+                        list.Add((t, v));
+                    }
+                    foreach (var ctrl in List(p["controllers"])) {
+                        string? ctrlName = ctrl["name"]?.GetValue<string>();
+                        if (string.IsNullOrEmpty(ctrlName)) continue;
+                        foreach (var ev in List(ctrl["events"])) {
+                            int evTick = Int(ev["pos"]);
+                            int evVal = Int(ev["value"]);
+                            switch (ctrlName) {
+                                case "pitchBend": pitList.Add((evTick, evVal)); break;
+                                case "pitchBendSens": pbsList.Add((evTick, evVal)); break;
+                                case "dynamics": {
+                                    int d = evVal - 64;
+                                    AddVprCc(Ustx.DYN, evTick, (int)(d < 0 ? d / 64.0 * 240 : d / 63.0 * 120));
+                                    break;
+                                }
+                                case "breathiness": AddVprCc(Ustx.BREC, evTick, (int)Math.Round((evVal - 64) / 64.0 * 100.0)); break;
+                                case "brightness": AddVprCc(Ustx.BRIC, evTick, (int)Math.Round((evVal - 64) / 64.0 * 100.0)); break;
+                                case "clearness": AddVprCc(Ustx.CLRC, evTick, (int)Math.Round((evVal - 64) / 64.0 * 100.0)); break;
+                                case "gender": AddVprCc(Ustx.GENC, evTick, (int)Math.Round((evVal - 64) / 64.0 * 100.0)); break;
+                                case "opening": AddVprCc(Ustx.OPE, evTick, evVal); break;
+                                case "growl": AddVprCc(Ustx.GRWC, evTick, (int)Math.Round(evVal / 127.0 * 100.0)); break;
+                                case "air":
+                                    if (!project.expressions.ContainsKey("v6ai")) {
+                                        project.RegisterExpression(new UExpressionDescriptor("air (curve)", "v6ai", -100, 100, 0) { type = UExpressionType.Curve });
+                                    }
+                                    AddVprCc("v6ai", evTick, evVal);
+                                    break;
+                                case "character":
+                                    if (!project.expressions.ContainsKey("v6ch")) {
+                                        project.RegisterExpression(new UExpressionDescriptor("character (curve)", "v6ch", -64, 63, 0) { type = UExpressionType.Curve });
+                                    }
+                                    AddVprCc("v6ch", evTick, evVal);
+                                    break;
+                                case "expression":
+                                    if (!project.expressions.ContainsKey("v6ex")) {
+                                        project.RegisterExpression(new UExpressionDescriptor("expression (curve)", "v6ex", 0, 100, 50) { type = UExpressionType.Curve });
+                                    }
+                                    AddVprCc("v6ex", evTick, evVal);
+                                    break;
+                            }
+                        }
+                    }
+                    WritePitchBendCurve(project, part, pitList, pbsList);
+                    foreach (var kv in ccCurves) {
+                        WriteStepCurve(project, part, kv.Key, kv.Value);
+                    }
                 }
             }
         }
@@ -197,7 +351,30 @@ namespace OpenUtau.Core.Format {
                     notes.Add((Scale(t), Scale(long.Parse(e["Length"])), int.Parse(e["Note#"]), lyric));
                 }
                 var name = sections.GetValueOrDefault("Common")?.GetValueOrDefault("Name") ?? "Track";
-                if (notes.Count > 0) AddPart(project, AddTrack(project, name), 0, notes);
+                if (notes.Count > 0) {
+                    var part = AddPart(project, AddTrack(project, name), 0, notes);
+                    List<(int t, int v)> ParseBp(string sectionName) {
+                        var list = new List<(int t, int v)>();
+                        if (sections.TryGetValue(sectionName, out var sec)) {
+                            foreach (var kv in sec) {
+                                if (int.TryParse(kv.Key, out var t) && int.TryParse(kv.Value, out var v)) {
+                                    list.Add((Scale(t), v));
+                                }
+                            }
+                        }
+                        return list;
+                    }
+                    WritePitchBendCurve(project, part, ParseBp("PitchBendBPList"), ParseBp("PitchBendSensBPList"));
+                    WriteStepCurve(project, part, Ustx.DYN, ParseBp("DynamicsBPList").Select(p => {
+                        int d = p.v - 64;
+                        return (p.t, (int)(d < 0 ? d / 64.0 * 240 : d / 63.0 * 120));
+                    }).ToList());
+                    WriteStepCurve(project, part, Ustx.BREC, ParseBp("BreathinessBPList").Select(p => (p.t, (int)Math.Round((p.v - 64) / 64.0 * 100.0))).ToList());
+                    WriteStepCurve(project, part, Ustx.BRIC, ParseBp("BrightnessBPList").Select(p => (p.t, (int)Math.Round((p.v - 64) / 64.0 * 100.0))).ToList());
+                    WriteStepCurve(project, part, Ustx.CLRC, ParseBp("ClearnessBPList").Select(p => (p.t, (int)Math.Round((p.v - 64) / 64.0 * 100.0))).ToList());
+                    WriteStepCurve(project, part, Ustx.GENC, ParseBp("GenderFactorBPList").Select(p => (p.t, (int)Math.Round((p.v - 64) / 64.0 * 100.0))).ToList());
+                    WriteStepCurve(project, part, Ustx.OPE, ParseBp("OpeningBPList"));
+                }
             }
         }
 

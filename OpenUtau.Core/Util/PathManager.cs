@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -96,8 +96,98 @@ namespace OpenUtau.Core {
         public string NotePresetsFilePath => Path.Combine(DataPath, "notepresets.json");
         public string BackupsPath => Path.Combine(DataPath, "Backups");
 
+        // OpenUTAU++ Resources tab default folder paths
+        public string DiffSingerDefaultPath => Path.Combine(SingersPath, "DiffSinger");
+        public string VoicevoxDefaultPath => Path.Combine(SingersPath, "VOICEVOX");
+        public string DeepVocalDefaultPath => Path.Combine(SingersPath, "DeepVocal");
+        public string SynthVDefaultPath => Path.Combine(SingersPath, "SynthV");
+        public string SynthVStnDefaultPath => Path.Combine(SingersPath, "SynthV (STN)");
+        public string SynthV1DefaultPath => Path.Combine(SingersPath, "SynthV1");
+        public string SynthV2DefaultPath => Path.Combine(SingersPath, "SynthV2");
+        public string SynthVFlatDefaultPath => Path.Combine(SingersPath, "SynthV Flat");
+        public string Vocaloid2DefaultPath => Path.Combine(SingersPath, "VOCALOID2");
+        public string Vocaloid345DefaultPath => Path.Combine(SingersPath, "VOCALOID345");
+        public string Vocaloid6DefaultPath => Path.Combine(SingersPath, "VOCALOID6");
+        public string Vocaloid7DefaultPath => Path.Combine(SingersPath, "VOCALOID7");
+        public string Vocaloid6ModelsDefaultPath => Path.Combine(Vocaloid6DefaultPath, "Model");
+        public string Vocaloid7ModelsDefaultPath => Path.Combine(Vocaloid7DefaultPath, "Model");
+        public string SynthVDurationModelsDefaultPath => Path.Combine(DataPath, "Models", "Duration");
+        public string SynthVFlatModelsDefaultPath => Path.Combine(DataPath, "Models", "SynthV Flat");
+        public string SynthVClfDataDefaultPath => Path.Combine(DataPath, "Models", "clf-data");
+        public string SynthVClfData2DefaultPath => Path.Combine(DataPath, "Models", "clf-data2");
+
+        public List<string> GetResourceDefaultPaths(string category) {
+            return category switch {
+                Preferences.ResourceCategories.Utau => new List<string> { SingersPath },
+                Preferences.ResourceCategories.DiffSinger => new List<string> { DiffSingerDefaultPath },
+                Preferences.ResourceCategories.Voicevox => new List<string> { VoicevoxDefaultPath },
+                Preferences.ResourceCategories.DeepVocal => new List<string> { DeepVocalDefaultPath },
+                Preferences.ResourceCategories.SynthV => new List<string> { SynthVDefaultPath },
+                Preferences.ResourceCategories.SynthVStn => new List<string> { SynthVStnDefaultPath },
+                Preferences.ResourceCategories.SynthV1 => new List<string> { SynthV1DefaultPath },
+                Preferences.ResourceCategories.SynthV2 => new List<string> { SynthV2DefaultPath },
+                Preferences.ResourceCategories.SynthVFlat => new List<string> { SynthVFlatDefaultPath },
+                Preferences.ResourceCategories.Vocaloid2 => new List<string> { Vocaloid2DefaultPath },
+                Preferences.ResourceCategories.Vocaloid345 => new List<string> { Vocaloid345DefaultPath },
+                Preferences.ResourceCategories.Vocaloid6 => new List<string> { Vocaloid6DefaultPath },
+                Preferences.ResourceCategories.Vocaloid7 => new List<string> { Vocaloid7DefaultPath },
+                Preferences.ResourceCategories.Vocaloid6Models => new List<string> { Vocaloid6ModelsDefaultPath },
+                Preferences.ResourceCategories.Vocaloid7Models => new List<string> { Vocaloid7ModelsDefaultPath },
+                Preferences.ResourceCategories.SynthVDurationModels => new List<string> { SynthVDurationModelsDefaultPath },
+                Preferences.ResourceCategories.SynthVFlatModels => new List<string> { SynthVFlatModelsDefaultPath },
+                Preferences.ResourceCategories.SynthVClfData => new List<string> { SynthVClfDataDefaultPath },
+                Preferences.ResourceCategories.SynthVClfData2 => new List<string> { SynthVClfData2DefaultPath },
+                Preferences.ResourceCategories.ResamplersWavetools => new List<string> { ResamplersPath, WavtoolsPath },
+                _ => new List<string>(),
+            };
+        }
+
+        public List<string> GetAllResourcePaths(string category) {
+            var comparer = OS.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+            var list = new List<string>(GetResourceDefaultPaths(category));
+            if (category == Preferences.ResourceCategories.Vocaloid6
+                && !string.IsNullOrWhiteSpace(Preferences.Default.Vocaloid6Dir)) {
+                list.Add(Preferences.Default.Vocaloid6Dir);
+            } else if (category == Preferences.ResourceCategories.Vocaloid7
+                && !string.IsNullOrWhiteSpace(Preferences.Default.Vocaloid7Dir)) {
+                list.Add(Preferences.Default.Vocaloid7Dir);
+            } else if (category == Preferences.ResourceCategories.SynthV
+                && !string.IsNullOrWhiteSpace(Preferences.Default.SynthVDir)) {
+                list.Add(Preferences.Default.SynthVDir);
+            }
+            list.AddRange(Preferences.GetResourcePaths(category));
+            return list.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(comparer).ToList();
+        }
+
+        public List<string> ResamplersPaths {
+            get {
+                var comparer = OS.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+                var list = new List<string> { ResamplersPath };
+                foreach (var p in Preferences.GetResourcePaths(Preferences.ResourceCategories.ResamplersWavetools)) {
+                    if (Directory.Exists(p)) {
+                        list.Add(p);
+                    }
+                }
+                return list.Distinct(comparer).ToList();
+            }
+        }
+
+        public List<string> WavtoolsPaths {
+            get {
+                var comparer = OS.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+                var list = new List<string> { WavtoolsPath };
+                foreach (var p in Preferences.GetResourcePaths(Preferences.ResourceCategories.ResamplersWavetools)) {
+                    if (Directory.Exists(p)) {
+                        list.Add(p);
+                    }
+                }
+                return list.Distinct(comparer).ToList();
+            }
+        }
+
         public List<string> SingersPaths {
             get {
+                var comparer = OS.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
                 var list = new List<string> { SingersPath };
                 if (Directory.Exists(SingersPathOld)) {
                     list.Add(SingersPathOld);
@@ -105,7 +195,29 @@ namespace OpenUtau.Core {
                 if (Directory.Exists(AdditionalSingersPath)) {
                     list.Add(AdditionalSingersPath);
                 }
-                return list.Distinct().ToList();
+                string[] singerCategories = {
+                    Preferences.ResourceCategories.Utau,
+                    Preferences.ResourceCategories.DiffSinger,
+                    Preferences.ResourceCategories.Voicevox,
+                    Preferences.ResourceCategories.DeepVocal,
+                    Preferences.ResourceCategories.SynthV,
+                    Preferences.ResourceCategories.SynthVStn,
+                    Preferences.ResourceCategories.SynthV1,
+                    Preferences.ResourceCategories.SynthV2,
+                    Preferences.ResourceCategories.SynthVFlat,
+                    Preferences.ResourceCategories.Vocaloid2,
+                    Preferences.ResourceCategories.Vocaloid345,
+                    Preferences.ResourceCategories.Vocaloid6,
+                    Preferences.ResourceCategories.Vocaloid7,
+                };
+                foreach (var cat in singerCategories) {
+                    foreach (var p in Preferences.GetResourcePaths(cat)) {
+                        if (Directory.Exists(p)) {
+                            list.Add(p);
+                        }
+                    }
+                }
+                return list.Distinct(comparer).ToList();
             }
         }
 
@@ -163,26 +275,11 @@ namespace OpenUtau.Core {
         // another OpenUtau build show up here too, with nothing copied or moved and
         // nothing for the user to set up by hand. Runs once; the result (found or
         // not) is remembered in prefs.json so it never has to scan again.
+        // OpenUTAU++: automatic external singer scanning has been removed so voicebanks
+        // only load from OpenUTAU++'s default folder or directories explicitly configured by the user.
         public void AutoDetectLegacySingers() {
-            if (Preferences.Default.LegacySingersScanDone) {
-                return;
-            }
-            Preferences.Default.LegacySingersScanDone = true;
-            try {
-                bool hasOwnSingers = Directory.Exists(SingersPath) && HasAnySubdirectory(SingersPath);
-                bool hasAdditional = !string.IsNullOrEmpty(Preferences.Default.AdditionalSingerPath)
-                    && Directory.Exists(Preferences.Default.AdditionalSingerPath);
-                if (hasOwnSingers || hasAdditional) {
-                    return;
-                }
-                foreach (var candidate in LegacySingersCandidates()) {
-                    if (Directory.Exists(candidate) && HasAnySubdirectory(candidate)) {
-                        Log.Information($"Found existing singers at {candidate}; using it as the additional singers path.");
-                        Preferences.Default.AdditionalSingerPath = candidate;
-                        break;
-                    }
-                }
-            } finally {
+            if (!Preferences.Default.LegacySingersScanDone) {
+                Preferences.Default.LegacySingersScanDone = true;
                 Preferences.Save();
             }
         }
@@ -231,19 +328,122 @@ namespace OpenUtau.Core {
             }
         }
 
-        readonly static string[] sizes = { "B", "KB", "MB", "GB", "TB", "PB", "EB" };
-        public string GetCacheSize() {
-            if (!Directory.Exists(CachePath)) {
-                return "0B";
+        readonly object cacheTrimLock = new object();
+        int cacheWriteCounter;
+        static readonly HashSet<string> tempCacheFileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+            "temp.bat", "temp_helper.bat", "temp.tmp",
+        };
+
+        /// <summary>Marks a cached file as recently used so LRU eviction keeps active projects longer.</summary>
+        public void TouchCacheFile(string path) {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) {
+                return;
             }
-            var dir = new DirectoryInfo(CachePath);
-            double size = dir.GetFiles("*", SearchOption.AllDirectories).Sum(f => f.Length);
-            int order = 0;
-            while (size >= 1024 && order < sizes.Length - 1) {
-                order++;
-                size = size / 1024;
+            try {
+                File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
+            } catch {
+                // Best-effort touch; ignore if file is briefly locked by another reader.
             }
-            return $"{size:0.##}{sizes[order]}";
         }
+
+        /// <summary>Called when a new render cache file is written; trims periodically on a background thread.</summary>
+        public void NotifyCacheFileWritten() {
+            if (Preferences.Default.MaxCacheSizeMB <= 0) {
+                return;
+            }
+            if (System.Threading.Interlocked.Increment(ref cacheWriteCounter) % 10 == 0) {
+                System.Threading.Tasks.Task.Run(() => EnforceCacheLimit());
+            }
+        }
+
+        /// <summary>Removes oldest cached files until total cache size is at or below the configured limit.</summary>
+        public void EnforceCacheLimit(long? overrideMaxBytes = null, string? cacheDirOverride = null) {
+            string targetDir = string.IsNullOrWhiteSpace(cacheDirOverride) ? CachePath : cacheDirOverride;
+            long maxBytes = overrideMaxBytes ?? (Preferences.Default.MaxCacheSizeMB <= 0
+                ? 0L
+                : Preferences.Default.MaxCacheSizeMB * 1024L * 1024L);
+            if (maxBytes <= 0 || !Directory.Exists(targetDir)) {
+                return;
+            }
+            lock (cacheTrimLock) {
+                try {
+                    var cutoff = DateTime.UtcNow.AddSeconds(-30);
+                    var dir = new DirectoryInfo(targetDir);
+                    var files = new List<FileInfo>();
+                    long totalBytes = 0;
+                    foreach (var file in dir.EnumerateFiles("*", SearchOption.AllDirectories)) {
+                        try {
+                            long len = file.Length;
+                            totalBytes += len;
+                            if (!tempCacheFileNames.Contains(file.Name) && file.LastWriteTimeUtc < cutoff) {
+                                files.Add(file);
+                            }
+                        } catch {
+                            // File disappeared mid-scan.
+                        }
+                    }
+                    if (totalBytes <= maxBytes) {
+                        return;
+                    }
+                    files.Sort((a, b) => {
+                        int cmp = a.LastWriteTimeUtc.CompareTo(b.LastWriteTimeUtc);
+                        return cmp != 0 ? cmp : a.CreationTimeUtc.CompareTo(b.CreationTimeUtc);
+                    });
+                    int removed = 0;
+                    foreach (var file in files) {
+                        if (totalBytes <= maxBytes) {
+                            break;
+                        }
+                        try {
+                            long len = file.Length;
+                            file.Delete();
+                            totalBytes -= len;
+                            removed++;
+                        } catch {
+                            // Skip locked files.
+                        }
+                    }
+                    foreach (var sub in dir.EnumerateDirectories("*", SearchOption.AllDirectories)
+                        .OrderByDescending(d => d.FullName.Length)) {
+                        try {
+                            if (!sub.EnumerateFileSystemInfos().Any()) {
+                                sub.Delete();
+                            }
+                        } catch { }
+                    }
+                    if (removed > 0) {
+                        Log.Information($"Cache limit enforced: removed {removed} oldest file(s), remaining {FormatSize(totalBytes)}");
+                    }
+                } catch (Exception e) {
+                    Log.Warning(e, "Failed to enforce cache size limit.");
+                }
+            }
+        }
+
+        public long GetCacheSizeBytes() {
+            if (!Directory.Exists(CachePath)) {
+                return 0;
+            }
+            long total = 0;
+            var dir = new DirectoryInfo(CachePath);
+            foreach (var file in dir.EnumerateFiles("*", SearchOption.AllDirectories)) {
+                try {
+                    total += file.Length;
+                } catch { }
+            }
+            return total;
+        }
+
+        readonly static string[] sizes = { "B", "KB", "MB", "GB", "TB", "PB", "EB" };
+        public static string FormatSize(double bytes) {
+            int order = 0;
+            while (bytes >= 1024 && order < sizes.Length - 1) {
+                order++;
+                bytes /= 1024;
+            }
+            return $"{bytes:0.##}{sizes[order]}";
+        }
+
+        public string GetCacheSize() => FormatSize(GetCacheSizeBytes());
     }
 }

@@ -170,6 +170,32 @@ namespace OpenUtau.Core {
         public override void Unexecute() => track.TrackColor = oldName;
     }
 
+    public class ChangeTrackLanguageCommand : TrackCommand {
+        readonly string newLanguage, oldLanguage;
+        public ChangeTrackLanguageCommand(UProject project, UTrack track, string language) {
+            this.project = project;
+            this.track = track;
+            newLanguage = language ?? string.Empty;
+            oldLanguage = track.Language ?? string.Empty;
+        }
+        public override string ToString() => "Change track language";
+        public override void Execute() => track.Language = newLanguage;
+        public override void Unexecute() => track.Language = oldLanguage;
+    }
+
+    public class ChangeTrackVoiceTypeCommand : TrackCommand {
+        readonly string newVoiceType, oldVoiceType;
+        public ChangeTrackVoiceTypeCommand(UProject project, UTrack track, string voiceType) {
+            this.project = project;
+            this.track = track;
+            newVoiceType = voiceType ?? string.Empty;
+            oldVoiceType = track.VoiceType ?? string.Empty;
+        }
+        public override string ToString() => "Change voice type";
+        public override void Execute() => track.VoiceType = newVoiceType;
+        public override void Unexecute() => track.VoiceType = oldVoiceType;
+    }
+
     public class TrackChangeSingerCommand : TrackCommand {
         readonly USinger newSinger, oldSinger;
         public TrackChangeSingerCommand(UProject project, UTrack track, USinger newSinger) {

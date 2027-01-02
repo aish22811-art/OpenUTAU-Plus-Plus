@@ -175,6 +175,12 @@ namespace OpenUtau.App.Controls {
         public void Show(UVoicePart part, LyricBoxNoteOrPhoneme noteOrPhoneme, string text) {
             viewModel.Part = part;
             viewModel.NoteOrPhoneme = noteOrPhoneme;
+            if (noteOrPhoneme is LyricBoxNote box_ && OpenUtau.Core.VOCALOID345.PhonemeHints.Supports(
+                DocManager.Inst.Project.tracks[part.trackNo].Singer)) {
+                text = OpenUtau.Core.VOCALOID345.PhonemeHints.PhonemeMode
+                    ? OpenUtau.Core.VOCALOID345.PhonemeHints.Of(box_.Unwrap().lyric)
+                    : OpenUtau.Core.VOCALOID345.PhonemeHints.Split(box_.Unwrap().lyric).word;
+            }
             viewModel.Text = text;
             viewModel.IsVisible = true;
             box.SelectAll();

@@ -346,3 +346,15 @@ tmp/
 
 test.wav
 *.bak
+
+# SynthV engine build output
+OpenSynthV/target/
+OpenV4/target/
+RynthVX/target/
+RynthVXBridge/target/
+RynthVXBridge/target_v2/
+installer/dist/
+installer/VC_redist.x64.exe
+*.zip
+!OpenUtau.Core/Resources/*.zip
+runtimes/*/native/openutau_synthv.dll

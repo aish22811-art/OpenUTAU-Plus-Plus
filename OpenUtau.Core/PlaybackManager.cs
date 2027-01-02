@@ -641,6 +641,33 @@ namespace OpenUtau.Core {
             });
         }
 
+        /// <summary>
+        /// Exports the mixdown (trackNo -1) or one track with the chosen format.
+        /// Returns false if it failed; the error has already been shown.
+        /// </summary>
+        public async Task<bool> ExportAudio(UProject project, string exportPath, AudioExportOptions options, int trackNo = -1) {
+            return await Task.Run(() => {
+                try {
+                    var engine = new RenderEngine(project, trackNo: trackNo) {
+                        IncludeMuted = trackNo >= 0,
+                        BypassGainAndPan = options.BypassGainAndPan,
+                    };
+                    var mix = engine.RenderMixdown(DocManager.Inst.MainScheduler, ref exportCancellation,
+                        wait: true, applyMixFx: !options.BypassEffects, new MixPlanner()).Item1;
+                    DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, $"Exporting to {exportPath}."));
+                    CheckFileWritable(exportPath);
+                    AudioExport.Write(exportPath, new ExportAdapter(mix), options);
+                    DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, $"Exported to {exportPath}."));
+                    return true;
+                } catch (Exception e) {
+                    var customEx = new MessageCustomizableException($"Failed to export {exportPath}.", $"<translate:errors.failed.export>: {exportPath}", e);
+                    DocManager.Inst.ExecuteCmd(new ErrorMessageNotification(customEx));
+                    DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, $"Failed to export {exportPath}."));
+                    return false;
+                }
+            });
+        }
+
         // Exporting each tracks
         public async Task RenderToFiles(UProject project, string exportPath, int startTick = 0, int endTick = -1) {
             await Task.Run(() => {

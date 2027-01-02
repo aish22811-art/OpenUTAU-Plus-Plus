@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -74,26 +74,33 @@ namespace OpenUtau.Classic {
             resamplers.Add(new WorldlineResampler());
             resamplers.Add(new HifisamplerResampler());
             var builtInNames = resamplers.Select(r => r.ToString()).ToHashSet();
-            string basePath = PathManager.Inst.ResamplersPath;
-            try {
-                Directory.CreateDirectory(basePath);
-                foreach (var file in Directory.EnumerateFiles(basePath, "*", new EnumerationOptions() {
-                    RecurseSubdirectories = true
-                })) {
-                    var driver = LoadResampler(file, basePath);
-                    if (driver == null) {
-                        continue;
-                    }
-                    // A file named like a built-in resampler would replace it in resamplersMap.
-                    if (builtInNames.Contains(driver.ToString())) {
-                        Log.Warning($"Skipped resampler {file}: name conflict.");
-                        continue;
-                    }
-                    resamplers.Add(driver);
+            var seenFiles = new HashSet<string>(OS.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+            Directory.CreateDirectory(PathManager.Inst.ResamplersPath);
+            foreach (string basePath in PathManager.Inst.ResamplersPaths) {
+                if (!Directory.Exists(basePath)) {
+                    continue;
                 }
-            } catch (Exception e) {
-                Log.Error(e, "Failed to search resamplers.");
-                resamplers.Clear();
+                try {
+                    foreach (var file in Directory.EnumerateFiles(basePath, "*", new EnumerationOptions() {
+                        RecurseSubdirectories = true
+                    })) {
+                        if (!seenFiles.Add(Path.GetFullPath(file))) {
+                            continue;
+                        }
+                        var driver = LoadResampler(file, basePath);
+                        if (driver == null) {
+                            continue;
+                        }
+                        // A file named like a built-in resampler would replace it in resamplersMap.
+                        if (builtInNames.Contains(driver.ToString())) {
+                            Log.Warning($"Skipped resampler {file}: name conflict.");
+                            continue;
+                        }
+                        resamplers.Add(driver);
+                    }
+                } catch (Exception e) {
+                    Log.Error(e, $"Failed to search resamplers in {basePath}.");
+                }
             }
             foreach (var resampler in resamplers) {
                 resamplersMap[resampler.ToString()] = resampler;
@@ -105,20 +112,27 @@ namespace OpenUtau.Classic {
             wavtoolsMap.Clear();
             wavtools.Add(new SharpWavtool(true));
             wavtools.Add(new SharpWavtool(false));
-            string basePath = PathManager.Inst.WavtoolsPath;
-            try {
-                Directory.CreateDirectory(basePath);
-                foreach (var file in Directory.EnumerateFiles(basePath, "*", new EnumerationOptions() {
-                    RecurseSubdirectories = true
-                })) {
-                    var driver = LoadWavtool(file, basePath);
-                    if (driver != null) {
-                        wavtools.Add(driver);
-                    }
+            var seenFiles = new HashSet<string>(OS.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+            Directory.CreateDirectory(PathManager.Inst.WavtoolsPath);
+            foreach (string basePath in PathManager.Inst.WavtoolsPaths) {
+                if (!Directory.Exists(basePath)) {
+                    continue;
                 }
-            } catch (Exception e) {
-                Log.Error(e, "Failed to search resamplers.");
-                wavtools.Clear();
+                try {
+                    foreach (var file in Directory.EnumerateFiles(basePath, "*", new EnumerationOptions() {
+                        RecurseSubdirectories = true
+                    })) {
+                        if (!seenFiles.Add(Path.GetFullPath(file))) {
+                            continue;
+                        }
+                        var driver = LoadWavtool(file, basePath);
+                        if (driver != null) {
+                            wavtools.Add(driver);
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.Error(e, $"Failed to search wavtools in {basePath}.");
+                }
             }
             foreach (var wavtool in wavtools) {
                 wavtoolsMap[wavtool.ToString()] = wavtool;

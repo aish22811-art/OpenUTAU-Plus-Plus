@@ -19,7 +19,7 @@ namespace OpenUtau.App {
         private static int NSAppInitState;
         #endif
         public static FilePickerFileType ProjectFiles { get; } = new("Project Files") {
-            Patterns = new[] { "*.oup", "*.ustx", "*.vsqx", "*.ust", "*.mid", "*.midi", "*.ufdata", "*.musicxml", "*.svp", "*.vpr", "*.vprx", "*.vsq", "*.ccs", "*.tssln" },
+            Patterns = new[] { "*.oup", "*.ustx", "*.vsqx", "*.ust", "*.mid", "*.midi", "*.ufdata", "*.musicxml", "*.svp", "*.vpr", "*.vprx", "*.vsq", "*.ccs", "*.tssln", "*.loid" },
         };
         public static FilePickerFileType OUP { get; } = new("OUP") {
             Patterns = new[] { "*.oup" },
@@ -44,6 +44,9 @@ namespace OpenUtau.App {
         };
         public static FilePickerFileType SVP { get; } = new("SVP") {
             Patterns = new[] { "*.svp" },
+        };
+        public static FilePickerFileType LOID { get; } = new("LOID") {
+            Patterns = new[] { "*.loid" },
         };
         public static FilePickerFileType AudioFiles { get; } = new("Audio Files") {
             Patterns = new[] { "*.wav", "*.mp3", "*.ogg", "*.opus", "*.flac", "*.m4a" },

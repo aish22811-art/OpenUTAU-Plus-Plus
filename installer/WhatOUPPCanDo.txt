@@ -1,0 +1,23 @@
+What OpenUTAU++ (OUPP) v0.4.0.0 can do:
+
+* Multi-Engine Vocal Synthesis in One Editor
+  - Synthesizer V R1 (STN), R2 (STD / AI1), SV Flat (AI1), and SynthV2 R3 (AI2)
+    via the bundled open-source RynthVX engine
+  - VOCALOID 3, 4, 5, 6, and 7 natively (no VOCALOID editor required; bring your own voicebanks)
+  - UTAU, DiffSinger, VOICEVOX, CeVIO AI, ENUNU, Vogen, and DeepVocal
+
+* Natural SynthV Workflow
+  - 500 ms pre-roll so leading consonants are never clipped before the note
+  - AI pitch tuning preserved automatically while keeping your hand-tuned edits
+  - Single-column Vocal Mode cards with 0-150% SynthV2 Pitch/Timbre/Pronun. arcs
+  - Per-voicebank language filtering and individual note language overrides
+  - Embedded .dnni and external .png character illustrations
+  - Drag-and-drop .svpk and .sfpk voicebank package installation
+
+* Project Import, Export & Performance
+  - Import & export .oup, .ustx, .svp, .vpr, .vsqx, .ufdata, .mid, and Freeloid .loid
+  - Preserves pitch curves, parameters, notes, and instrumentals on import/export
+  - Persistent disk render cache with configurable storage limit (oldest evicted first)
+  - Follow-playhead toggle and piano roll character overlay opacity slider
+  - Direct Resources tab configuration (no unwanted full-drive scanning)
+  - No auto-updater phoning home; clean shutdown with no lingering helper processes

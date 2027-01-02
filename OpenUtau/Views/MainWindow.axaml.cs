@@ -77,6 +77,7 @@ namespace OpenUtau.App.Views {
                 AskIfSaveAndContinue = AskIfSaveAndContinue
             };
             InitializeComponent();
+            SideRail.SettingsRequested += (_, _) => OnMenuPreferences(this, new RoutedEventArgs());
             ApplyShortcutLabels();
             Log.Information("Initialized main window component.");
 
@@ -143,12 +144,6 @@ namespace OpenUtau.App.Views {
             WindowState = (WindowState)Preferences.Default.MainWindowSize.State;
 
             DocManager.Inst.AddSubscriber(this);
-
-            Log.Information("Main window checking Update.");
-            UpdaterDialog.CheckForUpdate(
-                dialog => dialog.Show(this),
-                () => (Application.Current?.ApplicationLifetime as IControlledApplicationLifetime)?.Shutdown(),
-                TaskScheduler.FromCurrentSynchronizationContext());
             Log.Information("Created main window.");
             this.Cursor = null;
         }
@@ -326,7 +321,8 @@ namespace OpenUtau.App.Views {
                 FilePicker.MIDI,
                 FilePicker.UFDATA,
                 FilePicker.MUSICXML,
-                FilePicker.SVP);
+                FilePicker.SVP,
+                FilePicker.LOID);
             if (files == null || files.Length == 0) {
                 return;
             }
@@ -525,7 +521,8 @@ namespace OpenUtau.App.Views {
                 FilePicker.MIDI,
                 FilePicker.UFDATA,
                 FilePicker.MUSICXML,
-                FilePicker.SVP);
+                FilePicker.SVP,
+                FilePicker.LOID);
             if (files == null || files.Length == 0) {
                 return;
             }
@@ -960,13 +957,6 @@ namespace OpenUtau.App.Views {
             ShowToolWindow(window);
         }
 
-        void OnMenuCheckUpdate(object sender, RoutedEventArgs args) {
-            var dialog = new UpdaterDialog();
-            dialog.ViewModel.CloseApplication =
-                () => (Application.Current?.ApplicationLifetime as IControlledApplicationLifetime)?.Shutdown();
-            dialog.ShowDialog(this);
-        }
-
         void OnMenuLogsLocation(object sender, RoutedEventArgs args) {
             try {
                 OS.OpenFolder(PathManager.Inst.LogsPath);
@@ -1186,7 +1176,7 @@ namespace OpenUtau.App.Views {
         }
 
         async void OnDrop(object? sender, DragEventArgs args) {
-            string[] ProjectExts = { ".oup", ".ustx", ".ust", ".vsqx", ".ufdata", ".musicxml", ".mid", ".midi", ".svp", ".vpr", ".vprx", ".vsq", ".ccs", ".tssln" };
+            string[] ProjectExts = { ".oup", ".ustx", ".ust", ".vsqx", ".ufdata", ".musicxml", ".mid", ".midi", ".svp", ".vpr", ".vprx", ".vsq", ".ccs", ".tssln", ".loid" };
             string[] ArchiveExts = { ".zip", ".rar", ".uar" };
             string[] AudioExts = { ".mp3", ".wav", ".ogg", ".flac", ".m4a" };
             string[] SupportedExts = ProjectExts
@@ -1195,6 +1185,8 @@ namespace OpenUtau.App.Views {
                 .Append(".dll")
                 .Append(".exe")
                 .Append(Core.Vogen.VogenSingerInstaller.FileExt)
+                .Append(Core.SynthV.SynthVPackageInstaller.SvpkExt)
+                .Append(Core.SynthV.SynthVPackageInstaller.SfpkExt)
                 .Append(PackageManager.OudepExt)
                 .ToArray();
             var files = args.DataTransfer.TryGetFiles()?
@@ -1299,6 +1291,27 @@ namespace OpenUtau.App.Views {
                 }
             } else if (ext == Core.Vogen.VogenSingerInstaller.FileExt) {
                 Core.Vogen.VogenSingerInstaller.Install(file);
+            } else if (Core.SynthV.SynthVPackageInstaller.Handles(file)) {
+                try {
+                    LoadingWindow.BeginLoading(this);
+                    var installed = await Task.Run(() => {
+                        var res = Core.SynthV.SynthVPackageInstaller.Install(file);
+                        SingerManager.Inst.SearchAllSingers();
+                        return res;
+                    });
+                    DocManager.Inst.ExecuteCmd(new SingersRefreshedNotification());
+                    LoadingWindow.EndLoading();
+                    _ = await MessageBox.Show(
+                        this,
+                        $"Installed {(installed.IsFlat ? "SynthV Flat" : "SynthV")} voicebank \"{installed.Name}\" to:\n{installed.Destination}",
+                        "OpenUTAU++",
+                        MessageBox.MessageBoxButtons.Ok);
+                } catch (Exception e) {
+                    LoadingWindow.EndLoading();
+                    Log.Error(e, $"Failed to install SynthV package {file}");
+                    _ = await MessageBox.ShowError(this, new MessageCustomizableException(
+                        $"Failed to install SynthV voice package {file}", e.Message, e));
+                }
             } else if (ext == ".dll") {
                 var result = await MessageBox.Show(
                     this,
@@ -2301,6 +2314,12 @@ namespace OpenUtau.App.Views {
                     Log.Information("Cache cleared.");
                 }
                 PlaybackManager.Inst.StopPlayback();
+                try {
+                    OpenUtau.Core.CeVIO.CevioHostClient.Inst.Dispose();
+                } catch (Exception ex) {
+                    Log.Warning(ex, "Failed to stop CeVIO host on window close.");
+                }
+                pianoRollWindow?.Close();
                 mixerWindow?.ForceClose();
                 Preferences.Default.MainWindowSize.Set(Width, Height, Position.X, Position.Y, (int)WindowState);
                 Preferences.Default.RecoveryPath = string.Empty;

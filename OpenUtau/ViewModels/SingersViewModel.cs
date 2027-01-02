@@ -126,7 +126,7 @@ namespace OpenUtau.App.ViewModels {
                             }
                         ).ToList();
                         var singerTypes = new string[] {
-                            "utau", "enunu", "diffsinger", "voicevox"
+                            "UTAU", "ENUNU", "DIFFSINGER", "VOICEVOX"
                         };
                         setSingerTypeMenuItems = singerTypes.Select(singerType =>
                             new MenuItemViewModel((SingerTypeUtils.SingerTypeNames.TryGetValue(singer.SingerType, out var name) ? name : "") == singerType) {

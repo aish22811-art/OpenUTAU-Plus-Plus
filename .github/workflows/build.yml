@@ -1,6 +1,6 @@
-# OpenUTAU++ release build: Windows x64 only (the VOCALOID host is Windows-only).
+# OpenUTAU++ release build: Windows x64 only (the native VOCALOID6/7 and CeVIO backends are Windows-only).
 # Run it from the Actions tab: "Run workflow", pick a channel, give a version for stable/beta.
-# It publishes a GitHub release containing the zip and appcast.win-x64.xml, which the in-app updater reads.
+# It publishes a GitHub release containing OpenUTAU-PlusPlus-win-x64.zip.
 name: Release OpenUTAU++
 
 on:
@@ -20,7 +20,7 @@ on:
         required: false
         type: string
       draft:
-        description: "Create as draft (the updater ignores drafts)"
+        description: "Create as draft"
         type: boolean
         default: false
 
@@ -78,22 +78,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          dotnet-version: 10.0.x
       - uses: justalemon/VersionPatcher@v0.7.1
         with:
           version: ${{ needs.next-version.outputs.version }}
           csproj-files: "OpenUtau/*.csproj"
+
+      - name: Build RynthVX SynthV bridges
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.99.0 --no-self-update
+          ./build-synthv.ps1 -Rid win-x64
 
       - name: Restore
         run: dotnet restore OpenUtau -r win-x64 -p:OnnxRuntimeProvider=DirectML
 
       - name: Publish OpenUTAU++
         run: dotnet publish OpenUtau -c Release -r win-x64 --self-contained true -p:OnnxRuntimeProvider=DirectML -o bin/win-x64/
-
-      - name: Publish VOCALOID host
-        run: dotnet publish OpenUtau.Vocaloid.Host -c Release -r win-x64 --self-contained false -o bin/win-x64/Vocaloid
 
       - name: Publish CeVIO host
         run: dotnet publish OpenUtau.CeVIO.Host -c Release -o bin/win-x64/CeVIO
@@ -110,16 +111,17 @@ jobs:
           tar -xf Microsoft.AI.DirectML.nupkg -C Microsoft.AI.DirectML
           copy /y Microsoft.AI.DirectML\bin\x64-win\DirectML.dll bin\win-x64\
 
+      - name: RynthVX engine license and docs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force bin/win-x64/Licenses/RynthVX | Out-Null
+          Copy-Item RynthVX/LICENSE, SRYNTHV_BACKEND.md bin/win-x64/Licenses/RynthVX
+
       - name: Zip
         shell: pwsh
         run: |
           cd bin/win-x64
           7z a ../../OpenUTAU-PlusPlus-win-x64.zip *
-
-      - name: Appcast
-        shell: bash
-        run: |
-          python appcast.py -v=${{ needs.next-version.outputs.version }} --tag=${{ needs.next-version.outputs.tag }} -o=windows -r=win-x64 -f=OpenUTAU-PlusPlus-win-x64.zip
 
       - name: Release
         uses: softprops/action-gh-release@v2
@@ -129,10 +131,8 @@ jobs:
           prerelease: ${{ needs.next-version.outputs.channel != 'stable' }}
           draft: ${{ inputs.draft }}
           files: |
-            appcast.win-x64.xml
             OpenUTAU-PlusPlus-win-x64.zip
           body: |
             OpenUTAU++ for Windows x64. Unzip anywhere and run OpenUTAU++.exe.
 
-            The VOCALOID backend needs VOCALOID6 installed on your PC. Nothing from Yamaha is included in this download.
-            The CeVIO backend needs CeVIO AI installed on your PC. Nothing from CeVIO is included in this download.
+            VOCALOID 3/4/5/6/7 and SynthV rendering run natively with no external editor required (bring your own voicebanks/models). CeVIO uses your own installation. Nothing from Yamaha, Dreamtonics, or CeVIO is included in this download.

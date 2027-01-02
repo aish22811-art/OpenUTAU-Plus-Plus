@@ -14,7 +14,7 @@ Out-of-process because `CeVIO.Song.dll` is a C++/CLI (mixed-mode) .NET Framework
 and so an engine crash can't take the editor down.
 
 ## What is wired
-* Voices found under `<install>\Configuration\VocalSource\Song` are listed as singers (type `cevio`, renderer `CEVIO`, phonemizer `CeVIO Phonemizer`).
+* Voices found under `<install>\Configuration\VocalSource\Song` are listed as singers (type `CEVIO`, renderer `CEVIO`, phonemizer `CeVIO Phonemizer`).
 * Japanese voices: romaji lyrics (`ka`, `sha`, `kka`, `n`, `kya`) are converted to hiragana automatically; kana lyrics pass through unchanged. Other languages are sent as written.
 * Lyrics: `+` extender notes are merged into the previous note, rests (`R`, `-`) are skipped.
 * **Pitch**: OpenUTAU's full pitch curve (portamento, vibrato, PITD) is resampled to the engine's 5 ms frames and replaces the engine's F0 on every voiced frame.
@@ -28,7 +28,7 @@ Needs the .NET Framework 4.8 targeting pack (comes with Visual Studio's .NET des
 ## Test in this order (the integration was written without compiling or running it)
 1. Selftest (no OpenUTAU needed), it also measures F0 of the rendered audio to verify the pitch path:
    `OpenUtau.CeVIO.Host.exe --selftest "C:\Program Files\CeVIO\CeVIO AI" "" .\selftest-out`
-2. Launch OpenUTAU++, open the singer picker, pick a voice under type "cevio", enter kana lyrics, play.
+2. Launch OpenUTAU++, open the singer picker, pick a voice under type "CEVIO", enter kana lyrics, play.
 
 ## Not done / next
 * Per-note phoneme override (`lyric[phonemes]` currently keeps only the lyric part).

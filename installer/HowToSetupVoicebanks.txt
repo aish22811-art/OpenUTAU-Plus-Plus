@@ -1,0 +1,119 @@
+How to Set Up VOCALOID, SynthV1, SynthV2, SVFlat, and DeepVocal Voicebanks
+=========================================================================
+
+OpenUTAU++ does NOT scan your drives automatically. After installing, open:
+  Tools -> Preferences -> Resources
+and either put your voicebanks in the default folders below OR add the folders
+where you already keep them. Then restart OpenUTAU++ (or reload singers).
+
+
+1. VOCALOID 6 (No VOCALOID editor required)
+-----------------------------------------------------------------
+Default voicebank folder:
+  Documents\OpenUTAU++\Singers\VOCALOID6
+
+Default model folder:
+  Documents\OpenUTAU++\Singers\VOCALOID6\Model
+
+Setup steps:
+  a. Point Resources -> VOCALOID6 to the folder containing your V6 voicebanks.
+  b. Point Resources -> Models (VOCALOID6) to the matching Model folder.
+  c. Pick your singer under the VOCALOID6 tag and choose its language in the
+     Voice panel (or per note in Note Properties).
+
+
+2. VOCALOID 7 (No VOCALOID editor required)
+-----------------------------------------------------------------
+Default voicebank folder:
+  Documents\OpenUTAU++\Singers\VOCALOID7
+
+Default model folder:
+  Documents\OpenUTAU++\Singers\VOCALOID7\Model
+
+Setup steps:
+  a. Point Resources -> VOCALOID7 to the folder containing your V7 voicebanks.
+  b. Point Resources -> Models (VOCALOID7) to the matching Model folder.
+  c. Voice types are grouped under one singer. After selecting the singer, open
+     the Voice panel and switch VOICE TYPE there.
+
+
+3. SynthV1 (R1 STN & R2 STD / AI1) (No SynthV editor required)
+-----------------------------------------------------------------
+Default voicebank folders:
+  Documents\OpenUTAU++\Singers\SynthV (STN)
+  Documents\OpenUTAU++\Singers\SynthV1
+
+Required phoneme data:
+  Resources -> Models -> clf-data (SynthV1)
+  Default: Documents\OpenUTAU++\Models\clf-data
+
+Setup steps:
+  a. Add your SV1 database folder(s) under SynthV (STN) / SynthV1 (or drag and
+     drop a .svpk file straight into the OpenUTAU++ window to install it).
+  b. Add your clf-data folder under Models -> clf-data (SynthV1).
+  c. Select your singer under the SYNTHV1 tag.
+
+
+4. SynthV2 (R3 AI2 / AI2 Compat) (No SynthV editor required)
+-----------------------------------------------------------------
+Default voicebank folder:
+  Documents\OpenUTAU++\Singers\SynthV2
+
+Required phoneme data:
+  Resources -> Models -> clf-data2 (SynthV2)
+  Default: Documents\OpenUTAU++\Models\clf-data2
+
+Setup steps:
+  a. Add your SV2 database folder under SynthV2.
+  b. Add your clf-data2 folder under Models -> clf-data2 (SynthV2).
+  c. Select your singer under the SYNTHV2 tag.
+  d. Vocal Mode cards show Pitch / Timbre / Pronun. arcs; click "+" to adjust
+     each knob individually (0-150%).
+
+
+5. SVFlat (SynthV Flat AI1) (No SynthV editor required)
+-----------------------------------------------------------------
+Default voicebank folder:
+  Documents\OpenUTAU++\Singers\SynthV Flat
+
+Required model folders:
+  Resources -> Models -> Models (SynthV Flat)
+  Default: Documents\OpenUTAU++\Models\SynthV Flat
+  (Also falls back to Models -> Duration (SynthV) if you placed the models
+   folder there. Make sure acoustic, duration, f0, and vocoder subfolders stay
+   inside that models folder.)
+
+Required phoneme data:
+  Resources -> Models -> clf-data (SynthV1)
+  Default: Documents\OpenUTAU++\Models\clf-data
+
+Setup steps:
+  a. Add your SVFlat database folder under SynthV Flat (or drag and drop a
+     .sfpk file straight into the OpenUTAU++ window to install it).
+  b. Add the SVFlat models folder under Models -> Models (SynthV Flat).
+  c. Add clf-data under Models -> clf-data (SynthV1).
+  d. Select your singer under the SVFLAT tag.
+
+
+6. VOCALOID 3 / 4 / 5 (No VOCALOID editor required)
+-----------------------------------------------------------------
+Default folder:
+  Documents\OpenUTAU++\Singers\VOCALOID345
+Add your V3/V4/V5 voicebank folder under Resources -> VOCALOID345 and select
+it under the VOCALOID345 tag.
+
+
+7. DeepVocal (No DeepVocal editor required)
+-----------------------------------------------------------------
+Default folder:
+  Documents\OpenUTAU++\Singers\DeepVocal
+
+Required files inside each voicebank folder:
+  - A *.sksd metadata file
+  - Matching .ski (index) and .skc (audio bank) files right next to it
+
+Setup steps:
+  a. Place the DeepVocal voicebank folder in Documents\OpenUTAU++\Singers\DeepVocal
+     OR add its folder under Resources -> DeepVocal.
+  b. Make sure the .sksd, .ski, and .skc files sit together in the same folder.
+  c. Select your singer under the DEEPVOCAL tag.

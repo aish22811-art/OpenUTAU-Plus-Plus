@@ -72,9 +72,12 @@ namespace OpenUtau.Core.CeVIO {
                     if (!File.Exists(wavPath)) {
                         try {
                             InvokeHost(phrase, singer, partStartMs, wavPath);
+                            PathManager.Inst.NotifyCacheFileWritten();
                         } catch (CevioException e) {
                             throw new MessageCustomizableException("CeVIO rendering failed.", e.Message, e);
                         }
+                    } else {
+                        PathManager.Inst.TouchCacheFile(wavPath);
                     }
                     if (cancellation.IsCancellationRequested) {
                         return new RenderResult();

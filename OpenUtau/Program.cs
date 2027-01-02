@@ -44,12 +44,28 @@ namespace OpenUtau.App {
                 Run(args);
                 Log.Information($"Exiting.");
             } finally {
+                try {
+                    PlaybackManager.Inst.StopPlayback();
+                } catch (Exception e) {
+                    Log.Warning(e, "Failed to stop playback during exit.");
+                }
+                try {
+                    OpenUtau.Core.CeVIO.CevioHostClient.Inst.Dispose();
+                } catch (Exception e) {
+                    Log.Warning(e, "Failed to stop CeVIO host during exit.");
+                }
                 if (!OS.IsMacOS()) {
-                    NetMQ.NetMQConfig.Cleanup(/*block=*/false);
-                    // Cleanup() hangs on macOS https://github.com/zeromq/netmq/issues/1018
+                    try {
+                        NetMQ.NetMQConfig.Cleanup(/*block=*/false);
+                        // Cleanup() hangs on macOS https://github.com/zeromq/netmq/issues/1018
+                    } catch (Exception e) {
+                        Log.Warning(e, "Failed to clean up NetMQ during exit.");
+                    }
                 }
             }
             Log.Information($"Exited.");
+            Log.CloseAndFlush();
+            Environment.Exit(0);
         }
 
         // Avalonia configuration, don't remove; also used by visual designer.

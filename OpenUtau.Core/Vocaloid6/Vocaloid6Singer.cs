@@ -103,6 +103,11 @@ namespace OpenUtau.Core.Vocaloid6 {
                 yield return Preferences.Default.Vocaloid6Dir;
             }
             yield return Path.Combine(PathManager.Inst.SingersPath, "VOCALOID6");
+            foreach (var custom in Preferences.GetResourcePaths(Preferences.ResourceCategories.Vocaloid6)) {
+                if (!string.IsNullOrWhiteSpace(custom)) {
+                    yield return custom;
+                }
+            }
         }
 
         /// <summary>Shared files noted while scanning, for voices outside a VOCALOID6 folder.</summary>
@@ -164,6 +169,12 @@ namespace OpenUtau.Core.Vocaloid6 {
         }
 
         static IEnumerable<string> ScanRoots() {
+            // Custom VOCALOID6 model folders first so shared timing/pitch models are discovered.
+            foreach (var modelDir in Preferences.GetResourcePaths(Preferences.ResourceCategories.Vocaloid6Models)) {
+                if (!string.IsNullOrWhiteSpace(modelDir)) {
+                    yield return modelDir;
+                }
+            }
             // The user's own folder first, so its copy of a voice wins.
             yield return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             foreach (var path in PathManager.Inst.SingersPaths) {
@@ -297,7 +308,10 @@ namespace OpenUtau.Core.Vocaloid6 {
                 if (!File.Exists(timbrePath)) {
                     error = $"Missing timbre model: {timbrePath}";
                 } else if (!File.Exists(Path.Combine(bankDir, timbre + ".vtmg")) && !File.Exists(Path.Combine(bankDir, "VOCALOID6.vtmg"))
-                    && !File.Exists(Path.Combine(root, "Model", "VOCALOID6.vtmg")) && SharedTiming.Length == 0) {
+                    && !File.Exists(Path.Combine(root, "Model", "VOCALOID6.vtmg"))
+                    && !Preferences.GetResourcePaths(Preferences.ResourceCategories.Vocaloid6Models)
+                        .Any(m => File.Exists(Path.Combine(m, "VOCALOID6.vtmg")))
+                    && SharedTiming.Length == 0) {
                     error = $"Missing timing model: {Path.Combine(root, "Model", "VOCALOID6.vtmg")}";
                 }
                 if (error != null) {

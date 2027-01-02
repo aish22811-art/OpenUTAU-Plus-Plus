@@ -157,7 +157,7 @@ namespace OpenUtau.UiTest {
                     SetText("singer_type: ");
                     Type("di");
                     Press(Avalonia.Input.Key.Enter, Avalonia.Input.PhysicalKey.Enter);
-                    Assert.Equal("singer_type: diffsinger", editor.Text);
+                    Assert.Equal("singer_type: DIFFSINGER", editor.Text);
                     SetText("default_phonemizer: ");
                     Type("JapaneseVCV");
                     Press(Avalonia.Input.Key.Enter, Avalonia.Input.PhysicalKey.Enter);

@@ -129,6 +129,7 @@ namespace OpenUtau.Core.DiffSinger {
                     string progressInfo = $"Track {trackNo + 1}: {this} depth={depth:f2} steps={steps} \"{string.Join(" ", phrase.phones.Select(p => p.phoneme))}\"";
                     if (File.Exists(wavPath)) {
                         try {
+                            PathManager.Inst.TouchCacheFile(wavPath);
                             using (var waveStream = Wave.OpenFile(wavPath)) {
                                 result.samples = Wave.GetSamples(waveStream.ToSampleProvider().ToMono(1, 0));
                             }
@@ -140,6 +141,7 @@ namespace OpenUtau.Core.DiffSinger {
                         result.samples = InvokeDiffsinger(phrase, depth, steps, cancellation, renderEvents);
                         if (result.samples != null) {
                             Wave.WriteMono16Wav(wavPath, result.samples);
+                            PathManager.Inst.NotifyCacheFileWritten();
                         }
                     }
                     if (result.samples != null) {
@@ -311,10 +313,27 @@ namespace OpenUtau.Core.DiffSinger {
             }
             //Language id
             if(singer.dsConfig.use_lang_id){
-                var langIdByPhone = DiffSingerUtils.PaddedLanguageIds(
-                    phrase, frameMs, headFrames, tailFrames,
-                    phoneme => (long)singer.languageIds.GetValueOrDefault(
-                        DiffSingerUtils.PhonemeLanguage(phoneme), 0));
+                var noteLangByIndex = phrase.notes.ToDictionary(n => n.noteIndex, n => n.language);
+                long? trackLangId = Util.VocalLanguages.ToDiffSingerLangId(singer.languageIds, phrase.trackLanguage);
+                var langIdByPhone = DiffSingerUtils.PaddedSegments(phrase, frameMs, headFrames, tailFrames)
+                    .Select(seg => {
+                        if (seg.PhoneIndex < 0) {
+                            return 0L;
+                        }
+                        var phone = phrase.phones[seg.PhoneIndex];
+                        var prefix = DiffSingerUtils.PhonemeLanguage(phone.phoneme);
+                        if (!string.IsNullOrEmpty(prefix) && singer.languageIds.TryGetValue(prefix, out int prefixId)) {
+                            return (long)prefixId;
+                        }
+                        if (noteLangByIndex.TryGetValue(phone.noteIndex, out var noteLang)) {
+                            var noteLangId = Util.VocalLanguages.ToDiffSingerLangId(singer.languageIds, noteLang);
+                            if (noteLangId.HasValue) {
+                                return noteLangId.Value;
+                            }
+                        }
+                        return trackLangId ?? 0L;
+                    })
+                    .ToArray();
                 var langIdTensor = new DenseTensor<Int64>(langIdByPhone, new int[] { langIdByPhone.Length }, false)
                     .Reshape(new int[] { 1, langIdByPhone.Length });
                 acousticInputs.Add(NamedOnnxValue.CreateFromTensor("languages", langIdTensor));

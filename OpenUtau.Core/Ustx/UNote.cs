@@ -23,6 +23,9 @@ namespace OpenUtau.Core.Ustx {
         public int tuning;
         [YamlMember(Alias = "phonemizer", ApplyNamingConventions = false)]
         public string? PhonemizerOverride { get; set; } = null;
+        /// <summary>Per-note language code override (empty = inherit track language).</summary>
+        [YamlMember(Alias = "language", ApplyNamingConventions = false)]
+        public string language = string.Empty;
 
         public List<UExpression> phonemeExpressions = new List<UExpression>();
         public List<UPhonemeOverride> phonemeOverrides = new List<UPhonemeOverride>();
@@ -260,6 +263,7 @@ namespace OpenUtau.Core.Ustx {
                 vibrato = vibrato.Clone(),
                 tuning = tuning,
                 PhonemizerOverride = PhonemizerOverride,
+                language = language,
                 phonemeExpressions = phonemeExpressions.Select(exp => exp.Clone()).ToList(),
                 phonemeOverrides = phonemeOverrides.Select(o => o.Clone()).ToList(),
                 phonemeIndexes = (int[])phonemeIndexes.Clone()
@@ -282,6 +286,25 @@ namespace OpenUtau.Core.Ustx {
         }
         public override void Unexecute() {
             _note.PhonemizerOverride = oldOverride;
+        }
+    }
+
+    public class ChangeNoteLanguageCommand : NoteCommand {
+        public readonly string newLanguage;
+        public readonly string oldLanguage;
+        public readonly UNote _note;
+
+        public ChangeNoteLanguageCommand(UVoicePart part, UNote note, string? newLanguage) : base(part, note) {
+            this._note = note;
+            this.newLanguage = newLanguage ?? string.Empty;
+            this.oldLanguage = note.language ?? string.Empty;
+        }
+        public override string ToString() => "Change note language";
+        public override void Execute() {
+            _note.language = newLanguage;
+        }
+        public override void Unexecute() {
+            _note.language = oldLanguage;
         }
     }
     public class UVibrato {

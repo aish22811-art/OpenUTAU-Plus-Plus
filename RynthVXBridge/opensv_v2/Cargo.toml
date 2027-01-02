@@ -1,0 +1,11 @@
+[package]
+name = "opensv_v2"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "opensv_v2"
+crate-type = ["cdylib"]
+
+[dependencies]
+bridge_core = { path = "../bridge_core" }

@@ -10,7 +10,7 @@
 prefs.json: `Vocaloid7Dir` adds a second folder with the same layout; `Vocaloid7NativeDir` points at the English DLL's folder.
 
 ## Use
-Pick a singer of type "vocaloid7". Lyrics: kana or romaji; `en:` / `zh:` prefixes; `lyric[phonemes]`; `+` extends.
+Pick a singer of type "VOCALOID7". Lyrics: kana or romaji; `en:` / `zh:` prefixes; `lyric[phonemes]`; `+` extends.
 Pitch comes from OpenUTAU's curve. DYN, "air" (v7ai) and "character" (v7ch) curves are applied.
 
 ## Rebuild the DLL

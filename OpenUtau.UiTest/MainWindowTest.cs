@@ -33,7 +33,6 @@ namespace OpenUtau.UiTest {
                 return;
             }
             coreInitialized = true;
-            UpdaterDialog.CheckForUpdateEnabled = false;
             ToolsManager.Inst.Initialize();
             SingerManager.Inst.Initialize();
             DocManager.Inst.Initialize(Thread.CurrentThread, TaskScheduler.FromCurrentSynchronizationContext());

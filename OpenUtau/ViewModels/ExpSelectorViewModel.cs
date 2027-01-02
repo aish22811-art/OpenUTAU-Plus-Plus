@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive.Linq;
@@ -17,7 +18,7 @@ namespace OpenUtau.App.ViewModels {
         [Reactive] public partial ExpDisMode DisplayMode { get; set; }
         [Reactive] public partial UExpressionDescriptor? Descriptor { get; set; }
         public string Abbr {
-            get{
+            get {
                 if (Descriptor == null) {
                     return "";
                 }
@@ -29,8 +30,10 @@ namespace OpenUtau.App.ViewModels {
         [Reactive] public partial IBrush TagBrush { get; set; }
         [Reactive] public partial IBrush Background { get; set; }
 
-        ObservableCollection<UExpressionDescriptor> descriptors = new ObservableCollection<UExpressionDescriptor>();
-        ObservableAsPropertyHelper<string> header;
+        readonly ObservableCollection<UExpressionDescriptor> descriptors = new ObservableCollection<UExpressionDescriptor>();
+        readonly ObservableAsPropertyHelper<string> header;
+        UVoicePart? activePart;
+        bool refreshing;
 
         public ExpSelectorViewModel() {
             DocManager.Inst.AddSubscriber(this);
@@ -42,9 +45,12 @@ namespace OpenUtau.App.ViewModels {
             this.WhenAnyValue(x => x.Descriptor)
                 .OfType<UExpressionDescriptor>()
                 .Subscribe(SelectionChanged);
-            this.WhenAnyValue(x => x.Index, x => x.Descriptors)
-                .Subscribe(tuple => {
-                    SetExp(DocManager.Inst.Project.expSelectors[tuple.Item1]);
+            this.WhenAnyValue(x => x.Index)
+                .Subscribe(idx => {
+                    var selectors = DocManager.Inst.Project.expSelectors;
+                    if (idx >= 0 && idx < selectors.Length) {
+                        SetExp(selectors[idx]);
+                    }
                 });
             MessageBus.Current.Listen<ThemeChangedEvent>()
                 .Subscribe(_ => RefreshBrushes());
@@ -54,22 +60,28 @@ namespace OpenUtau.App.ViewModels {
         }
 
         public bool SetExp(string abbr) {
-            if(Descriptors.Any(d => d.abbr == abbr)) {
-                Descriptor = Descriptors.First(d => d.abbr == abbr);
-                return true;
-            } else {
-                if (Descriptors != null && Descriptors.Count > Index) {
-                    Descriptor = Descriptors[Index];
-                }
+            if (Descriptors.Count == 0) {
+                Descriptor = null;
+                SelectedIndex = -1;
                 return false;
             }
+            var match = Descriptors.FirstOrDefault(d => d.abbr == abbr);
+            if (match != null) {
+                Descriptor = match;
+                SelectedIndex = Descriptors.IndexOf(match);
+                return true;
+            }
+            int fallback = Math.Clamp(Index % Descriptors.Count, 0, Descriptors.Count - 1);
+            Descriptor = Descriptors[fallback];
+            SelectedIndex = fallback;
+            return false;
         }
 
         public void OnSelected(bool store) {
             if (DisplayMode != ExpDisMode.Visible && Descriptor != null) {
                 DocManager.Inst.ExecuteCmd(new SelectExpressionNotification(Descriptor.abbr, Index, true));
             }
-            if(store) {
+            if (store) {
                 var project = DocManager.Inst.Project;
                 project.expSecondary = project.expPrimary;
                 project.expPrimary = Index;
@@ -77,32 +89,105 @@ namespace OpenUtau.App.ViewModels {
         }
 
         void SelectionChanged(UExpressionDescriptor? descriptor) {
-            if (descriptor != null) {
-                DocManager.Inst.ExecuteCmd(new SelectExpressionNotification(descriptor.abbr, Index, DisplayMode != ExpDisMode.Visible));
+            if (refreshing || descriptor == null) {
+                return;
             }
-            if (!string.IsNullOrEmpty(Abbr)) {
-                DocManager.Inst.Project.expSelectors[Index] = Abbr;
+            var project = DocManager.Inst.Project;
+            if (!project.expressions.ContainsKey(descriptor.abbr)) {
+                project.RegisterExpression(descriptor);
             }
+            if (Index >= 0 && Index < project.expSelectors.Length) {
+                project.expSelectors[Index] = descriptor.abbr;
+            }
+            DocManager.Inst.ExecuteCmd(new SelectExpressionNotification(descriptor.abbr, Index, DisplayMode != ExpDisMode.Visible));
         }
 
         public void OnNext(UCommand cmd, bool isUndo) {
-            if (cmd is LoadProjectNotification ||
-                cmd is LoadPartNotification ||
-                cmd is ConfigureExpressionsCommand) {
+            if (cmd is LoadProjectNotification) {
+                activePart = null;
                 OnListChange();
-            } else if (cmd is SelectExpressionNotification) {
-                OnSelectExp((SelectExpressionNotification)cmd);
+            } else if (cmd is LoadPartNotification loadPart) {
+                activePart = loadPart.part as UVoicePart;
+                OnListChange();
+            } else if (cmd is ConfigureExpressionsCommand ||
+                       cmd is ValidateProjectNotification ||
+                       cmd is TrackChangeSingerCommand ||
+                       cmd is TrackChangeRenderSettingCommand ||
+                       cmd is TrackChangePhonemizerCommand ||
+                       cmd is RemoveTrackCommand) {
+                OnListChange();
+            } else if (cmd is SelectExpressionNotification selectExp) {
+                OnSelectExp(selectExp);
             }
         }
 
-        private void OnListChange() {
-            var selectedIndex = SelectedIndex;
-            Descriptors.Clear();
-            DocManager.Inst.Project.expressions.Values.ToList().ForEach(Descriptors.Add);
-            if (selectedIndex >= descriptors.Count) {
-                selectedIndex = Index;
+        List<UExpressionDescriptor> GetSupportedDescriptors() {
+            var project = DocManager.Inst.Project;
+            UTrack? track = null;
+            if (activePart != null && activePart.trackNo >= 0 && activePart.trackNo < project.tracks.Count) {
+                track = project.tracks[activePart.trackNo];
+            } else if (project.tracks.Count > 0) {
+                track = project.tracks[0];
             }
-            SelectedIndex = selectedIndex;
+            var renderer = track?.RendererSettings.Renderer;
+            if (renderer == null) {
+                return project.expressions.Values.ToList();
+            }
+
+            var result = new List<UExpressionDescriptor>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var d in project.expressions.Values) {
+                if (renderer.SupportsExpression(d) && seen.Add(d.abbr)) {
+                    result.Add(d);
+                }
+            }
+            if (track?.Singer != null) {
+                try {
+                    foreach (var d in renderer.GetSuggestedExpressions(track.Singer, track.RendererSettings)) {
+                        if (d != null && renderer.SupportsExpression(d) && seen.Add(d.abbr)) {
+                            result.Add(d);
+                        }
+                    }
+                } catch {
+                    // Ignore faulty plugin expression lists.
+                }
+            }
+            return result;
+        }
+
+        private void OnListChange() {
+            if (refreshing) {
+                return;
+            }
+            refreshing = true;
+            try {
+                var project = DocManager.Inst.Project;
+                string preferred = (Index >= 0 && Index < project.expSelectors.Length)
+                    ? project.expSelectors[Index]
+                    : Abbr;
+                var supported = GetSupportedDescriptors();
+                Descriptors.Clear();
+                foreach (var d in supported) {
+                    Descriptors.Add(d);
+                }
+                if (Descriptors.Count == 0) {
+                    Descriptor = null;
+                    SelectedIndex = -1;
+                    return;
+                }
+                var match = Descriptors.FirstOrDefault(d => d.abbr == preferred);
+                if (match == null) {
+                    match = Descriptors[Math.Clamp(Index % Descriptors.Count, 0, Descriptors.Count - 1)];
+                }
+                Descriptor = match;
+                SelectedIndex = Descriptors.IndexOf(match);
+                if (Index >= 0 && Index < project.expSelectors.Length && project.expSelectors[Index] != match.abbr) {
+                    project.expSelectors[Index] = match.abbr;
+                }
+            } finally {
+                refreshing = false;
+            }
         }
 
         private void OnSelectExp(SelectExpressionNotification cmd) {
@@ -110,8 +195,21 @@ namespace OpenUtau.App.ViewModels {
                 return;
             }
             if (cmd.SelectorIndex == Index) {
-                if (Descriptors[SelectedIndex].abbr != cmd.ExpKey) {
-                    SelectedIndex = Descriptors.IndexOf(Descriptors.First(d => d.abbr == cmd.ExpKey));
+                int target = -1;
+                for (int i = 0; i < Descriptors.Count; i++) {
+                    if (Descriptors[i].abbr == cmd.ExpKey) {
+                        target = i;
+                        break;
+                    }
+                }
+                if (target >= 0 && target != SelectedIndex) {
+                    refreshing = true;
+                    try {
+                        SelectedIndex = target;
+                        Descriptor = Descriptors[target];
+                    } finally {
+                        refreshing = false;
+                    }
                 }
                 DisplayMode = ExpDisMode.Visible;
             } else if (cmd.UpdateShadow) {

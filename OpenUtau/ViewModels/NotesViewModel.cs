@@ -297,6 +297,9 @@ namespace OpenUtau.App.ViewModels {
                 Preferences.Save();
             });
             ShowFinalPitch = Preferences.Default.ShowFinalPitch;
+            SubscribeExtensions.Subscribe(MessageBus.Current.Listen<PreferencesViewModel.PortraitOpacityChangedEvent>(), _ => {
+                PortraitMask = new SolidColorBrush(Avalonia.Media.Colors.White, Math.Clamp(Preferences.Default.PortraitOpacity, 0.0, 1.0));
+            });
             this.WhenAnyValue(x => x.ShowFinalPitch)
             .Subscribe(showFinalPitch => {
                 Preferences.Default.ShowFinalPitch = showFinalPitch;
@@ -603,7 +606,7 @@ namespace OpenUtau.App.ViewModels {
                     Portrait = null;
                     portraitSource = null;
                 }
-                PortraitMask = new SolidColorBrush(Avalonia.Media.Colors.White, singer.PortraitOpacity);
+                PortraitMask = new SolidColorBrush(Avalonia.Media.Colors.White, Math.Clamp(Preferences.Default.PortraitOpacity, 0.0, 1.0));
                 Task.Run(() => {
                     lock (portraitLock) {
                         try {
@@ -1277,6 +1280,8 @@ namespace OpenUtau.App.ViewModels {
                     MessageBus.Current.SendMessage(new RealCurveRefreshEvent());
                 } else if (notif is RealCurveCoverageNotification && notif.part == Part) {
                     MessageBus.Current.SendMessage(new RealCurveRefreshEvent());
+                } else if (notif is PartRenderedNotification && notif.part == Part) {
+                    MessageBus.Current.SendMessage(new NotesRefreshEvent());
                 }
             } else if (cmd is PartCommand partCommand) {
                 if (cmd is ReplacePartCommand replacePart) {

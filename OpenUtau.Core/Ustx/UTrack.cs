@@ -107,6 +107,10 @@ namespace OpenUtau.Core.Ustx {
         // Automatic breaths. BreathVoice is "" (off), "Male" or "Female".
         public string BreathVoice { get; set; } = "";
         public string BreathFrequency { get; set; } = "Sometimes";
+        // Track language override for multilingual engines (SynthV1/2, VOCALOID6/7, DiffSinger). "" = Auto/Default.
+        public string Language { get; set; } = "";
+        // Selected voice type for grouped VOCALOID7 voicebanks. "" = bank default.
+        public string VoiceType { get; set; } = "";
         private int breathStrength = 3;
         public int BreathStrength {
             get => breathStrength;
@@ -290,6 +294,21 @@ namespace OpenUtau.Core.Ustx {
             }
             if (Singer == null && !string.IsNullOrEmpty(singer)) {
                 Singer = SingerManager.Inst.GetSinger(singer);
+                // Migrate legacy VOCALOID7 IDs ("vocaloid7-<bank>-<voiceType>") to grouped bank + VoiceType.
+                if (Singer == null && singer.StartsWith("vocaloid7-", StringComparison.Ordinal)) {
+                    int lastDash = singer.LastIndexOf('-');
+                    if (lastDash > "vocaloid7-".Length) {
+                        string bankId = singer.Substring(0, lastDash);
+                        string legacyType = singer.Substring(lastDash + 1);
+                        var grouped = SingerManager.Inst.GetSinger(bankId);
+                        if (grouped is Vocaloid7.Vocaloid7Singer) {
+                            Singer = grouped;
+                            if (string.IsNullOrEmpty(VoiceType)) {
+                                VoiceType = legacyType;
+                            }
+                        }
+                    }
+                }
                 if (Singer == null) {
                     Singer = USinger.CreateMissing(singer);
                 }

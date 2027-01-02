@@ -41,8 +41,6 @@ namespace OpenUtau.App.ViewModels {
             get => sortingOrder;
             set => this.RaiseAndSetIfChanged(ref sortingOrder, value);
         }
-        // Release channel index: 0 = stable, 1 = beta, 2 = alpha.
-        [Reactive] public partial int Channel { get; set; }
         [Reactive] public partial bool PlaySineWhenNoSinger { get; set; }
 
         // Playback
@@ -95,6 +93,19 @@ namespace OpenUtau.App.ViewModels {
         }
         [Reactive] public partial bool SkipRenderingMutedTracks { get; set; }
         [Reactive] public partial bool ClearCacheOnQuit { get; set; }
+        public List<string> CacheLimitOptions { get; } = new List<string> {
+            "Unlimited",
+            "512 MB",
+            "1 GB",
+            "2 GB",
+            "4 GB",
+            "8 GB",
+            "16 GB",
+            "32 GB",
+        };
+        static readonly int[] cacheLimitValuesMB = { 0, 512, 1024, 2048, 4096, 8192, 16384, 32768 };
+        [Reactive] public partial int MaxCacheSizeIndex { get; set; }
+        [Reactive] public partial string CacheUsageText { get; set; } = string.Empty;
         public List<string> OnnxRunnerOptions { get; set; }
         [Reactive] public partial string OnnxRunner { get; set; }
         public List<GpuInfo> OnnxGpuOptions { get; set; }
@@ -111,6 +122,8 @@ namespace OpenUtau.App.ViewModels {
         // Appearance
         [Reactive] public partial string ThemeName { get; set; }
 
+        public class PortraitOpacityChangedEvent { }
+        [Reactive] public partial double PortraitOpacityPercent { get; set; }
         [Reactive] public partial double UiScale { get; set; }
         [Reactive] public partial string UiFontPath { get; set; }
         [Reactive] public partial string UiFontFamily { get; set; }
@@ -241,6 +254,7 @@ namespace OpenUtau.App.ViewModels {
             SkipRenderingMutedTracks = Preferences.Default.SkipRenderingMutedTracks;
             ThemeName = Preferences.Default.ThemeName;
             UiScale = Preferences.Default.UiScale;
+            PortraitOpacityPercent = Math.Clamp(Math.Round(Preferences.Default.PortraitOpacity * 100.0), 0, 100);
             UiFontPath = Preferences.Default.UiFontPath;
             UiFontFamily = Preferences.Default.UiFontFamily;
             UseUiFontForNotes = Preferences.Default.UseUiFontForNotes;
@@ -255,11 +269,6 @@ namespace OpenUtau.App.ViewModels {
             ShowPlaybackNoteHighlight = Preferences.Default.ShowPlaybackNoteHighlight;
             ShowPlaybackNoteBounce = Preferences.Default.ShowPlaybackNoteBounce;
             DetachPianoRoll = Preferences.Default.DetachPianoRoll;
-            Channel = Preferences.Default.Channel switch {
-                "beta" => 1,
-                "alpha" => 2,
-                _ => 0
-            };
             PlaySineWhenNoSinger = Preferences.Default.PlaySineWhenNoSinger;
             LyricsHelper = LyricsHelpers.FirstOrDefault(option => option.klass.Equals(ActiveLyricsHelper.Inst.GetPreferred()));
             LyricsHelperBrackets = Preferences.Default.LyricsHelperBrackets;
@@ -270,6 +279,9 @@ namespace OpenUtau.App.ViewModels {
             RememberVsqx = Preferences.Default.RememberVsqx;
             DefaultSnapCurve = Preferences.Default.DefaultSnapCurve;
             ClearCacheOnQuit = Preferences.Default.ClearCacheOnQuit;
+            int cacheIdx = Array.IndexOf(cacheLimitValuesMB, Preferences.Default.MaxCacheSizeMB);
+            MaxCacheSizeIndex = cacheIdx >= 0 ? cacheIdx : 3;
+            UpdateCacheUsageText();
             Wayland = Preferences.Default.UseWayland;
 
             MessageBus.Current.Listen<ThemeEditorStateChangedEvent>()
@@ -363,6 +375,13 @@ namespace OpenUtau.App.ViewModels {
                     Preferences.Save();
                     App.SetUiScale(scale);
                 });
+            this.WhenAnyValue(vm => vm.PortraitOpacityPercent)
+                .Skip(1)
+                .Subscribe(value => {
+                    Preferences.Default.PortraitOpacity = Math.Clamp(value / 100.0, 0.0, 1.0);
+                    Preferences.Save();
+                    MessageBus.Current.SendMessage(new PortraitOpacityChangedEvent());
+                });
             this.WhenAnyValue(vm => vm.UiFontPath)
                 .Skip(1)
                 .Subscribe(path => {
@@ -449,13 +468,6 @@ namespace OpenUtau.App.ViewModels {
                     Preferences.Save();
                     MessageBus.Current.SendMessage(new PianorollRefreshEvent("Attachment"));
                 });
-            PersistOn(this.WhenAnyValue(vm => vm.Channel), channel => {
-                Preferences.Default.Channel = channel switch {
-                    1 => "beta",
-                    2 => "alpha",
-                    _ => "stable"
-                };
-            });
             PersistOn(this.WhenAnyValue(vm => vm.PlaySineWhenNoSinger), playSine => {
                 Preferences.Default.PlaySineWhenNoSinger = playSine;
                 DocManager.Inst.ExecuteCmd(new ValidateProjectNotification());
@@ -511,6 +523,16 @@ namespace OpenUtau.App.ViewModels {
                 value => Preferences.Default.DefaultSnapCurve = value);
             PersistOn(this.WhenAnyValue(vm => vm.ClearCacheOnQuit),
                 value => Preferences.Default.ClearCacheOnQuit = value);
+            PersistOn(this.WhenAnyValue(vm => vm.MaxCacheSizeIndex),
+                index => {
+                    if (index >= 0 && index < cacheLimitValuesMB.Length) {
+                        Preferences.Default.MaxCacheSizeMB = cacheLimitValuesMB[index];
+                        System.Threading.Tasks.Task.Run(() => {
+                            PathManager.Inst.EnforceCacheLimit();
+                            Avalonia.Threading.Dispatcher.UIThread.Post(UpdateCacheUsageText);
+                        });
+                    }
+                });
             PersistOn(this.WhenAnyValue(vm => vm.DiffSingerSteps),
                 value => Preferences.Default.DiffSingerSteps = value);
             PersistOn(this.WhenAnyValue(vm => vm.DiffSingerStepsVariance),
@@ -622,6 +644,10 @@ namespace OpenUtau.App.ViewModels {
             Preferences.Save();
             ToolsManager.Inst.Initialize();
             this.RaisePropertyChanged(nameof(WinePath));
+        }
+
+        private void UpdateCacheUsageText() {
+            CacheUsageText = $"Current cache size: {PathManager.Inst.GetCacheSize()}. When full, oldest cached vocals are removed first.";
         }
 
         public void RefreshThemes() {

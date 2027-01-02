@@ -34,7 +34,6 @@ namespace OpenUtau.Core.Format {
 
             UProject uproject = new UProject();
             Ustx.AddDefaultExpressions(uproject);
-            uproject.RegisterExpression(new UExpressionDescriptor("opening", "ope", 0, 100, 100));
 
             string bpmPath = $"{nsPrefix}masterTrack/{nsPrefix}tempo";
             string timeSigPath = $"{nsPrefix}masterTrack/{nsPrefix}timeSig";
@@ -43,8 +42,6 @@ namespace OpenUtau.Core.Format {
             string projectnamePath = $"{nsPrefix}masterTrack/{nsPrefix}seqName";
             string projectcommentPath = $"{nsPrefix}masterTrack/{nsPrefix}comment";
             string trackPath = $"{nsPrefix}vsTrack";
-            string tracknamePath = $"{nsPrefix}{(nsPrefix == "v3:" ? "trackName" : "name")}";
-            string trackcommentPath = $"{nsPrefix}comment";
             string tracknoPath = $"{nsPrefix}{(nsPrefix == "v3:" ? "vsTrackNo" : "tNo")}";
             string partPath = $"{nsPrefix}{(nsPrefix == "v3:" ? "musicalPart" : "vsPart")}";
             string partnamePath = $"{nsPrefix}{(nsPrefix == "v3:" ? "partName" : "name")}";
@@ -57,7 +54,6 @@ namespace OpenUtau.Core.Format {
             string lyricPath = $"{nsPrefix}{(nsPrefix == "v3:" ? "lyric" : "y")}";
             string phonemePath = $"{nsPrefix}{(nsPrefix == "v3:" ? "phnms" : "p")}";
             string playtimePath = $"{nsPrefix}playTime";
-            string partstyleattrPath = $"{nsPrefix}{(nsPrefix == "v3:" ? "partStyle" : "pStyle")}/{nsPrefix}{(nsPrefix == "v3:" ? "attr" : "v")}";
             string notestyleattrPath = $"{nsPrefix}{(nsPrefix == "v3:" ? "noteStyle" : "nStyle")}/{nsPrefix}{(nsPrefix == "v3:" ? "attr" : "v")}";
 
             uproject.timeSignatures.Clear();
@@ -94,17 +90,12 @@ namespace OpenUtau.Core.Format {
 
             USinger usinger = USinger.CreateMissing("");
 
-            foreach (XmlNode track in root.SelectNodes(trackPath, nsmanager)) // track
-            {
+            foreach (XmlNode track in root.SelectNodes(trackPath, nsmanager)) {
                 UTrack utrack = new UTrack(uproject) { Singer = usinger, TrackNo = uproject.tracks.Count };
                 uproject.tracks.Add(utrack);
-
-                //utrack.Name = track.SelectSingleNode(tracknamePath, nsmanager).InnerText;
-                //utrack.Comment = track.SelectSingleNode(trackcommentPath, nsmanager).InnerText;
                 utrack.TrackNo = int.Parse(track.SelectSingleNode(tracknoPath, nsmanager).InnerText);
 
-                foreach (XmlNode part in track.SelectNodes(partPath, nsmanager)) // musical part
-                {
+                foreach (XmlNode part in track.SelectNodes(partPath, nsmanager)) {
                     UVoicePart upart = new UVoicePart();
                     uproject.parts.Add(upart);
 
@@ -114,66 +105,96 @@ namespace OpenUtau.Core.Format {
                     upart.Duration = int.Parse(part.SelectSingleNode(playtimePath, nsmanager).InnerText);
                     upart.trackNo = utrack.TrackNo;
 
-                    var pitList = new List<Tuple<int, int>>();
-                    var pbsList = new List<Tuple<int, int>>();
-                    int? lastT = null;
-                    int? lastV = null;
+                    var pitList = new List<(int t, int v)>();
+                    var pbsList = new List<(int t, int v)>();
+                    var ccCurves = new Dictionary<string, List<(int t, int v)>>();
+
+                    void AddCc(string abbr, int t, int mappedVal) {
+                        if (!ccCurves.TryGetValue(abbr, out var list)) {
+                            ccCurves[abbr] = list = new List<(int t, int v)>();
+                        }
+                        list.Add((t, mappedVal));
+                    }
+
                     foreach (XmlNode ctrlPt in part.SelectNodes($"{nsPrefix}{(nsPrefix == "v3:" ? "mCtrl" : "cc")}", nsmanager)) {
                         var t = int.Parse(ctrlPt.SelectSingleNode($"{nsPrefix}{(nsPrefix == "v3:" ? "posTick" : "t")}", nsmanager).InnerText);
                         var valNode = ctrlPt.SelectSingleNode($"{nsPrefix}{(nsPrefix == "v3:" ? "attr" : "v")}", nsmanager);
-                        // type of controller
-                        // D: DYN, [0,128), default: 64
-                        // S: PBS, [0,24], default: 2.
-                        // P: PIT, [-8192,8192), default: 0
-                        // Pitch curve is calculated by multiplying PIT with PBS, max/min PIT shifts pitch by {PBS} semitones.
                         var type = valNode.Attributes["id"].Value;
                         var v = int.Parse(valNode.InnerText);
-                        if (type == "DYN" || type == "D") {
-                            v -= 64;
-                            v = (int)(v < 0 ? v / 64.0 * 240 : v / 63.0 * 120);
-                            var curve = GetCurve(uproject, upart, Ustx.DYN);
-                            curve.Set(t, v, lastT ?? t, lastV ?? 0);
-                            lastT = t;
-                            lastV = v;
-                        } else if (type == "PBS" || type == "S") {
-                            pbsList.Add(new Tuple<int, int>(t, v));
-                        } else if (type == "PIT" || type == "P") {
-                            pitList.Add(new Tuple<int, int>(t, v));
+                        switch (type) {
+                            case "DYN":
+                            case "D": {
+                                int d = v - 64;
+                                int mapped = (int)(d < 0 ? d / 64.0 * 240 : d / 63.0 * 120);
+                                AddCc(Ustx.DYN, t, Math.Clamp(mapped, -240, 120));
+                                break;
+                            }
+                            case "BRE":
+                            case "B": {
+                                int mapped = (int)Math.Round((v - 64) / 64.0 * 100.0);
+                                AddCc(Ustx.BREC, t, Math.Clamp(mapped, -100, 100));
+                                break;
+                            }
+                            case "BRI":
+                            case "R": {
+                                int mapped = (int)Math.Round((v - 64) / 64.0 * 100.0);
+                                AddCc(Ustx.BRIC, t, Math.Clamp(mapped, -100, 100));
+                                break;
+                            }
+                            case "CLE":
+                            case "C": {
+                                int mapped = (int)Math.Round((v - 64) / 64.0 * 100.0);
+                                AddCc(Ustx.CLRC, t, Math.Clamp(mapped, -100, 100));
+                                break;
+                            }
+                            case "GEN":
+                            case "G": {
+                                int mapped = (int)Math.Round((v - 64) / 64.0 * 100.0);
+                                AddCc(Ustx.GENC, t, Math.Clamp(mapped, -100, 100));
+                                break;
+                            }
+                            case "OPE":
+                            case "O": {
+                                AddCc(Ustx.OPE, t, Math.Clamp(v, 0, 127));
+                                break;
+                            }
+                            case "GWL":
+                            case "W": {
+                                int mapped = (int)Math.Round(v / 127.0 * 100.0);
+                                AddCc(Ustx.GRWC, t, Math.Clamp(mapped, 0, 100));
+                                break;
+                            }
+                            case "PBS":
+                            case "S":
+                                pbsList.Add((t, v));
+                                break;
+                            case "PIT":
+                            case "P":
+                                pitList.Add((t, v));
+                                break;
                         }
                     }
-                    if (lastV.HasValue) {
-                        GetCurve(uproject, upart, Ustx.DYN).Set(upart.Duration, lastV ?? 0, lastT ?? 0, 0);
+
+                    // Write all preserved CC curves using VSQx step-hold semantics.
+                    foreach (var kv in ccCurves) {
+                        WriteStepCurve(uproject, upart, kv.Key, kv.Value);
                     }
 
-                    // Make sure that points are ordered by time
+                    // Preserve exact pitch bend (PIT * PBS -> PITD cents).
                     const int pbsDefaultVal = 2;
-                    pbsList.Sort((tuple1, tuple2) => tuple1.Item1.CompareTo(tuple2.Item1));
-                    pitList.Sort((tuple1, tuple2) => tuple1.Item1.CompareTo(tuple2.Item1));
-
-                    lastT = null;
-                    lastV = null;
+                    pbsList.Sort((a, b) => a.t.CompareTo(b.t));
+                    pitList.Sort((a, b) => a.t.CompareTo(b.t));
+                    var pitPoints = new List<(int t, int pit)>();
                     foreach (var pt in pitList) {
-                        var t = pt.Item1;
-                        var v = pt.Item2 < 0 ? pt.Item2 / 8192f : pt.Item2 / 8191f;
-                        var semitone = pbsList.FindLast(tuple => tuple.Item1 <= t)?.Item2 ?? pbsDefaultVal;
-                        var pit = (int)Math.Round(v * semitone * 100);
-                        if (Math.Abs(pit) > 1200) {
-                            // Exceed OpenUTAU's limit. clip value
-                            pit = Math.Sign(pit) * 1200;
+                        var v = pt.v < 0 ? pt.v / 8192f : pt.v / 8191f;
+                        var semitone = pbsList.LastOrDefault(p => p.t <= pt.t).v;
+                        if (semitone == 0 && !pbsList.Any(p => p.t <= pt.t)) {
+                            semitone = pbsDefaultVal;
                         }
-                        if (t > 0 && lastV.HasValue) {
-                            // Mimic Vsqx's Hold property
-                            GetCurve(uproject, upart, Ustx.PITD).Set(t - UCurve.interval, lastV.Value, lastT ?? t, 0);
-                            GetCurve(uproject, upart, Ustx.PITD).Set(t, pit, t - UCurve.interval, 0);
-                        } else {
-                            GetCurve(uproject, upart, Ustx.PITD).Set(t, pit, lastT ?? t, 0);
-                        }
-                        lastT = t;
-                        lastV = pit;
+                        var pit = Math.Clamp((int)Math.Round(v * semitone * 100), -1200, 1200);
+                        pitPoints.Add((pt.t, pit));
                     }
-                    if (lastV.HasValue) {
-                        GetCurve(uproject, upart, Ustx.PITD).Set(upart.Duration, lastV ?? 0, lastT ?? 0, 0);
-                    }
+                    WriteStepCurve(uproject, upart, Ustx.PITD, pitPoints);
 
                     foreach (XmlNode note in part.SelectNodes(notePath, nsmanager)) {
                         UNote unote = uproject.CreateNote();
@@ -184,6 +205,13 @@ namespace OpenUtau.Core.Format {
                         unote.lyric = note.SelectSingleNode(lyricPath, nsmanager).InnerText;
                         if (unote.lyric == "-") {
                             unote.lyric = "+~";
+                        } else {
+                            var phNode = note.SelectSingleNode(phonemePath, nsmanager);
+                            string ph = phNode?.InnerText?.Trim() ?? string.Empty;
+                            bool locked = phNode?.Attributes?["lock"]?.Value == "1";
+                            if (locked && !string.IsNullOrEmpty(ph)) {
+                                unote.lyric = $"{unote.lyric}[{ph}]";
+                            }
                         }
 
                         unote.phonemeExpressions.Add(new UExpression(Ustx.VEL) {
@@ -191,16 +219,22 @@ namespace OpenUtau.Core.Format {
                             value = int.Parse(note.SelectSingleNode(velocityPath, nsmanager).InnerText) * 100 / 64,
                         });
                         foreach (XmlNode notestyle in note.SelectNodes(notestyleattrPath, nsmanager)) {
-                            if (notestyle.Attributes["id"].Value == "accent") {
+                            string id = notestyle.Attributes["id"].Value;
+                            int val = int.Parse(notestyle.InnerText);
+                            if (id == "accent") {
                                 unote.phonemeExpressions.Add(new UExpression(Ustx.ATK) {
                                     index = 0,
-                                    value = int.Parse(notestyle.InnerText) * 2,
+                                    value = Math.Clamp(val * 2, 0, 200),
                                 });
-                            } else if (notestyle.Attributes["id"].Value == "decay") {
+                            } else if (id == "decay") {
                                 unote.phonemeExpressions.Add(new UExpression(Ustx.DEC) {
                                     index = 0,
-                                    // V4 default is 50. Translate it to no effect in OU. V4 dec 100 roughly maps to OU 50.
-                                    value = Math.Max(0, int.Parse(notestyle.InnerText) - 50),
+                                    value = Math.Clamp(Math.Max(0, val - 50), 0, 100),
+                                });
+                            } else if (id == "opening") {
+                                unote.phonemeExpressions.Add(new UExpression(Ustx.OPE) {
+                                    index = 0,
+                                    value = Math.Clamp(val, 0, 127),
                                 });
                             }
                         }
@@ -217,6 +251,32 @@ namespace OpenUtau.Core.Format {
             uproject.AfterLoad();
             uproject.ValidateFull();
             return uproject;
+        }
+
+        private static void WriteStepCurve(UProject uproject, UVoicePart upart, string abbr, List<(int t, int v)> points) {
+            if (points.Count == 0) {
+                return;
+            }
+            var curve = GetCurve(uproject, upart, abbr);
+            if (curve == null) {
+                return;
+            }
+            points.Sort((a, b) => a.t.CompareTo(b.t));
+            int? lastT = null;
+            int? lastV = null;
+            foreach (var (t, v) in points) {
+                if (t > 0 && lastV.HasValue && lastT.HasValue && t - UCurve.interval > lastT.Value) {
+                    curve.Set(t - UCurve.interval, lastV.Value, lastT.Value, 0);
+                    curve.Set(t, v, t - UCurve.interval, 0);
+                } else {
+                    curve.Set(t, v, lastT ?? t, 0);
+                }
+                lastT = t;
+                lastV = v;
+            }
+            if (lastV.HasValue && lastT.HasValue && upart.Duration > lastT.Value) {
+                curve.Set(upart.Duration, lastV.Value, lastT.Value, 0);
+            }
         }
 
         private static UCurve GetCurve(UProject uproject, UVoicePart upart, string abbr) {

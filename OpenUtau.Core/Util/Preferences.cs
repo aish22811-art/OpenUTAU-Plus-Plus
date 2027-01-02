@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -54,6 +54,92 @@ namespace OpenUtau.Core.Util {
         public static void SetSingerSearchPaths(List<string> paths) {
             Default.SingerSearchPaths = new List<string>(paths);
             Save();
+        }
+
+        public static class ResourceCategories {
+            public const string Utau = "utau";
+            public const string DiffSinger = "diffsinger";
+            public const string Voicevox = "voicevox";
+            public const string DeepVocal = "deepvocal";
+            public const string SynthV = "synthv";
+            public const string SynthVStn = "synthv_stn";
+            public const string SynthV1 = "synthv1";
+            public const string SynthV2 = "synthv2";
+            public const string SynthVFlat = "synthv_flat";
+            public const string Vocaloid2 = "vocaloid2";
+            public const string Vocaloid345 = "vocaloid345";
+            public const string Vocaloid6 = "vocaloid6";
+            public const string Vocaloid7 = "vocaloid7";
+            public const string Vocaloid6Models = "vocaloid6_models";
+            public const string Vocaloid7Models = "vocaloid7_models";
+            public const string SynthVDurationModels = "synthv_duration_models";
+            public const string SynthVFlatModels = "synthv_flat_models";
+            public const string SynthVClfData = "synthv_clf_data";
+            public const string SynthVClfData2 = "synthv_clf_data2";
+            public const string ResamplersWavetools = "resamplers_wavtools";
+        }
+
+        private static List<string> GetResourceListRef(string category) {
+            return category switch {
+                ResourceCategories.Utau => Default.UtauPaths ??= new List<string>(),
+                ResourceCategories.DiffSinger => Default.DiffSingerPaths ??= new List<string>(),
+                ResourceCategories.Voicevox => Default.VoicevoxPaths ??= new List<string>(),
+                ResourceCategories.DeepVocal => Default.DeepVocalPaths ??= new List<string>(),
+                ResourceCategories.SynthV => Default.SynthVPaths ??= new List<string>(),
+                ResourceCategories.SynthVStn => Default.SynthVStnPaths ??= new List<string>(),
+                ResourceCategories.SynthV1 => Default.SynthV1Paths ??= new List<string>(),
+                ResourceCategories.SynthV2 => Default.SynthV2Paths ??= new List<string>(),
+                ResourceCategories.SynthVFlat => Default.SynthVFlatPaths ??= new List<string>(),
+                ResourceCategories.Vocaloid2 => Default.Vocaloid2Paths ??= new List<string>(),
+                ResourceCategories.Vocaloid345 => Default.Vocaloid345Paths ??= new List<string>(),
+                ResourceCategories.Vocaloid6 => Default.Vocaloid6Paths ??= new List<string>(),
+                ResourceCategories.Vocaloid7 => Default.Vocaloid7Paths ??= new List<string>(),
+                ResourceCategories.Vocaloid6Models => Default.Vocaloid6ModelPaths ??= new List<string>(),
+                ResourceCategories.Vocaloid7Models => Default.Vocaloid7ModelPaths ??= new List<string>(),
+                ResourceCategories.SynthVDurationModels => Default.SynthVDurationModelPaths ??= new List<string>(),
+                ResourceCategories.SynthVFlatModels => Default.SynthVFlatModelPaths ??= new List<string>(),
+                ResourceCategories.SynthVClfData => Default.SynthVClfDataPaths ??= new List<string>(),
+                ResourceCategories.SynthVClfData2 => Default.SynthVClfData2Paths ??= new List<string>(),
+                ResourceCategories.ResamplersWavetools => Default.ResamplerWavtoolPaths ??= new List<string>(),
+                _ => null,
+            };
+        }
+
+        public static List<string> GetResourcePaths(string category) {
+            var list = GetResourceListRef(category);
+            return list == null ? new List<string>() : new List<string>(list);
+        }
+
+        public static bool AddResourcePath(string category, string path) {
+            if (string.IsNullOrWhiteSpace(path)) {
+                return false;
+            }
+            var list = GetResourceListRef(category);
+            if (list == null) {
+                return false;
+            }
+            string normalized = path.Trim();
+            var comparer = OS.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+            if (list.Contains(normalized, comparer)) {
+                return false;
+            }
+            list.Add(normalized);
+            Save();
+            return true;
+        }
+
+        public static bool RemoveResourcePath(string category, string path) {
+            var list = GetResourceListRef(category);
+            if (list == null || string.IsNullOrWhiteSpace(path)) {
+                return false;
+            }
+            var comparison = OS.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            int removed = list.RemoveAll(p => string.Equals(p, path, comparison));
+            if (removed > 0) {
+                Save();
+                return true;
+            }
+            return false;
         }
 
         public static void AddRecentFileIfEnabled(string filePath){
@@ -148,6 +234,33 @@ namespace OpenUtau.Core.Util {
                         .Where(s => !string.IsNullOrWhiteSpace(s))
                         .ToList()
                         ?? new List<string>();
+                    var pathComparer = OS.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+                    static List<string> CleanPaths(List<string> items, StringComparer comparer) =>
+                        items?.Where(s => !string.IsNullOrWhiteSpace(s))
+                            .Select(s => s.Trim())
+                            .Distinct(comparer)
+                            .ToList()
+                        ?? new List<string>();
+                    Default.UtauPaths = CleanPaths(Default.UtauPaths, pathComparer);
+                    Default.DiffSingerPaths = CleanPaths(Default.DiffSingerPaths, pathComparer);
+                    Default.VoicevoxPaths = CleanPaths(Default.VoicevoxPaths, pathComparer);
+                    Default.DeepVocalPaths = CleanPaths(Default.DeepVocalPaths, pathComparer);
+                    Default.SynthVPaths = CleanPaths(Default.SynthVPaths, pathComparer);
+                    Default.SynthVStnPaths = CleanPaths(Default.SynthVStnPaths, pathComparer);
+                    Default.SynthV1Paths = CleanPaths(Default.SynthV1Paths, pathComparer);
+                    Default.SynthV2Paths = CleanPaths(Default.SynthV2Paths, pathComparer);
+                    Default.SynthVFlatPaths = CleanPaths(Default.SynthVFlatPaths, pathComparer);
+                    Default.SynthVDurationModelPaths = CleanPaths(Default.SynthVDurationModelPaths, pathComparer);
+                    Default.SynthVFlatModelPaths = CleanPaths(Default.SynthVFlatModelPaths, pathComparer);
+                    Default.SynthVClfDataPaths = CleanPaths(Default.SynthVClfDataPaths, pathComparer);
+                    Default.SynthVClfData2Paths = CleanPaths(Default.SynthVClfData2Paths, pathComparer);
+                    Default.Vocaloid2Paths = CleanPaths(Default.Vocaloid2Paths, pathComparer);
+                    Default.Vocaloid345Paths = CleanPaths(Default.Vocaloid345Paths, pathComparer);
+                    Default.Vocaloid6Paths = CleanPaths(Default.Vocaloid6Paths, pathComparer);
+                    Default.Vocaloid7Paths = CleanPaths(Default.Vocaloid7Paths, pathComparer);
+                    Default.Vocaloid6ModelPaths = CleanPaths(Default.Vocaloid6ModelPaths, pathComparer);
+                    Default.Vocaloid7ModelPaths = CleanPaths(Default.Vocaloid7ModelPaths, pathComparer);
+                    Default.ResamplerWavtoolPaths = CleanPaths(Default.ResamplerWavtoolPaths, pathComparer);
                 } else {
                     Reset();
                 }
@@ -169,33 +282,52 @@ namespace OpenUtau.Core.Util {
         [Serializable]
         public class SerializablePreferences {
             public WindowSize MainWindowSize = new WindowSize();
+            public double SidePanelWidth = 260;
             public WindowSize PianorollWindowSize = new WindowSize();
             public WindowSize MixerWindowSize = new WindowSize();
             public int UndoLimit = 100;
             public List<string> SingerSearchPaths = new List<string>();
+            // OpenUTAU++ Resources tab: user-added custom folder paths (multiple allowed per category).
+            public List<string> UtauPaths = new List<string>();
+            public List<string> DiffSingerPaths = new List<string>();
+            public List<string> VoicevoxPaths = new List<string>();
+            public List<string> DeepVocalPaths = new List<string>();
+            public List<string> SynthVPaths = new List<string>();
+            public List<string> SynthVStnPaths = new List<string>();
+            public List<string> SynthV1Paths = new List<string>();
+            public List<string> SynthV2Paths = new List<string>();
+            public List<string> SynthVFlatPaths = new List<string>();
+            public List<string> Vocaloid2Paths = new List<string>();
+            public List<string> Vocaloid345Paths = new List<string>();
+            public List<string> Vocaloid6Paths = new List<string>();
+            public List<string> Vocaloid7Paths = new List<string>();
+            public List<string> Vocaloid6ModelPaths = new List<string>();
+            public List<string> Vocaloid7ModelPaths = new List<string>();
+            public List<string> SynthVDurationModelPaths = new List<string>();
+            public List<string> SynthVFlatModelPaths = new List<string>();
+            public List<string> SynthVClfDataPaths = new List<string>();
+            public List<string> SynthVClfData2Paths = new List<string>();
+            public List<string> ResamplerWavtoolPaths = new List<string>();
             public string PlaybackDevice = string.Empty;
             public int PlaybackDeviceNumber;
             public int? PlaybackDeviceIndex;
             public bool ShowPrefs = true;
             public bool ShowTips = true;
             public string ThemeName = "Light";
+            public double PortraitOpacity = 0.67;
             public string UiFontPath = string.Empty;
             public string UiFontFamily = string.Empty;
             public bool UseUiFontForNotes = false;
             public int DegreeStyle;
             public bool UseTrackColor = false;
             public bool ClearCacheOnQuit = false;
+            /// <summary>Maximum disk cache size in MB (0 = unlimited). Oldest files are removed first when full.</summary>
+            public int MaxCacheSizeMB = 2048;
             public bool PreRender = true;
             public int NumRenderThreads = 2;
             public string DefaultRenderer = string.Empty;
             public int WorldlineR = 0;
             public string OnnxRunner = string.Empty;
-            /// <summary>VOCALOID editor install folder (contains VOCALOID6Plugin.dll). Empty = auto-detect.</summary>
-            public string VocaloidInstallDir = string.Empty;
-            /// <summary>VOCALOID expression library folder. Empty = auto-detect.</summary>
-            public string VocaloidExplibDir = string.Empty;
-            /// <summary>Path to OpenUtau.Vocaloid.Host.exe. Empty = &lt;app&gt;\Vocaloid\OpenUtau.Vocaloid.Host.exe.</summary>
-            public string VocaloidHostPath = string.Empty;
             /// <summary>CeVIO AI install folder (contains CeVIO.Song.dll). Empty = auto-detect.</summary>
             public string CevioInstallDir = string.Empty;
             /// <summary>Path to OpenUtau.CeVIO.Host.exe. Empty = &lt;app&gt;\CeVIO\OpenUtau.CeVIO.Host.exe.</summary>
@@ -208,8 +340,10 @@ namespace OpenUtau.Core.Util {
             public string Vocaloid6Dir = string.Empty;
             /// <summary>Folder holding G2PAManager_ENG.dll, for English lyrics. Empty = the VOCALOID6 folder above the bank.</summary>
             public string Vocaloid6NativeDir = string.Empty;
-            /// <summary>Search every drive for VOCALOID6 voices without a .vmanifest at startup.</summary>
-            public bool Vocaloid6ScanDrives = true;
+            /// <summary>Search every drive for VOCALOID6 voices without a .vmanifest at startup (off by default).</summary>
+            public bool Vocaloid6ScanDrives = false;
+            /// <summary>Extra folder of SynthV voices. &lt;Singers&gt;\SynthV is always searched.</summary>
+            public string SynthVDir = string.Empty;
             // OpenUTAU++: set once AutoDetectLegacySingers() has run, so it only scans once.
             public bool LegacySingersScanDone = false;
             public int OnnxGpu = 0;

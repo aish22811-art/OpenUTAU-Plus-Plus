@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:system="clr-namespace:System;assembly=mscorlib"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
@@ -858,6 +858,29 @@ Warning: this option removes custom presets.</system:String>
   <system:String x:Key="prefs.paths.detect">Detect</system:String>
   <system:String x:Key="prefs.paths.loaddeepfolders">Load all depth folders</system:String>
   <system:String x:Key="prefs.paths.singer">Singer Path</system:String>
+  <system:String x:Key="prefs.resources">Resources</system:String>
+  <system:String x:Key="prefs.resources.addfolder">+ Add Folder</system:String>
+  <system:String x:Key="prefs.resources.default">Default</system:String>
+  <system:String x:Key="prefs.resources.models">Models</system:String>
+  <system:String x:Key="prefs.resources.resamplerswavetools">Resamplers and Wavetools</system:String>
+  <system:String x:Key="prefs.resources.refresh">Reload Singers &amp; Tools</system:String>
+  <system:String x:Key="prefs.resources.utau">UTAU</system:String>
+  <system:String x:Key="prefs.resources.diffsinger">DiffSinger</system:String>
+  <system:String x:Key="prefs.resources.voicevox">VOICEVOX</system:String>
+  <system:String x:Key="prefs.resources.deepvocal">DeepVocal</system:String>
+  <system:String x:Key="prefs.resources.synthv">Synthesizer V</system:String>
+  <system:String x:Key="prefs.resources.synthvstn">SynthV (STN)</system:String>
+  <system:String x:Key="prefs.resources.synthv1">SynthV1 (STN &amp; AI1)</system:String>
+  <system:String x:Key="prefs.resources.synthv2">SynthV2 (STN &amp; AI2)</system:String>
+  <system:String x:Key="prefs.resources.synthvflat">SynthV Flat</system:String>
+  <system:String x:Key="prefs.resources.synthvdurationmodels">Duration (SynthV)</system:String>
+  <system:String x:Key="prefs.resources.synthvflatmodels">Models (SynthV Flat)</system:String>
+  <system:String x:Key="prefs.resources.synthvclfdata">clf-data (SynthV1)</system:String>
+  <system:String x:Key="prefs.resources.synthvclfdata2">clf-data2 (SynthV2)</system:String>
+  <system:String x:Key="prefs.resources.vocaloid2">VOCALOID2</system:String>
+  <system:String x:Key="prefs.resources.vocaloid345">VOCALOID345</system:String>
+  <system:String x:Key="prefs.resources.vocaloid6">VOCALOID6</system:String>
+  <system:String x:Key="prefs.resources.vocaloid7">VOCALOID7</system:String>
   <system:String x:Key="prefs.placeholdertext.none">(None)</system:String>
   <system:String x:Key="prefs.playback">Playback</system:String>
   <system:String x:Key="prefs.playback.autoscroll">Auto-Scroll</system:String>

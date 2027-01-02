@@ -111,7 +111,7 @@ namespace OpenUtau.App.ViewModels {
     public partial class SingerFlyoutViewModel : ViewModelBase, ICmdSubscriber {
         /// <summary>Singer types in the order the flyout's sections use them.</summary>
         static readonly USingerType[] TypeOrder = {
-            USingerType.Classic, USingerType.DiffSinger, USingerType.Enunu, USingerType.Voicevox, USingerType.Vogen, USingerType.Vocaloid, USingerType.CeVIO, USingerType.Vocaloid7, USingerType.Vocaloid6,
+            USingerType.Classic, USingerType.DiffSinger, USingerType.Enunu, USingerType.Voicevox, USingerType.Vogen, USingerType.CeVIO, USingerType.Vocaloid7, USingerType.Vocaloid6, USingerType.VOCALOID345, USingerType.DeepVocal, USingerType.SynthV1, USingerType.SynthV2, USingerType.SynthVFlat,
         };
 
         [Reactive] public partial IReadOnlyList<SingerTileViewModel> Tiles { get; set; } = Array.Empty<SingerTileViewModel>();

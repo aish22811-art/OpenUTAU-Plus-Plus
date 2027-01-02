@@ -259,7 +259,6 @@
           <MenuItem Classes="context" Header="{DynamicResource tracks.duplicatesettings}" Command="{Binding DuplicateSettings}"/>
           <MenuItem Classes="context" Header="{DynamicResource dialogs.voicecolorremapping}" Command="{Binding VoiceColorRemapping}"/>
           <Separator/>
-          <MenuItem Classes="context" Header="{DynamicResource tracks.unison}" Command="{Binding OpenUnisonDialog}"/>
           <MenuItem Classes="context" Header="{DynamicResource tracks.smartbreaths}" Command="{Binding OpenSmartBreathsDialog}"/>
           <MenuItem Classes="context" Header="{DynamicResource tracks.mixfx}" Command="{Binding OpenMixFxDialog}"/>
         </ContextMenu>

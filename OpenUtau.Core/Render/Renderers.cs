@@ -16,20 +16,28 @@ namespace OpenUtau.Core.Render {
         public const string VOGEN = "VOGEN";
         public const string DIFFSINGER = "DIFFSINGER";
         public const string VOICEVOX = "VOICEVOX";
-        public const string VOCALOID = "VOCALOID";
         public const string CEVIO = "CEVIO";
         public const string VOCALOID7 = "VOCALOID7";
         public const string VOCALOID6 = "VOCALOID6";
+        public const string VOCALOID345 = "VOCALOID345";
+        public const string DEEPVOCAL = "DEEPVOCAL";
+        public const string SYNTHV1 = "SYNTHV1";
+        public const string SYNTHV2 = "SYNTHV2";
+        public const string SVFLAT = "SVFLAT";
 
         static readonly string[] classicRenderers = new[] { WORLDLINE_R, WORLDLINE_R11, CLASSIC };
         static readonly string[] enunuRenderers = new[] { ENUNU };
         static readonly string[] vogenRenderers = new[] { VOGEN };
         static readonly string[] diffSingerRenderers = new[] { DIFFSINGER };
         static readonly string[] voicevoxRenderers = new[] { VOICEVOX };
-        static readonly string[] vocaloidRenderers = new[] { VOCALOID };
         static readonly string[] cevioRenderers = new[] { CEVIO };
         static readonly string[] vocaloid7Renderers = new[] { VOCALOID7 };
         static readonly string[] vocaloid6Renderers = new[] { VOCALOID6 };
+        static readonly string[] vocaloid345Renderers = new[] { VOCALOID345 };
+        static readonly string[] synthV1Renderers = new[] { SYNTHV1 };
+        static readonly string[] synthV2Renderers = new[] { SYNTHV2 };
+        static readonly string[] svFlatRenderers = new[] { SVFLAT };
+        static readonly string[] deepVocalRenderers = new[] { DEEPVOCAL };
         static readonly string[] noRenderers = new string[0];
 
         public static string[] GetSupportedRenderers(USingerType singerType) {
@@ -44,14 +52,22 @@ namespace OpenUtau.Core.Render {
                     return diffSingerRenderers;
                 case USingerType.Voicevox:
                     return voicevoxRenderers;
-                case USingerType.Vocaloid:
-                    return vocaloidRenderers;
                 case USingerType.CeVIO:
                     return cevioRenderers;
                 case USingerType.Vocaloid6:
                     return vocaloid6Renderers;
+                case USingerType.VOCALOID345:
+                    return vocaloid345Renderers;
                 case USingerType.Vocaloid7:
                     return vocaloid7Renderers;
+                case USingerType.SynthV1:
+                    return synthV1Renderers;
+                case USingerType.SynthV2:
+                    return synthV2Renderers;
+                case USingerType.SynthVFlat:
+                    return svFlatRenderers;
+                case USingerType.DeepVocal:
+                    return deepVocalRenderers;
                 default:
                     return noRenderers;
             }
@@ -93,12 +109,20 @@ namespace OpenUtau.Core.Render {
                 return new DiffSinger.DiffSingerRenderer();
             } else if (renderer == VOICEVOX) {
                 return new Voicevox.VoicevoxRenderer();
-            } else if (renderer == VOCALOID) {
-                return new Vocaloid.VocaloidRenderer();
             } else if (renderer == CEVIO) {
                 return new CeVIO.CevioRenderer();
             } else if (renderer == VOCALOID6) {
                 return new Vocaloid6.Vocaloid6Renderer();
+            } else if (renderer == SYNTHV1) {
+                return new SynthV.SynthV1Renderer();
+            } else if (renderer == SYNTHV2) {
+                return new SynthV.SynthV2Renderer();
+            } else if (renderer == SVFLAT) {
+                return new SynthV.SynthVFlatRenderer();
+            } else if (renderer == DEEPVOCAL) {
+                return new DeepVocal.DeepVocalRenderer();
+            } else if (renderer == VOCALOID345) {
+                return new OpenUtau.Core.VOCALOID345.VOCALOID345Renderer();
             } else if (renderer == VOCALOID7) {
                 return new Vocaloid7.Vocaloid7Renderer();
             }

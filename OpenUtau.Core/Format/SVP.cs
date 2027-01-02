@@ -36,6 +36,51 @@ namespace OpenUtau.Core.Format {
             return 0;
         }
 
+        private static string ToLangCode(string lang) {
+            if (string.IsNullOrWhiteSpace(lang)) return string.Empty;
+            return lang.Trim().ToLowerInvariant() switch {
+                "japanese" or "ja" or "jp" => "ja",
+                "english" or "en" => "en",
+                "mandarin" or "chinese" or "zh" or "cn" => "zh",
+                "cantonese" or "yue" => "yue",
+                "korean" or "ko" => "ko",
+                "spanish" or "es" => "es",
+                "french" or "fr" => "fr",
+                "german" or "de" => "de",
+                "italian" or "it" => "it",
+                "portuguese" or "pt" => "pt",
+                "vietnamese" or "vi" => "vi",
+                var other => other,
+            };
+        }
+
+        private static (double pitch, double timbre, double pronun, bool isObject) ParseVocalModeComponents(JsonNode token) {
+            if (token == null) return (0, 0, 0, false);
+            if (token.GetValueKind() == JsonValueKind.Object) {
+                return (
+                    token["pitch"]?.GetValue<double>() ?? 0,
+                    token["timbre"]?.GetValue<double>() ?? 0,
+                    token["pronunciation"]?.GetValue<double>() ?? 0,
+                    true);
+            }
+            if (token.GetValueKind() == JsonValueKind.Number) {
+                double v = token.GetValue<double>();
+                return (v, v, v, false);
+            }
+            return (0, 0, 0, false);
+        }
+
+        private static void RecordModeValue(
+            Dictionary<string, List<(double x, double y)>> curves,
+            string abbr, double x0, double x1, double val) {
+            if (!curves.TryGetValue(abbr, out var list)) {
+                list = new List<(double x, double y)>();
+                curves[abbr] = list;
+            }
+            list.Add((x0, val));
+            list.Add((x1, val));
+        }
+
         private static UProject ConvertToUstx(SVPProject svpProject, string svpFilePath, bool isSv2) {
             var project = new UProject();
             Ustx.AddDefaultExpressions(project);
@@ -43,8 +88,8 @@ namespace OpenUtau.Core.Format {
             project.RegisterExpression(new UExpressionDescriptor("tension (curve)", Ustx.TENC, -100, 100, 0) { type = UExpressionType.Curve });
             project.RegisterExpression(new UExpressionDescriptor("breathiness (curve)", Ustx.BREC, -100, 100, 0) { type = UExpressionType.Curve });
             project.RegisterExpression(new UExpressionDescriptor("gender (curve)", Ustx.GENC, -100, 100, 0) { type = UExpressionType.Curve });
-            project.RegisterExpression(new UExpressionDescriptor("voicing (curve)", Ustx.VOIC, -100, 100, 0) { type = UExpressionType.Curve });
-            project.RegisterExpression(new UExpressionDescriptor("tone shift (curve)", Ustx.SHFC, -100, 100, 0) { type = UExpressionType.Curve });
+            project.RegisterExpression(new UExpressionDescriptor("voicing (curve)", Ustx.VOIC, 0, 100, 100) { type = UExpressionType.Curve });
+            project.RegisterExpression(new UExpressionDescriptor("tone shift (curve)", Ustx.SHFC, -1200, 1200, 0) { type = UExpressionType.Curve });
             if (isSv2) {
                 project.RegisterExpression(new UExpressionDescriptor("mouth opening (curve)", "opec", -100, 100, 0) { type = UExpressionType.Curve });
             }
@@ -134,6 +179,14 @@ namespace OpenUtau.Core.Format {
                     if (string.IsNullOrWhiteSpace(singerName) && reference.database != null && !string.IsNullOrWhiteSpace(reference.database.name)) {
                         singerName = reference.database.name;
                     }
+                    if (string.IsNullOrWhiteSpace(track.Language) && reference.database != null) {
+                        string dbLang = !string.IsNullOrWhiteSpace(reference.database.languageOverride)
+                            ? reference.database.languageOverride
+                            : reference.database.language;
+                        if (!string.IsNullOrWhiteSpace(dbLang)) {
+                            track.Language = ToLangCode(dbLang);
+                        }
+                    }
 
                     SVPGroup group = null;
                     if (!string.IsNullOrEmpty(reference.groupID) && libraryGroups.TryGetValue(reference.groupID, out var libGrp)) group = libGrp;
@@ -184,6 +237,7 @@ namespace OpenUtau.Core.Format {
                             if (tickOff > maxNoteEnd) maxNoteEnd = tickOff;
 
                             var note = project.CreateNote(svpNote.pitch + pitchOffset, tickOn, duration);
+                            note.tuning = svpNote.detune;
                             note.lyric = string.IsNullOrEmpty(svpNote.lyrics) ? "a" : svpNote.lyrics;
 
                             if (svpNote.instantMode.HasValue && !svpNote.instantMode.Value) {
@@ -211,6 +265,9 @@ namespace OpenUtau.Core.Format {
                             note.vibrato.length = 0;
 
                             var activeAttrs = svpNote.attributes ?? svpNote.systemAttributes;
+                            if (!string.IsNullOrWhiteSpace(activeAttrs?.languageOverride)) {
+                                note.language = ToLangCode(activeAttrs.languageOverride);
+                            }
                             var voice = reference.voice;
 
                             double? dF0Vbr = activeAttrs?.dF0Vbr ?? voice?.dF0Vbr;
@@ -251,10 +308,14 @@ namespace OpenUtau.Core.Format {
                             if (activeAttrs?.vocalModeParams != null) {
                                 foreach (var kvp in activeAttrs.vocalModeParams) {
                                     string modeName = kvp.Key;
-                                    if (!grpModes.ContainsKey(modeName)) grpModes[modeName] = new List<(double x, double y)>();
-                                    double staticValue = ParseVocalModeParam(kvp.Value);
-                                    grpModes[modeName].Add((tickOn, staticValue));
-                                    grpModes[modeName].Add((tickOff, staticValue));
+                                    var comp = ParseVocalModeComponents(kvp.Value);
+                                    if (comp.isObject) {
+                                        RecordModeValue(grpModes, SynthV.SynthVRenderer.VocalModePitchAbbr(modeName), tickOn, tickOff, comp.pitch);
+                                        RecordModeValue(grpModes, SynthV.SynthVRenderer.VocalModeTimbreAbbr(modeName), tickOn, tickOff, comp.timbre);
+                                        RecordModeValue(grpModes, SynthV.SynthVRenderer.VocalModePronunAbbr(modeName), tickOn, tickOff, comp.pronun);
+                                    } else {
+                                        RecordModeValue(grpModes, SynthV.SynthVRenderer.VocalModeAbbr(modeName), tickOn, tickOff, comp.timbre);
+                                    }
                                 }
                             }
 
@@ -284,14 +345,14 @@ namespace OpenUtau.Core.Format {
 
                     if (group.vocalModes != null) {
                         foreach (var kvp in group.vocalModes) {
-                            string modeName = kvp.Key;
-                            if (!grpModes.ContainsKey(modeName)) grpModes[modeName] = new List<(double x, double y)>();
+                            string abbr = SynthV.SynthVRenderer.VocalModeAbbr(kvp.Key);
+                            if (!grpModes.ContainsKey(abbr)) grpModes[abbr] = new List<(double x, double y)>();
                             if (kvp.Value.GetValueKind() == JsonValueKind.Object) {
-                                ParseFlatCurve(Json.Deserialize<SVPCurve>(kvp.Value)?.points, grpModes[modeName], 0, blicksPerTick, 1f);
+                                ParseFlatCurve(Json.Deserialize<SVPCurve>(kvp.Value)?.points, grpModes[abbr], 0, blicksPerTick, 1f);
                             } else if (kvp.Value.GetValueKind() == JsonValueKind.Number) {
                                 double val = kvp.Value.GetValue<double>();
-                                grpModes[modeName].Add((0, val));
-                                grpModes[modeName].Add((part.Duration, val));
+                                grpModes[abbr].Add((0, val));
+                                grpModes[abbr].Add((part.Duration, val));
                             }
                         }
                     }
@@ -313,13 +374,20 @@ namespace OpenUtau.Core.Format {
                     double baseTen = reference.voice?.tension ?? reference.voice?.paramTension ?? 0;
                     double baseBre = reference.voice?.breathiness ?? reference.voice?.paramBreathiness ?? 0;
                     double baseGen = reference.voice?.gender ?? reference.voice?.paramGender ?? 0;
-                    double baseVoic = reference.voice?.voicing ?? reference.voice?.paramVoicing ?? 0;
+                    double baseVoic = reference.voice?.voicing ?? reference.voice?.paramVoicing ?? 1.0;
                     double baseShft = reference.voice?.toneShift ?? reference.voice?.paramToneShift ?? 0;
                     double baseOpe = isSv2 ? (reference.voice?.mouthOpening ?? 0) : 0;
 
                     if (reference.voice?.vocalModeParams != null) {
                         foreach (var kvp in reference.voice.vocalModeParams) {
-                            baseModes[kvp.Key] = ParseVocalModeParam(kvp.Value);
+                            var comp = ParseVocalModeComponents(kvp.Value);
+                            if (comp.isObject) {
+                                baseModes[SynthV.SynthVRenderer.VocalModePitchAbbr(kvp.Key)] = comp.pitch;
+                                baseModes[SynthV.SynthVRenderer.VocalModeTimbreAbbr(kvp.Key)] = comp.timbre;
+                                baseModes[SynthV.SynthVRenderer.VocalModePronunAbbr(kvp.Key)] = comp.pronun;
+                            } else {
+                                baseModes[SynthV.SynthVRenderer.VocalModeAbbr(kvp.Key)] = comp.timbre;
+                            }
                         }
                     }
 
@@ -329,20 +397,23 @@ namespace OpenUtau.Core.Format {
                     CombineAndFinalizeCurve(project, part, Ustx.TENC, grpTen, trkTen, baseTen, 100f);
                     CombineAndFinalizeCurve(project, part, Ustx.BREC, grpBre, trkBre, baseBre, 100f);
                     CombineAndFinalizeCurve(project, part, Ustx.GENC, grpGen, trkGen, baseGen, 100f);
-                    CombineAndFinalizeCurve(project, part, Ustx.VOIC, grpVoic, trkVoic, baseVoic, 100f);
+                    if (grpVoic.Count > 0 || trkVoic.Count > 0 || Math.Abs(baseVoic - 1.0) > 1e-6) {
+                        // In SVP, voicing points are absolute 0..1 (default 1.0), NOT offsets from 0.
+                        CombineAndFinalizeCurve(project, part, Ustx.VOIC, grpVoic, trkVoic,
+                            (grpVoic.Count > 0 || trkVoic.Count > 0) ? 0.0 : baseVoic, 100f);
+                    }
                     CombineAndFinalizeCurve(project, part, Ustx.SHFC, grpShft, trkShft, baseShft, 100f);
                     if (isSv2) CombineAndFinalizeCurve(project, part, "opec", grpOpe, trkOpe, baseOpe, 100f);
 
                     var allModeKeys = new HashSet<string>(grpModes.Keys.Concat(trkModes.Keys).Concat(baseModes.Keys));
-                    foreach (var mode in allModeKeys) {
-                        string abbr = mode.ToLowerInvariant();
+                    foreach (var abbr in allModeKeys) {
                         if (!project.expressions.ContainsKey(abbr)) {
-                            project.RegisterExpression(new UExpressionDescriptor(mode, abbr, -200, 200, 0) { type = UExpressionType.Curve });
+                            project.RegisterExpression(new UExpressionDescriptor(abbr, abbr, -150, 150, 0) { type = UExpressionType.Curve });
                         }
 
-                        var gPts = grpModes.ContainsKey(mode) ? grpModes[mode] : new List<(double x, double y)>();
-                        var tPts = trkModes.ContainsKey(mode) ? trkModes[mode] : new List<(double x, double y)>();
-                        double bVal = baseModes.ContainsKey(mode) ? baseModes[mode] : 0;
+                        var gPts = grpModes.ContainsKey(abbr) ? grpModes[abbr] : new List<(double x, double y)>();
+                        var tPts = trkModes.ContainsKey(abbr) ? trkModes[abbr] : new List<(double x, double y)>();
+                        double bVal = baseModes.ContainsKey(abbr) ? baseModes[abbr] : 0;
 
                         CombineAndFinalizeCurve(project, part, abbr, gPts, tPts, bVal, 1f);
                     }
@@ -513,7 +584,7 @@ namespace OpenUtau.Core.Format {
             public List<SVPPitchControl> pitchControls { get; set; }
         }
         private class SVPPitchControl { public long pos { get; set; } public double pitch { get; set; } }
-        private class SVPDatabase { public string name { get; set; } }
+        private class SVPDatabase { public string name { get; set; } public string language { get; set; } public string languageOverride { get; set; } }
         private class SVPParameters {
             public SVPCurve pitchDelta { get; set; }
             public SVPCurve loudness { get; set; }
@@ -558,12 +629,14 @@ namespace OpenUtau.Core.Format {
             public string lyrics { get; set; }
             public string phonemes { get; set; }
             public int pitch { get; set; }
+            public int detune { get; set; }
             public bool? instantMode { get; set; }
             public SVPAttributes attributes { get; set; }
             public SVPAttributes systemAttributes { get; set; }
         }
         private class SVPAttributes {
             public Dictionary<string, JsonNode> vocalModeParams { get; set; }
+            public string languageOverride { get; set; }
             public double? tF0Offset, tF0Left, tF0Right, dF0Left, dF0Right, dF0Vbr, fF0Vbr, tF0VbrStart;
             public double? tension, breathiness, gender, voicing, toneShift, mouthOpening;
         }

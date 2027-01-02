@@ -1,0 +1,42 @@
+OpenUTAU++ End User License Agreement (EULA)
+Version 0.4.0.0
+
+IMPORTANT - PLEASE READ CAREFULLY BEFORE INSTALLING OPENUTAU++ ("OUPP").
+
+By installing, copying, or otherwise using OpenUTAU++, you agree to the terms of this agreement.
+
+1. OPEN-SOURCE LICENSE
+OpenUTAU++ is distributed under the MIT License. You are free to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the software in accordance with the
+MIT License included with this release (LICENSE.txt).
+
+2. BUNDLED THIRD-PARTY COMPONENTS
+This package includes:
+- RynthVX synthesis engine source/bridge binaries (MIT License; see Licenses\RynthVX\LICENSE).
+- Microsoft Visual C++ Redistributable (x64) and DirectML runtime, which remain subject to
+  Microsoft's respective license terms.
+
+3. NO THIRD-PARTY VOICEBANKS OR PROPRIETARY SOFTWARE INCLUDED
+OpenUTAU++ does NOT include any voicebanks, neural models, Yamaha VOCALOID voicebanks,
+Dreamtonics Synthesizer V voicebanks, or CeVIO software. VOCALOID 3/4/5/6/7 and SynthV
+rendering run natively through OpenUTAU++'s bundled engines (no VOCALOID or SynthV editor
+required), using your own legally obtained voicebanks and models. CeVIO uses your own
+installed CeVIO software. You are solely responsible for complying with the license terms
+of any voicebank, model, or third-party tool you load into OpenUTAU++.
+
+4. USER CONTENT
+Audio, project files, and other output you create with OpenUTAU++ remain yours, subject
+to the license terms of the voicebanks, models, and third-party software you used to
+generate them.
+
+5. NO WARRANTY & LIMITATION OF LIABILITY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS, CONTRIBUTORS, OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR
+THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+6. SOURCE CODE & PROJECT INFORMATION
+Source code and issue tracking:
+https://github.com/aish22811-art/OpenUTAU-Plus-Plus

@@ -18,6 +18,7 @@ namespace OpenUtau.Core.Pipeline {
         public readonly int End;
         public readonly int ExtendedDuration;
         public readonly string Lyric;
+        public readonly string Language;
         public readonly int Tone;
         public readonly int Tuning;
         public readonly float AdjustedTone;
@@ -28,6 +29,7 @@ namespace OpenUtau.Core.Pipeline {
         public readonly int Next;
         public readonly int Extends;
         public readonly VibratoSource Vibrato;
+        public readonly bool SnapFirst;
         public readonly List<PitchPoint> PitchPoints;
 
         internal NoteSource(
@@ -39,6 +41,7 @@ namespace OpenUtau.Core.Pipeline {
             End = note.End;
             ExtendedDuration = note.ExtendedDuration;
             Lyric = note.lyric;
+            Language = note.language ?? string.Empty;
             Tone = note.tone;
             Tuning = note.tuning;
             AdjustedTone = note.AdjustedTone;
@@ -48,6 +51,7 @@ namespace OpenUtau.Core.Pipeline {
             Next = next;
             Extends = extends;
             Vibrato = new VibratoSource(note.vibrato);
+            SnapFirst = note.pitch.snapFirst;
             PitchPoints = note.pitch.data
                 .Select(p => new PitchPoint(p.X, p.Y, p.shape, p.autoCompleted))
                 .ToList();
@@ -413,6 +417,8 @@ namespace OpenUtau.Core.Pipeline {
         // Stable resources, not per-keystroke document state.
         public readonly USinger Singer;
         public readonly IRenderer Renderer;
+        public readonly string TrackLanguage;
+        public readonly string TrackVoiceType;
         public readonly string Resampler;
         public readonly string Wavtool;
         public readonly ClassicSinger ClassicSinger;
@@ -457,6 +463,8 @@ namespace OpenUtau.Core.Pipeline {
             DefaultBpm = project.tempos.Count > 0 ? project.tempos[0].bpm : 120;
             Singer = track.Singer;
             Renderer = track.RendererSettings.Renderer;
+            TrackLanguage = track.Language ?? string.Empty;
+            TrackVoiceType = track.VoiceType ?? string.Empty;
             Resampler = track.RendererSettings.resampler;
             Wavtool = track.RendererSettings.wavtool;
             ClassicSinger = Singer as ClassicSinger;

@@ -66,6 +66,7 @@
       <ListBoxItem Content="{DynamicResource prefs.general}"/>
       <ListBoxItem Content="{DynamicResource prefs.playback}"/>
       <ListBoxItem Content="{DynamicResource prefs.paths}"/>
+      <ListBoxItem Content="{DynamicResource prefs.resources}"/>
       <ListBoxItem Content="{DynamicResource prefs.editing}"/>
       <ListBoxItem Content="{DynamicResource prefs.rendering}"/>
       <ListBoxItem Content="{DynamicResource prefs.appearance}"/>
@@ -95,15 +96,6 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <Grid Margin="0,5,0,0">
-            <TextBlock Text="{DynamicResource prefs.channel}" HorizontalAlignment="Left"/>
-            <ComboBox SelectedIndex="{Binding Channel}" HorizontalAlignment="Right" Width="120">
-              <ComboBoxItem Content="{DynamicResource prefs.channel.stable}"/>
-              <ComboBoxItem Content="{DynamicResource prefs.channel.beta}"/>
-              <ComboBoxItem Content="{DynamicResource prefs.channel.alpha}"/>
-            </ComboBox>
-          </Grid>
-          <TextBlock Classes="restart"/>
           <Grid Margin="0,5,0,0">
             <TextBlock Text="{DynamicResource prefs.general.sinewhennosinger}" HorizontalAlignment="Left"/>
             <ToggleSwitch IsChecked="{Binding PlaySineWhenNoSinger}"/>
@@ -225,6 +217,13 @@
           </Grid>
         </StackPanel>
 
+        <!-- Resources -->
+        <StackPanel Spacing="6">
+          <StackPanel Name="ResourceList" Spacing="6"/>
+          <Button Content="{DynamicResource prefs.resources.refresh}"
+                  HorizontalAlignment="Stretch" Margin="0,8,0,0" Click="ReloadResources"/>
+        </StackPanel>
+
         <!-- Editing -->
         <StackPanel>
           <TextBlock Text="{DynamicResource prefs.advanced.lyricshelper}" Margin="0,10,0,0"/>
@@ -264,6 +263,9 @@
             <TextBlock Text="{DynamicResource prefs.cache.clearonquit}" HorizontalAlignment="Left" />
             <ToggleSwitch IsChecked="{Binding ClearCacheOnQuit}" />
           </Grid>
+          <TextBlock Text="Max cache storage" Margin="0,10,0,0"/>
+          <ComboBox ItemsSource="{Binding CacheLimitOptions}" SelectedIndex="{Binding MaxCacheSizeIndex}" HorizontalAlignment="Stretch"/>
+          <TextBlock Text="{Binding CacheUsageText}" FontSize="11" Opacity="0.7" Margin="0,2,0,0" TextWrapping="Wrap"/>
           <TextBlock Text="{DynamicResource prefs.rendering.onnxrunner}" Margin="0,10,0,0"/>
           <ComboBox ItemsSource="{Binding OnnxRunnerOptions}" SelectedItem="{Binding OnnxRunner}"/>
           <StackPanel IsVisible="{Binding ShowOnnxGpu}">
@@ -321,6 +323,13 @@
                       Command="{Binding IncreaseUiScale}"/>
               <Button Grid.Column="4" Content="100%" MinWidth="60" HorizontalContentAlignment="Center"
                       Command="{Binding ResetUiScale}"/>
+          </Grid>
+          <TextBlock Text="Character Overlay on Piano (Opacity)" Margin="0,10,0,0"/>
+          <Grid ColumnDefinitions="*,52" Margin="0,2,0,0">
+            <Slider Grid.Column="0" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                    Value="{Binding PortraitOpacityPercent}"/>
+            <TextBlock Grid.Column="1" Text="{Binding PortraitOpacityPercent, StringFormat={}{0:0}%}"
+                       VerticalAlignment="Center" TextAlignment="Right"/>
           </Grid>
           <TextBlock Text="{DynamicResource prefs.appearance.customfont}" Margin="0,10,0,0"/>
           <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2,0,0">

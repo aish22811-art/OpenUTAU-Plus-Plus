@@ -51,6 +51,13 @@
               </Button>
             </Grid>
 
+            <Grid ColumnDefinitions="143,*" IsVisible="{Binding ShowLanguage}">
+              <Label Content="Language" Grid.Column="0"/>
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Margin="0,0,0,2"
+                        ItemsSource="{Binding LanguageOptions}"
+                        SelectedIndex="{Binding SelectedLanguageIndex}"/>
+            </Grid>
+
             <Grid ColumnDefinitions="143,*">
               <Label Content="{DynamicResource noteproperty.tone}" Grid.Column="0"/>
               <TextBox Text="{Binding Tone, Mode=OneWay}" Grid.Column="1" Tag="Tone" Margin="0"/>

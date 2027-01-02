@@ -23,6 +23,10 @@ namespace OpenUtau.Core.CeVIO {
         readonly object gate = new object();
         Process? proc;
 
+        public CevioHostClient() {
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => Dispose();
+        }
+
         public int SampleRate { get; private set; } = 48000;
 
         static bool IsEngineDir(string? dir) {

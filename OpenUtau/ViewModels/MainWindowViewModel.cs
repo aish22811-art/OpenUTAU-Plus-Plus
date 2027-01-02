@@ -110,6 +110,14 @@ namespace OpenUtau.App.ViewModels {
         [Reactive] public partial double Progress { get; set; }
         [Reactive] public partial string ProgressText { get; set; }
         [Reactive] public partial bool ShowPianoRoll { get; set; }
+        public bool FollowPlayhead {
+            get => Preferences.Default.PlaybackAutoScroll != 0;
+            set {
+                Preferences.Default.PlaybackAutoScroll = value ? 1 : 0;
+                Preferences.Save();
+                this.RaisePropertyChanged(nameof(FollowPlayhead));
+            }
+        }
         [Reactive] public partial double PianoRollMaxHeight { get; set; }
         [Reactive] public partial double PianoRollMinHeight { get; set; }
         public ReactiveCommand<UPart, RxVoid> PartDeleteCommand { get; set; }

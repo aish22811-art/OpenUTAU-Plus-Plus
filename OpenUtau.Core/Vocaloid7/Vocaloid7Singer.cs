@@ -9,22 +9,24 @@ using OpenUtau.Core.Util;
 using Serilog;
 
 namespace OpenUtau.Core.Vocaloid7 {
-    /// <summary>One voice type of a VOCALOID7 voicebank, sung by OpenV7.</summary>
+    /// <summary>One VOCALOID7 voicebank (all voice types grouped under one entry), sung by OpenV7.</summary>
     public class Vocaloid7Singer : USinger {
         public readonly string Root;
         public readonly string BankDir;
         public readonly string VoiceType;
+        public readonly IReadOnlyList<string> VoiceTypes;
         readonly string name;
         readonly List<string> errors = new List<string>();
         readonly List<USubbank> subbanks = new List<USubbank>();
 
-        public Vocaloid7Singer(string root, string bankDir, string name, string voiceType, string? error) {
+        public Vocaloid7Singer(string root, string bankDir, string name, IReadOnlyList<string> voiceTypes, IEnumerable<string>? errors = null) {
             Root = root;
             BankDir = bankDir;
-            VoiceType = voiceType;
+            VoiceTypes = voiceTypes.Count > 0 ? voiceTypes.ToArray() : new[] { "Default" };
+            VoiceType = VoiceTypes[0];
             this.name = name;
-            if (error != null) {
-                errors.Add(error);
+            if (errors != null) {
+                this.errors.AddRange(errors);
             }
             found = true;
             loaded = true;
@@ -33,6 +35,22 @@ namespace OpenUtau.Core.Vocaloid7 {
                 Suffix = string.Empty,
                 ToneRanges = new[] { "C1-B7" },
             }));
+        }
+
+        public Vocaloid7Singer(string root, string bankDir, string name, string voiceType, string? error)
+            : this(root, bankDir, name,
+                string.IsNullOrEmpty(voiceType) ? Array.Empty<string>() : new[] { voiceType },
+                error != null ? new[] { error } : null) {
+        }
+
+        public string ResolveVoiceType(string? requested) {
+            if (!string.IsNullOrWhiteSpace(requested)) {
+                var match = VoiceTypes.FirstOrDefault(v => string.Equals(v, requested, StringComparison.OrdinalIgnoreCase));
+                if (match != null) {
+                    return match;
+                }
+            }
+            return VoiceType;
         }
 
         /// <summary>
@@ -65,7 +83,7 @@ namespace OpenUtau.Core.Vocaloid7 {
         public override int PortraitHeight => 0;
         public override byte[] LoadPortrait() => ReadImage(Portrait)!;
 
-        public override string Id => $"vocaloid7-{Path.GetFileName(BankDir)}-{VoiceType}";
+        public override string Id => $"vocaloid7-{Path.GetFileName(BankDir)}";
         public override string Name => name;
         public override Dictionary<string, string> LocalizedNames => new Dictionary<string, string>();
         public override USingerType SingerType => USingerType.Vocaloid7;
@@ -74,7 +92,9 @@ namespace OpenUtau.Core.Vocaloid7 {
         public override string Voice => name;
         public override string Location => BankDir;
         public override string Version => "VOCALOID7 (OpenV7)";
-        public override string OtherInfo => $"Voice type: {VoiceType}";
+        public override string OtherInfo => VoiceTypes.Count > 1
+            ? $"Voice types: {string.Join(", ", VoiceTypes)}"
+            : $"Voice type: {VoiceType}";
         public override IList<string> Errors => errors;
         public override string DefaultPhonemizer => "OpenUtau.Core.Vocaloid7.Vocaloid7Phonemizer";
         public override Encoding TextFileEncoding => Encoding.UTF8;
@@ -93,6 +113,11 @@ namespace OpenUtau.Core.Vocaloid7 {
                 yield return Preferences.Default.Vocaloid7Dir;
             }
             yield return Path.Combine(PathManager.Inst.SingersPath, "VOCALOID7");
+            foreach (var custom in Preferences.GetResourcePaths(Preferences.ResourceCategories.Vocaloid7)) {
+                if (!string.IsNullOrWhiteSpace(custom)) {
+                    yield return custom;
+                }
+            }
         }
 
         public static IEnumerable<USinger> FindAllSingers() {
@@ -104,7 +129,10 @@ namespace OpenUtau.Core.Vocaloid7 {
                 }
                 foreach (var bank in Directory.GetDirectories(banks)) {
                     try {
-                        singers.AddRange(Load(root, bank));
+                        var singer = Load(root, bank);
+                        if (singer != null) {
+                            singers.Add(singer);
+                        }
                     } catch (Exception e) {
                         Log.Error(e, $"Failed to read the VOCALOID7 bank in {bank}");
                     }
@@ -113,10 +141,10 @@ namespace OpenUtau.Core.Vocaloid7 {
             return singers;
         }
 
-        static IEnumerable<USinger> Load(string root, string bankDir) {
+        static Vocaloid7Singer? Load(string root, string bankDir) {
             var manifest = Directory.GetFiles(bankDir, "*.vmanifest").FirstOrDefault();
             if (manifest == null) {
-                yield break;
+                return null;
             }
             string bankName = Path.GetFileName(bankDir);
             var types = new List<Dictionary<string, string>>();
@@ -140,19 +168,25 @@ namespace OpenUtau.Core.Vocaloid7 {
                     type[key] = value;
                 }
             }
+            var voiceTypes = new List<string>();
+            var errors = new List<string>();
             foreach (var t in types) {
                 t.TryGetValue("VoiceTypeName", out var typeName);
-                string? error = null;
+                if (!string.IsNullOrWhiteSpace(typeName) && !voiceTypes.Contains(typeName, StringComparer.OrdinalIgnoreCase)) {
+                    voiceTypes.Add(typeName);
+                }
                 if (t.TryGetValue("TModelName", out var model)) {
                     var path = Path.GetFullPath(Path.Combine(bankDir, model + ".vtmg"));
-                    if (!File.Exists(path)) {
-                        error = $"Missing timing model: {path}";
-                        Log.Warning(error);
+                    bool foundInCustomModelDir = Preferences.GetResourcePaths(Preferences.ResourceCategories.Vocaloid7Models)
+                        .Any(m => File.Exists(Path.Combine(m, model + ".vtmg")) || File.Exists(Path.Combine(m, "VOCALOID7.vtmg")));
+                    if (!File.Exists(path) && !foundInCustomModelDir) {
+                        var err = $"Missing timing model: {path}";
+                        errors.Add(err);
+                        Log.Warning(err);
                     }
                 }
-                var display = types.Count > 1 ? $"{bankName} ({typeName})" : bankName;
-                yield return new Vocaloid7Singer(root, bankDir, display, typeName ?? string.Empty, error);
             }
+            return new Vocaloid7Singer(root, bankDir, bankName, voiceTypes, errors);
         }
     }
 }

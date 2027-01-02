@@ -89,9 +89,11 @@ namespace OpenUtau.Classic {
                     Log.Error(e, $"Failed to load yaml {yamlFile}");
                 }
             }
-            string singerType = bankConfig?.SingerType ?? string.Empty;
-            if (SingerTypeUtils.SingerTypeFromName.ContainsKey(singerType)) {
-                voicebank.SingerType = SingerTypeUtils.SingerTypeFromName[singerType];
+            string singerType = (bankConfig?.SingerType ?? string.Empty).Trim();
+            // Tags are uppercase, but accept older lowercase character.yaml files as well.
+            if (SingerTypeUtils.SingerTypeFromName.TryGetValue(singerType, out var knownType)
+                || SingerTypeUtils.SingerTypeFromName.TryGetValue(singerType.ToUpperInvariant(), out knownType)) {
+                voicebank.SingerType = knownType;
             } else {
                 // Legacy detection code. Do not add more here.
                 var enuconfigFile = Path.Combine(dir, kEnuconfigYaml);

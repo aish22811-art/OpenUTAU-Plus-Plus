@@ -45,6 +45,8 @@ namespace OpenUtau.App.Controls {
             set => SetValue(TickActiveBrushProperty, value);
         }
 
+        public bool ShowTicks { get; set; } = true;
+
         const double SweepDegrees = 270;
         const int TickCount = 21;
         // Pixels of vertical drag for a full sweep.
@@ -175,11 +177,13 @@ namespace OpenUtau.App.Controls {
             double origin = Minimum < 0 && Maximum > 0 ? -Minimum / Range : 0;
             double litFrom = Math.Min(origin, t) - 1e-6, litTo = Math.Max(origin, t) + 1e-6;
             double dot = Math.Max(1.2, size / 44);
-            for (int i = 0; i < TickCount; i++) {
-                double ti = (double)i / (TickCount - 1);
-                var brush = ti >= litFrom && ti <= litTo ? TickActiveBrush : TickBrush;
-                if (brush != null) {
-                    context.DrawEllipse(brush, null, PointAt(center, tickRadius, ti), dot, dot);
+            if (ShowTicks) {
+                for (int i = 0; i < TickCount; i++) {
+                    double ti = (double)i / (TickCount - 1);
+                    var brush = ti >= litFrom && ti <= litTo ? TickActiveBrush : TickBrush;
+                    if (brush != null) {
+                        context.DrawEllipse(brush, null, PointAt(center, tickRadius, ti), dot, dot);
+                    }
                 }
             }
 

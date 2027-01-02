@@ -31,18 +31,26 @@ namespace OpenUtau.Core {
             var stopWatch = Stopwatch.StartNew();
             var oldSingers = Singers.Values.ToList();
             var found = new List<USinger>();
+            StartupProgress.Step("VOCALOID3/4 databases");
+            Vocaloid3.Vocaloid3Importer.ImportAll();
             StartupProgress.Step("UTAU-type voicebanks");
             found.AddRange(ClassicSingerLoader.FindAllSingers());
             StartupProgress.Step("Vogen voicebanks");
             found.AddRange(Vogen.VogenSingerLoader.FindAllSingers());
-            StartupProgress.Step("VOCALOID voicebanks");
-            found.AddRange(Vocaloid.VocaloidSingerLoader.FindAllSingers());
+            StartupProgress.Step("VOCALOID345 voicebanks");
+            found.AddRange(VOCALOID345.VOCALOID345Singer.FindAllSingers());
+            found.AddRange(DeepVocal.DeepVocalSinger.FindAllSingers());
             StartupProgress.Step("CeVIO voices");
             found.AddRange(CeVIO.CevioSingerLoader.FindAllSingers());
             StartupProgress.Step("VOCALOID7 voicebanks");
             found.AddRange(Vocaloid7.Vocaloid7SingerLoader.FindAllSingers());
             StartupProgress.Step("VOCALOID6 voicebanks");
             found.AddRange(Vocaloid6.Vocaloid6SingerLoader.FindAllSingers());
+            StartupProgress.Step("SynthV Voices");
+            if (SynthV.SynthVNative.IsAvailable(SynthV.SynthVNative.Sv1Dll)
+                || SynthV.SynthVNative.IsAvailable(SynthV.SynthVNative.Sv2Dll)) {
+                found.AddRange(SynthV.SynthVSingerLoader.FindAllSingers());
+            }
             StartupProgress.Step("Singer list");
             // Singers with the same id are equal (see USinger.Equals), so this keeps the first.
             var singers = found.Distinct();

@@ -1,4 +1,4 @@
-// OpenUtau.CeVIO.Host: line-delimited JSON over stdin/stdout (same idea as OpenUtau.Vocaloid.Host).
+// OpenUtau.CeVIO.Host: line-delimited JSON over stdin/stdout.
 //   {"cmd":"init","installDir":"H:\\...\\CeVIO"}
 //   {"cmd":"list"}
 //   {"cmd":"render","voice":"CSNV-JPF-THR1","lengthMs":2600,"out":"C:\\tmp\\x.wav",

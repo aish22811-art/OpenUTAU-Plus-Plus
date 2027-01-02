@@ -44,24 +44,6 @@
             <MenuItem Header="-" Height="1"/>
             <MenuItem Header="{DynamicResource menu.file.importtracks}" Click="OnMenuImportTracks"/>
             <MenuItem Header="{DynamicResource menu.file.importaudio}" Click="OnMenuImportAudio"/>
-            <MenuItem Header="-" Height="1"/>
-            <MenuItem Header="{DynamicResource menu.file.exportaudio}">
-              <MenuItem Header="{DynamicResource menu.file.exportwav}" Click="OnMenuExportWav"/>
-              <MenuItem Header="{DynamicResource menu.file.exportwavto}" Click="OnMenuExportWavTo"/>
-              <MenuItem Header="{DynamicResource menu.file.exportmixdown}" Click="OnMenuExportMixdown"/>
-              <MenuItem Header="-" Height="1"/>
-              <MenuItem Header="{DynamicResource menu.file.exportwavrangeto}" Click="OnMenuExportWavRangeTo"
-                        IsEnabled="{Binding PlaybackViewModel.HasRangeSelection}"/>
-              <MenuItem Header="{DynamicResource menu.file.exportmixdownrange}" Click="OnMenuExportMixdownRange"
-                        IsEnabled="{Binding PlaybackViewModel.HasRangeSelection}"/>
-            </MenuItem>
-            <MenuItem Header="{DynamicResource menu.file.exportproject}">
-              <MenuItem Header="{DynamicResource menu.file.exportust}" Click="OnMenuExportUst"/>
-              <MenuItem Header="{DynamicResource menu.file.exportustto}" Click="OnMenuExportUstTo"/>
-              <MenuItem Header="{DynamicResource menu.file.exportmidi}" Click="OnMenuExportMidi"/>
-              <MenuItem Header="{DynamicResource menu.file.exportds}" Click="OnMenuExportDsTo"/>
-            </MenuItem>
-            <MenuItem Header="{DynamicResource menu.file.openexportlocation}" Click="OnMenuOpenProjectLocation"/>
           </MenuItem>
           <MenuItem Header="{DynamicResource menu.edit}" IsEnabled="{Binding Page}">
             <MenuItem Name="UndoMenuItem" Header="{Binding UndoText}" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}"/>
@@ -95,7 +77,6 @@
           </MenuItem>
           <MenuItem Header="{DynamicResource menu.help}">
             <MenuItem Header="{DynamicResource menu.help.wiki}" Click="OnMenuWiki"/>
-            <MenuItem Header="{DynamicResource menu.help.checkupdate}" Click="OnMenuCheckUpdate"/>
             <MenuItem Header="{DynamicResource menu.help.reportissue}" Click="OnMenuReportIssue"/>
             <MenuItem Header="{DynamicResource menu.help.logslocation}" Click="OnMenuLogsLocation"/>
           </MenuItem>
@@ -267,6 +248,9 @@
         </Grid>
       
         <!--Main page-->
+        <DockPanel>
+        <!-- The top margin keeps the icons below the menu bar. -->
+        <c:SidePanel Name="SideRail" DockPanel.Dock="Left" Margin="0,32,0,0"/>
         <Grid ColumnDefinitions="300,*,24" Grid.Row="0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" KeyDown="OnCarouselPageKeyDown">
           <Grid.RowDefinitions>
             <RowDefinition Height="32"/>
@@ -341,6 +325,14 @@
               <Grid>
                 <TextBlock Text="{Binding Path=PlaybackViewModel.PlayPosTime, StringFormat={}{0:mm\\:ss\\.fff}}"/>
               </Grid>
+            </Border>
+            <Border Classes="playback" Height="24">
+              <ToggleButton IsChecked="{Binding FollowPlayhead}" Height="18" Width="24"
+                            ToolTip.Tip="Follow playhead">
+                <Path Stroke="{Binding $parent[Window].Foreground}" StrokeThickness="1.8"
+                      StrokeLineCap="Round" StrokeJoin="Round" Height="14" Width="14" Stretch="Uniform"
+                      Data="M2,7 L12,7 M8,3 L12,7 L8,11"/>
+              </ToggleButton>
             </Border>
             <Border Classes="playback" Height="24" Width="104">
               <Grid>
@@ -535,6 +527,7 @@
           <TextBlock Grid.Row="6" Grid.ColumnSpan="3" HorizontalAlignment="Stretch" Height="20" Margin="4,4,4,0" Text="{Binding ProgressText}"/>
           <ProgressBar Grid.Row="7" Grid.ColumnSpan="3" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Value="{Binding Progress}"/>
         </Grid>
+        </DockPanel>
       </Carousel>
     </Grid>
   </Grid>

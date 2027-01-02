@@ -46,7 +46,12 @@ namespace OpenUtau.Core.Ustx {
         [Obsolete("Since ustx v0.6")] public int beatUnit = 4;
 
         public Dictionary<string, UExpressionDescriptor> expressions = new Dictionary<string, UExpressionDescriptor>();
-        public string[] expSelectors = new string[] { Format.Ustx.DYN, Format.Ustx.PITD, Format.Ustx.CLR, Format.Ustx.ENG, Format.Ustx.VEL, Format.Ustx.VOL, Format.Ustx.ATK, Format.Ustx.DEC, Format.Ustx.GEN, Format.Ustx.BRE };
+        public string[] expSelectors = new string[] {
+            Format.Ustx.DYN, Format.Ustx.PITD, Format.Ustx.CLR,
+            Format.Ustx.VEL, Format.Ustx.ATK, Format.Ustx.DEC, Format.Ustx.OPE,
+            Format.Ustx.GENC, Format.Ustx.BREC, Format.Ustx.TENC, Format.Ustx.VOIC, Format.Ustx.SHFC,
+            Format.Ustx.BRIC, Format.Ustx.CLRC,
+        };
         public int expPrimary = 0;
         public int expSecondary = 1;
         /// <summary>The expression graph library; null when the project has none.</summary>

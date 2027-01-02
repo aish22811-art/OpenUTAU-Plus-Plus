@@ -38,6 +38,10 @@ namespace OpenUtau.App.ViewModels {
         [Reactive] public partial IReadOnlyList<MenuItemViewModel>? PhonemizerMenuItems { get; set; }
         public ReactiveCommand<string?, RxVoid> SelectPhonemizerCommand { get; }
         [Reactive] public partial bool IsPhonemizerEnabled { get; set; } = true;
+        [Reactive] public partial bool ShowLanguage { get; set; } = false;
+        [Reactive] public partial ObservableCollection<VocalLanguages.Option> LanguageOptions { get; set; } = new();
+        [Reactive] public partial int SelectedLanguageIndex { get; set; } = 0;
+        bool updatingLanguage;
         public string PhonemizerOverrideText {
             get {
                 string? targetId = PhonemizerOverride;
@@ -134,6 +138,22 @@ namespace OpenUtau.App.ViewModels {
                 PanelControlPressed = false;
                 DocManager.Inst.EndUndoGroup();
             });
+            SubscribeExtensions.Subscribe(this.WhenAnyValue(vm => vm.SelectedLanguageIndex), idx => {
+                if (updatingLanguage || NoteLoading || Part == null || selectedNotes.Count == 0) {
+                    return;
+                }
+                if (idx < 0 || idx >= LanguageOptions.Count) {
+                    return;
+                }
+                string code = LanguageOptions[idx].Code;
+                DocManager.Inst.StartUndoGroup("command.property.edit");
+                foreach (var note in selectedNotes) {
+                    if (!string.Equals(note.language ?? string.Empty, code, StringComparison.OrdinalIgnoreCase)) {
+                        DocManager.Inst.ExecuteCmd(new ChangeNoteLanguageCommand(Part, note, code));
+                    }
+                }
+                DocManager.Inst.EndUndoGroup();
+            });
 
             SubscribeExtensions.Subscribe(MessageBus.Current.Listen<NotesSelectionEvent>(), e => {
                 if (PanelControlPressed) {
@@ -171,6 +191,7 @@ namespace OpenUtau.App.ViewModels {
                 }
 
                 Lyric = note.lyric;
+                SyncNoteLanguageSelection(note.language);
                 Tone = MusicMath.GetToneName(note.tone);
                 Tuning = note.tuning;
                 SetTuningFontWeight();
@@ -193,6 +214,7 @@ namespace OpenUtau.App.ViewModels {
             } else {
                 IsNoteSelected = false;
                 Lyric = string.Empty;
+                SyncNoteLanguageSelection(string.Empty);
                 Tone = string.Empty;
                 Tuning = 0;
                 PhonemizerOverride = "";
@@ -235,8 +257,58 @@ namespace OpenUtau.App.ViewModels {
                 }
                 AttachExpressions();
                 RefreshPhonemizers();
+                RefreshLanguageOptions();
             } else {
                 this.Part = null;
+                ShowLanguage = false;
+                LanguageOptions.Clear();
+            }
+        }
+
+        void RefreshLanguageOptions() {
+            updatingLanguage = true;
+            try {
+                LanguageOptions.Clear();
+                if (Part == null || Part.trackNo < 0 || Part.trackNo >= DocManager.Inst.Project.tracks.Count) {
+                    ShowLanguage = false;
+                    SelectedLanguageIndex = -1;
+                    return;
+                }
+                var track = DocManager.Inst.Project.tracks[Part.trackNo];
+                if (!VocalLanguages.SupportsLanguage(track.Singer)) {
+                    ShowLanguage = false;
+                    SelectedLanguageIndex = -1;
+                    return;
+                }
+                LanguageOptions.Add(new VocalLanguages.Option("", "Default (Track)"));
+                foreach (var opt in VocalLanguages.GetOptions(track.Singer)) {
+                    LanguageOptions.Add(opt);
+                }
+                ShowLanguage = true;
+                SyncNoteLanguageSelection(selectedNotes.FirstOrDefault()?.language);
+            } finally {
+                updatingLanguage = false;
+            }
+        }
+
+        void SyncNoteLanguageSelection(string? noteLang) {
+            if (!ShowLanguage || LanguageOptions.Count == 0) {
+                SelectedLanguageIndex = -1;
+                return;
+            }
+            updatingLanguage = true;
+            try {
+                string code = noteLang ?? string.Empty;
+                int idx = -1;
+                for (int i = 0; i < LanguageOptions.Count; i++) {
+                    if (string.Equals(LanguageOptions[i].Code, code, StringComparison.OrdinalIgnoreCase)) {
+                        idx = i;
+                        break;
+                    }
+                }
+                SelectedLanguageIndex = idx >= 0 ? idx : 0;
+            } finally {
+                updatingLanguage = false;
             }
         }
 
@@ -351,6 +423,9 @@ namespace OpenUtau.App.ViewModels {
                 RefreshPhonemizers();
                 this.RaisePropertyChanged(nameof(PhonemizerOverrideText));
             }
+            if (cmd is TrackChangeSingerCommand) {
+                RefreshLanguageOptions();
+            }
             if (note == null) { return; }
 
             if (cmd is NoteCommand) {
@@ -409,6 +484,8 @@ namespace OpenUtau.App.ViewModels {
                     if (Part != null) {
                         DocManager.Inst.Project.Validate(new ValidateOptions { Part = Part });
                     }
+                } else if (cmd is ChangeNoteLanguageCommand) {
+                    SyncNoteLanguageSelection(note.language);
                 }
             } else if (cmd is ExpCommand) {
                 if (cmd is PitchExpCommand) {

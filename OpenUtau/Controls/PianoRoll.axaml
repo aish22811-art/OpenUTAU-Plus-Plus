@@ -252,7 +252,9 @@
               </Style>
             </Menu.Styles>
 
-            <MenuItem Header="{DynamicResource menu.edit}">
+            <MenuItem Header="{DynamicResource menu.edit}" SubmenuOpened="OnEditMenuOpened">
+              <MenuItem Name="LyricModeItem" Header="Lyric Editing Mode" ToggleType="Radio" GroupName="VocaloidEditMode" IsVisible="False" Click="OnLyricEditingMode"/>
+              <MenuItem Name="PhonemeModeItem" Header="Phoneme Editing Mode" ToggleType="Radio" GroupName="VocaloidEditMode" IsVisible="False" Click="OnPhonemeEditingMode"/>
               <MenuItem Header="{Binding UndoText}" InputGesture="Ctrl+Z" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}"/>
               <MenuItem Header="{Binding RedoText}" InputGesture="Ctrl+Y" Command="{Binding Redo}" IsEnabled="{Binding CanRedo}"/>
               <MenuItem Header="-" Height="1"/>

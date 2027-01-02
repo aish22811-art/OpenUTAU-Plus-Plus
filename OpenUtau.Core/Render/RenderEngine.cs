@@ -96,6 +96,11 @@ namespace OpenUtau.Core.Render {
         static readonly System.Collections.Concurrent.ConcurrentDictionary<string, float[]> XsyBlendCache =
             new System.Collections.Concurrent.ConcurrentDictionary<string, float[]>();
 
+        /// <summary>Export: render tracks even when they are muted.</summary>
+        public bool IncludeMuted { get; set; }
+        /// <summary>Export: ignore track volume and panning.</summary>
+        public bool BypassGainAndPan { get; set; }
+
         public RenderEngine(
             UProject project,
             int startTick = 0,
@@ -181,8 +186,8 @@ namespace OpenUtau.Core.Render {
                 var fader = new Fader(new UnisonSource(
                     Breaths.TrackBreaths.Wrap(planner.GetTrackSource(i), project, track),
                     () => (track.UnisonCount, track.UnisonSpacing)));
-                fader.Scale = PlaybackManager.DecibelToVolume(track.Muted ? -24 : track.Volume);
-                fader.Pan = (float)track.Pan;
+                fader.Scale = PlaybackManager.DecibelToVolume(track.Muted && !IncludeMuted ? -24 : BypassGainAndPan ? 0 : track.Volume);
+                fader.Pan = BypassGainAndPan ? 0 : (float)track.Pan;
                 fader.SetScaleToTarget();
                 faders.Add(fader);
 
@@ -296,7 +301,7 @@ namespace OpenUtau.Core.Render {
             lock (project) {
                 parts = project.parts
                     .Where(part => part is UVoicePart && (trackNo == -1 || part.trackNo == trackNo))
-                    .Where(part => !Preferences.Default.SkipRenderingMutedTracks || !project.tracks[part.trackNo].Muted)
+                    .Where(part => IncludeMuted || !Preferences.Default.SkipRenderingMutedTracks || !project.tracks[part.trackNo].Muted)
                     .Select(part => part as UVoicePart)
                     .ToArray();
             }
@@ -452,6 +457,7 @@ namespace OpenUtau.Core.Render {
             progress.Clear();
             // Immediate final refresh once the pass is done.
             DocManager.Inst.ExecuteCmd(new WaveformReadyNotification());
+            Task.Run(() => PathManager.Inst.EnforceCacheLimit());
         }
 
         private RealCurveUpdate[]? PublishRealCurveUpdates(UVoicePart part, RenderPhrase phrase) {

@@ -183,29 +183,37 @@ namespace OpenUtau.Core.Ustx {
         }
     }
 
-    [Flags] public enum USingerType { Classic = 0x1, Enunu = 0x2, Vogen = 0x4, DiffSinger = 0x5, Voicevox = 0x6, Vocaloid = 0x8, CeVIO = 0x10, Vocaloid7 = 0x20, Vocaloid6 = 0x40 }
+    [Flags] public enum USingerType { Classic = 0x1, Enunu = 0x2, Vogen = 0x4, DiffSinger = 0x5, Voicevox = 0x6, CeVIO = 0x10, Vocaloid7 = 0x20, Vocaloid6 = 0x40, VOCALOID345 = 0x80, SynthV1 = 0x100, DeepVocal = 0x200, SynthV2 = 0x400, SynthVFlat = 0x800 }
 
     public static class SingerTypeUtils {
         public static Dictionary<USingerType?, string> SingerTypeNames = new Dictionary<USingerType?, string>(){
-            {USingerType.Classic, "utau"},
-            {USingerType.Enunu, "enunu"},
-            {USingerType.DiffSinger, "diffsinger"},
-            {USingerType.Voicevox, "voicevox"},
-            {USingerType.Vocaloid, "vocaloid"},
-            {USingerType.CeVIO, "cevio"},
-            {USingerType.Vocaloid7, "vocaloid7"},
-            {USingerType.Vocaloid6, "vocaloid6"},
+            {USingerType.Classic, "UTAU"},
+            {USingerType.Enunu, "ENUNU"},
+            {USingerType.DiffSinger, "DIFFSINGER"},
+            {USingerType.Voicevox, "VOICEVOX"},
+            {USingerType.CeVIO, "CEVIO"},
+            {USingerType.Vocaloid7, "VOCALOID7"},
+            {USingerType.Vocaloid6, "VOCALOID6"},
+            {USingerType.VOCALOID345, "VOCALOID345"},
+            {USingerType.DeepVocal, "DEEPVOCAL"},
+            {USingerType.SynthV1, "SYNTHV1"},
+            {USingerType.SynthV2, "SYNTHV2"},
+            {USingerType.SynthVFlat, "SVFLAT"},
         };
 
         public static Dictionary<string, USingerType> SingerTypeFromName = new Dictionary<string, USingerType>(){
-            {"utau", USingerType.Classic},
-            {"enunu", USingerType.Enunu},
-            {"diffsinger", USingerType.DiffSinger},
-            {"voicevox", USingerType.Voicevox},
-            {"vocaloid", USingerType.Vocaloid},
-            {"cevio", USingerType.CeVIO},
-            {"vocaloid7", USingerType.Vocaloid7},
-            {"vocaloid6", USingerType.Vocaloid6},
+            {"UTAU", USingerType.Classic},
+            {"ENUNU", USingerType.Enunu},
+            {"DIFFSINGER", USingerType.DiffSinger},
+            {"VOICEVOX", USingerType.Voicevox},
+            {"CEVIO", USingerType.CeVIO},
+            {"VOCALOID7", USingerType.Vocaloid7},
+            {"VOCALOID6", USingerType.Vocaloid6},
+            {"VOCALOID345", USingerType.VOCALOID345},
+            {"DEEPVOCAL", USingerType.DeepVocal},
+            {"SYNTHV1", USingerType.SynthV1},
+            {"SYNTHV2", USingerType.SynthV2},
+            {"SVFLAT", USingerType.SynthVFlat},
         };
 
     }

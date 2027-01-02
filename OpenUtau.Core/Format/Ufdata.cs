@@ -104,10 +104,38 @@ namespace OpenUtau.Core.Format
                 note.lyric = ufNote.lyric;
                 if (note.lyric == "-") {
                     note.lyric = "+~";
+                } else if (!string.IsNullOrWhiteSpace(ufNote.phoneme)) {
+                    note.lyric = $"{note.lyric}[{ufNote.phoneme.Trim()}]";
                 }
                 part.notes.Add(note);
             }
             part.Duration = ufTrack.notes[^1].tickOff;
+            if (ufTrack.pitch.HasValue && ufTrack.pitch.Value.ticks != null && ufTrack.pitch.Value.values != null) {
+                var pitch = ufTrack.pitch.Value;
+                if (project.expressions.TryGetValue(Ustx.PITD, out var desc)) {
+                    var curve = new UCurve(desc);
+                    int len = System.Math.Min(pitch.ticks.Length, pitch.values.Length);
+                    for (int i = 0; i < len; i++) {
+                        if (!pitch.values[i].HasValue) {
+                            continue;
+                        }
+                        int t = pitch.ticks[i];
+                        double val = pitch.values[i]!.Value;
+                        if (pitch.isAbsolute) {
+                            var note = part.notes.LastOrDefault(n => n.position <= t);
+                            if (note == null) {
+                                continue;
+                            }
+                            val -= note.tone;
+                        }
+                        int cents = System.Math.Clamp((int)System.Math.Round(val * 100.0), -1200, 1200);
+                        curve.Set(t, cents, i > 0 ? pitch.ticks[i - 1] : t, 0);
+                    }
+                    if (!curve.IsEmpty) {
+                        part.curves.Add(curve);
+                    }
+                }
+            }
             return part;
         }
 
